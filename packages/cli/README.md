@@ -17,6 +17,12 @@ then gate the release with evidence instead of guesses.
 
 </div>
 
+<p align="center">
+  <a href="https://stackseal-seven.vercel.app">
+    <img src="https://raw.githubusercontent.com/AliRazaSaqib/stackseal/main/docs/assets/banner-light.jpg" alt="StackSeal: Build Better. Ship Secure. Engineering governance for AI-built web apps, with the report viewer showing a release gate and scores by category" width="900">
+  </a>
+</p>
+
 ```bash
 npx stackseal audit
 ```

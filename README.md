@@ -19,10 +19,10 @@ for security, architecture, design-system, SEO and accessibility problems, and r
 </div>
 
 <p align="center">
-  <a href="https://stackseal-seven.vercel.app/viewer">
+  <a href="https://stackseal-seven.vercel.app">
     <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="./apps/web/public/images/viewer-dark.webp">
-      <img src="./apps/web/public/images/viewer-light.webp" alt="The StackSeal report viewer showing a project's release gate (ready with warnings) and engineering health scores by category" width="900">
+      <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/banner-dark.jpg">
+      <img src="./docs/assets/banner-light.jpg" alt="StackSeal: Build Better. Ship Secure. Engineering governance for AI-built web apps, with the report viewer showing a release gate and scores by category" width="900">
     </picture>
   </a>
 </p>
