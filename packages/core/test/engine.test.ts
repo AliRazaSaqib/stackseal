@@ -59,6 +59,13 @@ describe("rule registry", () => {
     ) as { version: string };
     expect(VERSION).toBe(pkg.version);
   });
+  it("keeps the plugin, skill and website versions in sync (run pnpm version-packages)", async () => {
+    const read = (rel: string) => readFile(new URL(`../../../${rel}`, import.meta.url), "utf8");
+    const plugin = JSON.parse(await read(".claude-plugin/plugin.json")) as { version: string };
+    expect(plugin.version).toBe(VERSION);
+    expect(await read("skills/stackseal/SKILL.md")).toContain(`  version: "${VERSION}"`);
+    expect(await read("apps/web/lib/site.ts")).toContain(`  version: "${VERSION}",`);
+  });
 });
 
 describe("gate", () => {

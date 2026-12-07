@@ -20,6 +20,7 @@
     "check": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm build && node packages/core/scripts/generate-rules-doc.ts --check && node packages/core/scripts/skill-manifest.ts --check && pnpm bench:check && pnpm test",
     "self-audit": "node packages/cli/dist/index.mjs audit --root . --format markdown",
     "changeset": "changeset",
+    "version-packages": "changeset version && node packages/core/scripts/sync-version.ts && node packages/core/scripts/skill-manifest.ts && prettier --write packages/cli/CHANGELOG.md",
     "docs:rules": "node packages/core/scripts/generate-rules-doc.ts",
     "skill:manifest": "node packages/core/scripts/skill-manifest.ts",
     "bench": "node benchmarks/run.ts",

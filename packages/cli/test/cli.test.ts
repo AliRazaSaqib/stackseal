@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { execFileSync, spawnSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 import { cp, mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -8,6 +9,11 @@ import { Report } from "@stackseal/contracts";
 
 const BIN = fileURLToPath(new URL("../dist/index.mjs", import.meta.url));
 const FIXTURES = fileURLToPath(new URL("../../../fixtures/", import.meta.url));
+const CLI_VERSION = (
+  JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")) as {
+    version: string;
+  }
+).version;
 
 function cli(
   args: string[],
@@ -32,7 +38,7 @@ async function project(files: Record<string, string>): Promise<string> {
 
 describe("stackseal CLI", () => {
   it("prints version and help with exit 0", () => {
-    expect(cli(["--version"])).toMatchObject({ code: 0, stdout: "0.1.0\n" });
+    expect(cli(["--version"])).toMatchObject({ code: 0, stdout: `${CLI_VERSION}\n` });
     const help = cli(["--help"]);
     expect(help.code).toBe(0);
     for (const cmd of [
