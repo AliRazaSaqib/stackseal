@@ -124,10 +124,23 @@ export async function doctor(root: string, configPath?: string): Promise<DoctorC
       detail: found ? `found at ${found}` : "not installed (optional; reported as unavailable)",
     });
   }
+  // Optional peers for --browser and --lighthouse, resolved the same way the verifiers load them.
+  const resolvable = (name: string) => {
+    try {
+      import.meta.resolve(name);
+      return true;
+    } catch {
+      return false;
+    }
+  };
+  const missing = ["playwright-core", "axe-core", "lighthouse"].filter((p) => !resolvable(p));
   checks.push({
     name: "browser verification",
-    status: "info",
-    detail: "Playwright/Lighthouse/axe integration is planned (Phase 3); not available in v0.1",
+    status: missing.length === 0 ? "ok" : "info",
+    detail:
+      missing.length === 0
+        ? "playwright-core, axe-core and lighthouse available (--browser, --lighthouse)"
+        : `optional; not installed: ${missing.join(", ")} (needed only for --browser and --lighthouse)`,
   });
   return checks;
 }

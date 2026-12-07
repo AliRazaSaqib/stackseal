@@ -1,5 +1,9 @@
 # StackSeal
 
+[![CI](https://github.com/AliRazaSaqib/stackseal/actions/workflows/ci.yml/badge.svg)](https://github.com/AliRazaSaqib/stackseal/actions/workflows/ci.yml)
+[![npm](https://img.shields.io/npm/v/stackseal)](https://www.npmjs.com/package/stackseal)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
 **Build Better. Ship Secure.**
 
 StackSeal is local-first engineering governance for AI-generated web applications. It has two parts that work independently:
@@ -29,9 +33,28 @@ No account, no backend, no telemetry, no LLM API. Your code never leaves your ma
 
 Every finding is **confirmed** (a fact, such as a live AWS key) or **potential** (a risky pattern a human should review). Only confirmed findings can block the gate.
 
-## Quick start (from source)
+## Install
 
-Needs Node.js 22.12 or later and pnpm 11.
+Needs Node.js 22.12 or later. The npm and `skills` commands work after the first release (see the status note above).
+
+**CLI**
+
+```bash
+npx stackseal audit                  # run once, no install
+npm install --save-dev stackseal     # per project (recommended: pins the version for CI)
+npm install --global stackseal       # on your machine
+```
+
+**Agent Skill**
+
+```bash
+npx skills add AliRazaSaqib/stackseal              # this project (Claude Code, Cursor, Codex, Copilot, ...)
+npx skills add AliRazaSaqib/stackseal --global     # all your projects
+```
+
+In Claude Code you can also install it as a plugin: `/plugin marketplace add AliRazaSaqib/stackseal`, then `/plugin install stackseal@stackseal`. In Claude (web and desktop), upload `stackseal-skill.zip` from a [GitHub release](https://github.com/AliRazaSaqib/stackseal/releases) under Customize > Skills. Then ask for an audit, or type `/stackseal`.
+
+**From source**
 
 ```bash
 git clone https://github.com/AliRazaSaqib/stackseal.git
@@ -40,8 +63,6 @@ pnpm install
 pnpm build
 node packages/cli/dist/index.mjs audit --root /path/to/your/app
 ```
-
-Once it is published to npm (not yet), the same commands become `npx stackseal audit` or `npm i -D stackseal`.
 
 ```text
 $ stackseal audit --root fixtures/react-vite
@@ -134,16 +155,16 @@ For code-scanning annotations, add `--format sarif --output stackseal.sarif` and
 
 The skill is in [skills/stackseal](skills/stackseal). [SKILL.md](skills/stackseal/SKILL.md) holds the instructions, and the references (security, SEO, design system, profiles, per-framework guides) are loaded only when a workflow needs them.
 
-Install it in Claude Code by copying the folder:
+Install it with `npx skills add AliRazaSaqib/stackseal` (see [Install](#install)). The `skills` CLI puts it in `.claude/skills/` for Claude Code and `.agents/skills/` for Cursor, Codex and GitHub Copilot; add `--global` for your home directory. Or copy the folder yourself:
 
 ```bash
 cp -R skills/stackseal ~/.claude/skills/stackseal        # all your projects
 cp -R skills/stackseal .claude/skills/stackseal          # one project (commit it to share)
 ```
 
-This repository is also a Claude Code plugin marketplace (`.claude-plugin/`). After it is public, run `/plugin marketplace add AliRazaSaqib/stackseal` and then `/plugin install stackseal@stackseal`. Other Agent Skills hosts can use `npx skills add AliRazaSaqib/stackseal`.
+This repository is also a Claude Code plugin marketplace (`.claude-plugin/`): `/plugin marketplace add AliRazaSaqib/stackseal`, then `/plugin install stackseal@stackseal`. As a plugin, the skill is also available as `/stackseal:stackseal`.
 
-To uninstall, delete the copied folder, or run `/plugin uninstall stackseal`. If the CLI is not installed, the skill still works in an explicitly labelled _instruction-only_ mode.
+`stackseal integrity` checks that an installed copy matches the release manifest. To uninstall, run `npx skills remove stackseal`, delete the copied folder, or run `/plugin uninstall stackseal`. If the CLI is not installed, the skill still works in an explicitly labelled _instruction-only_ mode.
 
 ## Website and report viewer
 

@@ -3,7 +3,6 @@
   "framework": "nextjs",
   "installCommand": "pnpm install --frozen-lockfile",
   "buildCommand": "pnpm --filter @stackseal/contracts schemas && pnpm --filter @stackseal/web build",
-  "outputDirectory": "out",
   "cleanUrls": true,
   "trailingSlash": false,
   "headers": [

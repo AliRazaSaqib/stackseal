@@ -8,7 +8,10 @@ The site is a static export: `pnpm --filter @stackseal/web build` writes plain f
 
 ### Vercel
 
-1. Create a Vercel project from the repository with **Root Directory** `apps/web`. `apps/web/vercel.json` sets the install and build commands, `outputDirectory: "out"`, clean URLs and the security headers.
+1. Create a Vercel project from the repository with **Root Directory** `apps/web`. Keep "Include files outside the root directory in the Build Step" enabled (the default): the build reads `packages/` and `docs/`. `apps/web/vercel.json` sets everything else: the Next.js framework preset, the install and build commands, clean URLs and the security headers. It overrides the dashboard's settings. Leave **Output Directory** empty in the dashboard.
+
+   Do not set an output directory: Vercel's Next.js builder detects the static export (`output: "export"`) and serves `out/` itself. With `outputDirectory: "out"` it looks for Next's build manifests in `out/` and fails with "routes-manifest.json couldn't be found". Setting the framework to `null` does not help, because Vercel still picks the Next.js builder from the `next` dependency. Checked with `vercel build` 68.7.0 on 2026-12-08: the build output has only static files, the `headers` from `vercel.json` apply to every path, and `/page.html` redirects to `/page`.
+
 2. Set `NEXT_PUBLIC_SITE_URL` to the production origin (for example `https://stackseal.example`) so canonical URLs, the sitemap and Open Graph tags point at the right domain. Without it, Vercel builds use `VERCEL_PROJECT_PRODUCTION_URL`, and local builds use `http://localhost:3000`.
 3. Deploy a preview, then verify it **before** promoting it:
 

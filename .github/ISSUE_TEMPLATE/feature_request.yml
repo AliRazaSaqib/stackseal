@@ -1,0 +1,28 @@
+name: Feature or rule request
+description: Suggest a rule, a framework adapter, or a CLI or skill capability.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What goes wrong in real projects today, and how would StackSeal catch or prevent it?
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: Example
+      description: For a new rule, a minimal snippet that should be flagged and one that should not.
+      render: tsx
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence and false positives
+      description: Can this be confirmed statically, or is it only a potential finding? What legitimate code could it misfire on?
+  - type: checkboxes
+    id: contribute
+    attributes:
+      label: Contribution
+      options:
+        - label: I'd like to implement this (see CONTRIBUTING.md → "Adding a rule")

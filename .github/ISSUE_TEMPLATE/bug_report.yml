@@ -1,0 +1,53 @@
+name: Bug report
+description: The CLI, the Agent Skill or the report viewer crashes or behaves unexpectedly.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For a rule that reports the wrong thing, use **False positive or missed issue** instead. **Security issues:** report them privately (see SECURITY.md). Do not paste secrets or private code.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        [
+          CLI,
+          Agent Skill,
+          Report viewer / website,
+          Reports (JSON,
+          SARIF,
+          HTML,
+          Markdown),
+          Docs,
+          Other,
+        ]
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: The command you ran, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Output
+      description: Relevant output. `stackseal --debug <command>` adds timing events on stderr.
+      render: shell
+  - type: input
+    id: version
+    attributes:
+      label: StackSeal version
+      placeholder: "0.1.0"
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Environment
+      placeholder: "macOS 15, Node 24.1, pnpm 11, Next.js 16"
+    validations:
+      required: true
