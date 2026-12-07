@@ -17,10 +17,11 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "test:cli": "pnpm build && vitest run --project cli",
-    "check": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm build && node packages/core/scripts/generate-rules-doc.ts --check && pnpm bench:check && pnpm test",
+    "check": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm build && node packages/core/scripts/generate-rules-doc.ts --check && node packages/core/scripts/skill-manifest.ts --check && pnpm bench:check && pnpm test",
     "self-audit": "node packages/cli/dist/index.mjs audit --root . --format markdown",
     "changeset": "changeset",
     "docs:rules": "node packages/core/scripts/generate-rules-doc.ts",
+    "skill:manifest": "node packages/core/scripts/skill-manifest.ts",
     "bench": "node benchmarks/run.ts",
     "bench:check": "node benchmarks/run.ts --check --runs 1",
     "build:cli": "pnpm --filter @stackseal/contracts schemas && pnpm --filter stackseal build"

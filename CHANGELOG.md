@@ -7,6 +7,18 @@
 - Website: landing page split into section components and a redundant `"use client"` removed, found by the new guards.
 - Props compatibility: `stackseal impact --base <ref>` reports exported React components whose props changed incompatibly (removed props, newly required props, removed components) and lists the files that use them. Prop types are not compared.
 - Policy as code: `gate.minimumScore` and `gate.blockCategories`; config `extends` for shared policies (relative JSON inside the repository only); `stackseal policy validate` for unknown rules, contradictions and expired or unused exceptions. Unknown keys under `gate` are now rejected.
+- Local storage: all `.stackseal/` writes are atomic (temp file + rename), confined to the folder, refuse symlinks and oversized files, and take a lock file for `decisions.json` and `dna.json`. `stackseal memory inspect` validates every stored file; `memory prune --keep <n>` removes old saved reports.
+- DNA: component inventory for React projects (exported components, their props and how many files import them).
+- Incremental audits: `audit --staged` and `impact --staged` read only the index; renames and deletions are tracked, and importers of a deleted module are reported by `impact`.
+- `stackseal graph`: import graph as text, JSON (`graph.schema.json`), DOT or Mermaid, with `--focus`, `--depth` and `--max-nodes`. Unused-module candidates are withheld when an opaque dynamic import exists.
+- `stackseal review`: Markdown, JSON or SARIF summary of a change, split into new and existing findings against the baseline. Reusable `pull_request` workflow template in the skill (`assets/github/stackseal-review.yml`): read-only contents, SARIF upload only for same-repository branches, actions pinned by SHA.
+- `stackseal adr new|list|status`: Markdown ADRs in `docs/adr/` with proposed, accepted, deprecated and superseded states.
+- `stackseal integrity`: checks an installed copy of the skill against `skills/stackseal.manifest.json` (SHA-256 per file); exit code 14 on mismatch. `pnpm check` fails if the manifest is stale.
+- 9 new rules (46 in total, now 9 categories): PRV001 sensitive values in logs, SEC008 SQL built from strings, SEC009 NoSQL operator injection, SEC010 Express without security headers, PRF003 Prisma foreign keys without an index, SEC011 container runs as root, SEC012 secrets in container images, DEP003 unpinned container images and remote scripts, ARC008 App Router without `error.tsx`. New `node-api` benchmark fixture (9 expected findings, 4 traps).
+- Skill references for backend and database work, observability and deployment, with a Node.js Dockerfile template.
+- Global `--debug`: JSON-lines timing events on stderr (scan, detection, graph, each rule, cache).
+- Release workflow (`.github/workflows/release.yml`, not yet run): checks, tarball file list, smoke test, CycloneDX SBOM, SHA256SUMS, and npm publish with provenance only on a manual dispatch through a protected environment.
+- Website viewer: trends across several saved reports (score and confirmed findings, with a table), dependency graph explorer (impact view, most imported modules, unused candidates, cycles) and React component metrics. `error.tsx` added to the website, the Next.js example and the clean fixture.
 - Docs: v0.2 feature gap analysis (`docs/roadmap/v0.2-gap-analysis.md`); using the skill with Codex, Cursor and Copilot (`docs/agents.md`).
 
 ## 0.1.0 (unreleased)

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
+import { cp, mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -50,6 +50,11 @@ describe("stackseal CLI", () => {
       "dna",
       "decision",
       "policy",
+      "memory",
+      "graph",
+      "review",
+      "adr",
+      "integrity",
     ])
       expect(help.stdout).toContain(cmd);
   });
@@ -305,5 +310,75 @@ describe("stackseal CLI", () => {
     const bad = cli(["policy", "validate", "--root", root]);
     expect(bad.code).toBe(2);
     expect(bad.stdout).toContain("Unknown rule or category");
+  });
+
+  it("graph, memory, adr and --debug work end to end", async () => {
+    const root = await project({
+      "package.json": JSON.stringify({ name: "p", dependencies: { react: "19.0.0" } }),
+      "src/a.ts": 'import { b } from "./b";\nexport const a = b;\n',
+      "src/b.ts": "export const b = 1;\n",
+    });
+    const g = JSON.parse(cli(["graph", "--root", root, "--format", "json"]).stdout) as {
+      edges: unknown[];
+    };
+    expect(g.edges).toEqual([
+      { from: "src/a.ts", to: "src/b.ts", typeOnly: false, dynamic: false },
+    ]);
+    expect(cli(["graph", "--root", root, "--format", "mermaid"]).stdout).toContain("flowchart LR");
+    expect(cli(["memory", "inspect", "--root", root]).stdout).toContain("Nothing stored yet");
+    expect(cli(["adr", "new", "--root", root, "--title", "Use one Button"]).code).toBe(0);
+    expect(cli(["adr", "list", "--root", root]).stdout).toMatch(/0001 proposed/);
+    expect(cli(["adr", "status", "--root", root, "1", "shipped"]).code).toBe(2);
+    const debug = cli(["--debug", "audit", "--root", root, "--format", "json"]);
+    const events = debug.stderr
+      .trim()
+      .split("\n")
+      .map((l) => JSON.parse(l) as { event: string });
+    expect(events[0]?.event).toBe("command");
+    expect(events.some((e) => e.event === "rule")).toBe(true);
+    expect(events.at(-1)?.event).toBe("done");
+  });
+
+  it("integrity exits 14 when a copied skill was modified", async () => {
+    const skill = fileURLToPath(new URL("../../../skills/stackseal/", import.meta.url));
+    expect(cli(["integrity", "--skill", skill]).code).toBe(0);
+    const root = await project({});
+    const copy = path.join(root, ".claude/skills/stackseal");
+    await cp(skill, copy, { recursive: true });
+    await writeFile(path.join(copy, "references/security.md"), "changed\n");
+    const r = cli(["integrity", "--root", root, "--format", "json"]);
+    expect(r.code).toBe(14);
+    expect(JSON.parse(r.stdout)).toMatchObject({ ok: false, changed: ["references/security.md"] });
+  });
+
+  it("review prints a Markdown summary for a git change", async () => {
+    const root = await project({
+      "package.json": JSON.stringify({ name: "p", dependencies: { react: "19.0.0" } }),
+      "src/a.tsx": "export function A() { return <p />; }\n",
+    });
+    const g = (...a: string[]) =>
+      execFileSync(
+        "git",
+        [
+          "-c",
+          "user.name=t",
+          "-c",
+          "user.email=t@example.invalid",
+          "-c",
+          "commit.gpgsign=false",
+          ...a,
+        ],
+        { cwd: root, stdio: "ignore" },
+      );
+    g("init", "-q");
+    g("add", ".");
+    g("commit", "-qm", "init");
+    await writeFile(
+      path.join(root, "src/a.tsx"),
+      "export function A() { return <div dangerouslySetInnerHTML={{ __html: location.hash }} />; }\n",
+    );
+    const r = cli(["review", "--root", root]);
+    expect(r.stdout).toMatch(/^## StackSeal review: /);
+    expect(r.stdout).toContain("src/a.tsx");
   });
 });

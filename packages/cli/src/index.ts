@@ -1,5 +1,4 @@
 #!/usr/bin/env node
-import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { CommanderError, Option } from "commander";
 import pc from "picocolors";
@@ -25,6 +24,10 @@ import {
   initConfig,
   loadConfig,
   ProjectFiles,
+  writeStateFile,
+  VERSION,
+  debug,
+  setDebugSink,
 } from "@stackseal/core";
 import { EXIT } from "./exit-codes.ts";
 import { clean, doctorText, driftText, impactText } from "./text.ts";
@@ -176,6 +179,7 @@ const auditCmd = addTargetOptions(program.command("audit"))
   .option("-o, --output <file>", "write the report to a file instead of stdout")
   .option("--save", "also save JSON to .stackseal/reports/latest.json")
   .option("--changed", "only report findings in files changed against --base (plus uncommitted)")
+  .option("--staged", "like --changed, but only files staged in the git index (pre-commit)")
   .option("--base <ref>", "git base ref for --changed", "HEAD");
 for (const c of CATEGORIES) auditCmd.option(`--${c}`, `${c} rules only`);
 auditCmd.action(
@@ -186,6 +190,7 @@ auditCmd.action(
         output?: string;
         save?: boolean;
         changed?: boolean;
+        staged?: boolean;
         base: string;
       },
   ) => {
@@ -194,7 +199,8 @@ auditCmd.action(
       root,
       config,
       categories: selectedCategories(opts),
-      changedBase: opts.changed ? opts.base : undefined,
+      changedBase: opts.changed || opts.staged ? opts.base : undefined,
+      staged: opts.staged,
       target: targetFrom(opts),
       cache: opts.cache,
     });
@@ -245,13 +251,14 @@ program
   )
   .argument("[files...]", "project-relative changed files (default: from git)")
   .option("--base <ref>", "git base ref", "HEAD")
+  .option("--staged", "only files staged in the git index")
   .addOption(formatOption(["text", "json"]))
-  .action(async (files: string[], opts: { base: string; format: Format }) => {
+  .action(async (files: string[], opts: { base: string; staged?: boolean; format: Format }) => {
     const { root, config } = await setup();
     const changed =
       files.length > 0
         ? files.map((f) => f.split(path.sep).join("/"))
-        : await changedFiles(root, opts.base);
+        : await changedFiles(root, opts.base, { staged: opts.staged });
     const result = await computeImpact(root, config, changed, opts.base);
     await emit(
       opts.format === "json" ? JSON.stringify(result, null, 2) : impactText(result),
@@ -265,12 +272,7 @@ program
   .action(async () => {
     const { root, config } = await setup();
     const report = await audit({ root, config });
-    await mkdir(path.join(root, ".stackseal"), { recursive: true });
-    await writeFile(
-      path.join(root, ".stackseal", "baseline.json"),
-      JSON.stringify(report, null, 2) + "\n",
-      "utf8",
-    );
+    await writeStateFile(root, "baseline.json", JSON.stringify(report, null, 2) + "\n");
     process.stdout.write(
       `${pc.green("baseline saved")} .stackseal/baseline.json (${report.results.reduce((n, r) => n + r.findings.length, 0)} findings)\n`,
     );
@@ -358,6 +360,20 @@ program
         `  routes       ${d.routesDetected ? d.routes.length : "not discoverable"}`,
         `  auth/tests   ${clean(d.auth.join(", ") || "none")} / ${clean(d.testing.join(", ") || "none")}`,
         `  ci/deploy    ${clean(d.ci.join(", ") || "none")} / ${clean(d.deployment.join(", ") || "none")}`,
+        ...(dna.components
+          ? [
+              `  components   ${dna.components.length} exported${
+                dna.components.length > 0
+                  ? pc.dim(
+                      ` (most imported: ${dna.components
+                        .slice(0, 3)
+                        .map((c) => `${clean(c.name)} ${c.importedBy}`)
+                        .join(", ")})`,
+                    )
+                  : ""
+              }`,
+            ]
+          : []),
         "",
         pc.bold(`Approved (from ${a.source ?? "defaults"} and .stackseal/decisions.json)`),
         `  profile      ${a.profile}`,
@@ -421,6 +437,18 @@ decision
   });
 
 registerV2Commands(program);
+
+program.hook("preAction", (_root, cmd) => {
+  if (!globals().debug) return;
+  setDebugSink((e) => process.stderr.write(JSON.stringify(e) + "\n"));
+  const started = performance.now();
+  const name =
+    cmd.parent && cmd.parent !== program ? `${cmd.parent.name()} ${cmd.name()}` : cmd.name();
+  debug("command", { name, version: VERSION, node: process.version });
+  process.once("beforeExit", () =>
+    debug("done", { name, exitCode: state.exitCode, ms: Math.round(performance.now() - started) }),
+  );
+});
 
 async function main(): Promise<void> {
   try {

@@ -30,3 +30,40 @@ export {
   type PropsChange,
 } from "./props.ts";
 export { mergeConfig, MAX_EXTENDS_DEPTH } from "./config/load.ts";
+export {
+  STATE_DIR,
+  writeStateFile,
+  readStateFile,
+  withStateLock,
+  listState,
+  pruneReports,
+  inspectMemory,
+  type StateEntry,
+  type MemorySummary,
+} from "./storage.ts";
+export {
+  exportGraph,
+  graphToDot,
+  graphToMermaid,
+  type GraphExportOptions,
+} from "./graph-export.ts";
+export { importersOfMissing } from "./impact.ts";
+export { changeSet, parseNameStatus, type ChangeSet } from "./git.ts";
+export { review, reviewMarkdown, type ReviewResult, type ReviewOptions } from "./review.ts";
+export {
+  ADR_STATUSES,
+  DEFAULT_ADR_DIR,
+  createAdr,
+  listAdrs,
+  setAdrStatus,
+  type AdrEntry,
+  type AdrStatus,
+} from "./adr.ts";
+export {
+  buildSkillManifest,
+  parseSkillManifest,
+  verifySkill,
+  type SkillManifest,
+  type IntegrityResult,
+} from "./integrity.ts";
+export { debug, debugEnabled, setDebugSink, timed, type DebugEvent } from "./debug.ts";

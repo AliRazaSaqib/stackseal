@@ -151,11 +151,11 @@ export function DriftView({ baseline, current }: { baseline: Report; current: Re
         </p>
       ) : null}
       <div>
-        <h4 className="mb-2 font-semibold">New findings</h4>
+        <h3 className="mb-2 font-semibold">New findings</h3>
         <FindingList items={d.newFindings} empty="No new findings." />
       </div>
       <div>
-        <h4 className="mb-2 font-semibold">Resolved findings</h4>
+        <h3 className="mb-2 font-semibold">Resolved findings</h3>
         <FindingList items={d.resolvedFindings} empty="Nothing was resolved." />
       </div>
     </div>

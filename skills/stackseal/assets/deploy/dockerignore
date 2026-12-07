@@ -1,0 +1,13 @@
+# Copy to .dockerignore next to your Dockerfile.
+.git
+.github
+node_modules
+.next
+dist
+coverage
+.stackseal
+.env
+.env.*
+!.env.example
+*.log
+Dockerfile*

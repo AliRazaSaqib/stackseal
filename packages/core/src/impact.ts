@@ -1,4 +1,6 @@
 import type { StackSealConfig } from "@stackseal/contracts";
+import path from "node:path";
+import { GRAPH_EXTENSIONS, type ImportGraph } from "./engine/graph.ts";
 import { createContext } from "./engine/run.ts";
 import { isTestFile } from "./rules/helpers.ts";
 import { LOCKFILES } from "./fs/files.ts";
@@ -37,6 +39,16 @@ export async function computeImpact(
   }
   const affected = new Set<string>();
   const queue = changed.filter((f) => graph.nodes.has(f));
+  // Deleted or renamed-away modules are not in the graph: their importers now
+  // have an unresolved relative import that points at the old path.
+  const removed = changed.filter(
+    (f) => !graph.nodes.has(f) && GRAPH_EXTENSIONS.some((e) => f.endsWith(e)) && !ctx.files.has(f),
+  );
+  for (const f of importersOfMissing(graph, removed)) queue.push(f);
+  if (removed.length > 0)
+    reasons.push(
+      `${removed.length} removed or renamed module(s): importers found through relative paths only; alias imports of them are not traced`,
+    );
   for (const f of queue) affected.add(f);
   while (queue.length > 0) {
     const cur = queue.shift() as string;
@@ -71,4 +83,28 @@ export async function computeImpact(
     reasons,
     propsChanges,
   };
+}
+
+const stripExt = (f: string): string => f.replace(/\.[^./]+$/, "");
+
+/** Modules whose unresolved relative imports point at one of the missing files. */
+export function importersOfMissing(graph: ImportGraph, missing: string[]): string[] {
+  if (missing.length === 0) return [];
+  const targets = new Set<string>();
+  for (const m of missing) {
+    const bare = stripExt(m);
+    targets.add(bare);
+    if (bare.endsWith("/index")) targets.add(bare.slice(0, -"/index".length));
+  }
+  const out: string[] = [];
+  for (const node of graph.nodes.values())
+    for (const spec of node.unresolved) {
+      if (!spec.startsWith(".")) continue;
+      const joined = path.posix.normalize(path.posix.join(path.posix.dirname(node.file), spec));
+      if (targets.has(joined) || targets.has(stripExt(joined))) {
+        out.push(node.file);
+        break;
+      }
+    }
+  return out;
 }

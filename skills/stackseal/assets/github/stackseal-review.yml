@@ -1,0 +1,62 @@
+# StackSeal pull request review. Copy to .github/workflows/stackseal-review.yml.
+#
+# Security model:
+# - Runs on `pull_request`, never `pull_request_target`: fork code runs with a
+#   read-only token and no repository secrets.
+# - No secrets are used. StackSeal reads files and runs git; it never executes
+#   the project, installs its dependencies or sends code anywhere.
+# - The SARIF upload needs `security-events: write`, which fork PRs do not get,
+#   so that step only runs for branches in this repository.
+# - Actions are pinned to full commit SHAs. Update them with Dependabot.
+# - The review is written to the job summary. Posting a PR comment needs
+#   `pull-requests: write`; add that yourself only if you accept the wider token.
+name: StackSeal review
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: stackseal-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # Full history so the merge base with the target branch is available.
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      # Pin the version you have reviewed. --ignore-scripts: no install scripts run.
+      # (Until the package is on npm, build it from a checkout of the StackSeal repository.)
+      - run: npm install --global --ignore-scripts stackseal@0.1.0
+      - name: Review the change
+        id: review
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          set +e
+          stackseal review --base "origin/${BASE_REF}" --output stackseal-review.md --sarif stackseal.sarif
+          echo "exit=$?" >> "$GITHUB_OUTPUT"
+          cat stackseal-review.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        if: always() && github.event.pull_request.head.repo.full_name == github.repository
+        with:
+          sarif_file: stackseal.sarif
+          category: stackseal-review
+      - name: Apply the gate
+        if: steps.review.outputs.exit != '0'
+        run: |
+          echo "StackSeal review exited ${{ steps.review.outputs.exit }} (10 blocked, 11 incomplete). See the job summary."
+          exit 1

@@ -1,7 +1,7 @@
 {
   "benchmark": "stackseal-fixtures",
   "version": 1,
-  "generatedAt": "2026-12-07T18:58:54.155Z",
+  "generatedAt": "2026-12-07T19:28:23.244Z",
   "environment": {
     "stackseal": "0.1.0",
     "node": "v24.18.0",
@@ -13,17 +13,18 @@
     "vue-vite",
     "nuxt",
     "angular",
-    "next-clean"
+    "next-clean",
+    "node-api"
   ],
   "accuracy": {
-    "tp": 45,
+    "tp": 54,
     "fp": 0,
     "fn": 0,
     "gaps": 2,
-    "trapsChecked": 9,
+    "trapsChecked": 13,
     "precision": 1,
     "recall": 1,
-    "recallIncludingGaps": 0.957,
+    "recallIncludingGaps": 0.964,
     "byCategory": [
       {
         "category": "accessibility",
@@ -47,7 +48,7 @@
       },
       {
         "category": "dependency",
-        "tp": 3,
+        "tp": 4,
         "fp": 0,
         "fn": 0,
         "gaps": 0,
@@ -66,14 +67,34 @@
         "recallIncludingGaps": 0.9
       },
       {
+        "category": "performance",
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "gaps": 0,
+        "precision": 1,
+        "recall": 1,
+        "recallIncludingGaps": 1
+      },
+      {
+        "category": "privacy",
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "gaps": 0,
+        "precision": 1,
+        "recall": 1,
+        "recallIncludingGaps": 1
+      },
+      {
         "category": "security",
-        "tp": 8,
+        "tp": 14,
         "fp": 0,
         "fn": 0,
         "gaps": 1,
         "precision": 1,
         "recall": 1,
-        "recallIncludingGaps": 0.889
+        "recallIncludingGaps": 0.933
       },
       {
         "category": "seo",
@@ -118,31 +139,37 @@
     {
       "fixture": "react-vite",
       "files": 9,
-      "medianMs": 69,
+      "medianMs": 50,
       "runs": 5
     },
     {
       "fixture": "vue-vite",
       "files": 5,
-      "medianMs": 63,
+      "medianMs": 46,
       "runs": 5
     },
     {
       "fixture": "nuxt",
       "files": 8,
-      "medianMs": 64,
+      "medianMs": 46,
       "runs": 5
     },
     {
       "fixture": "angular",
       "files": 6,
-      "medianMs": 59,
+      "medianMs": 44,
       "runs": 5
     },
     {
       "fixture": "next-clean",
-      "files": 16,
-      "medianMs": 62,
+      "files": 17,
+      "medianMs": 48,
+      "runs": 5
+    },
+    {
+      "fixture": "node-api",
+      "files": 8,
+      "medianMs": 46,
       "runs": 5
     }
   ],

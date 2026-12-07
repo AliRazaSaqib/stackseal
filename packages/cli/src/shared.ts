@@ -11,6 +11,7 @@ import {
   assertRoot,
   loadConfig,
   parseReport,
+  writeStateFile,
   toHtml,
   toMarkdown,
   toSarif,
@@ -23,6 +24,7 @@ export interface Global {
   root: string;
   config?: string;
   verbose?: boolean;
+  debug?: boolean;
 }
 
 export const program = new Command();
@@ -35,6 +37,7 @@ program
   .option("-r, --root <dir>", "project (or workspace package) root", ".")
   .option("-c, --config <file>", `config file (default: <root>/${CONFIG_FILE})`)
   .option("--verbose", "show every finding and reason")
+  .option("--debug", "write structured JSON timing events to stderr (names and counts only)")
   .option("--no-color", "disable colours (NO_COLOR is also honoured)")
   .showHelpAfterError()
   .exitOverride();
@@ -100,13 +103,10 @@ export function selectedCategories(opts: Record<string, unknown>): Category[] {
 }
 
 export async function saveReport(root: string, report: Report): Promise<string> {
-  const dir = path.join(root, ".stackseal", "reports");
-  await mkdir(dir, { recursive: true });
   const stamp = report.generatedAt.replace(/[:.]/g, "-");
   const json = JSON.stringify(report, null, 2) + "\n";
-  await writeFile(path.join(dir, `${stamp}.json`), json, "utf8");
-  await writeFile(path.join(dir, "latest.json"), json, "utf8");
-  return ".stackseal/reports/latest.json";
+  await writeStateFile(root, `reports/${stamp}.json`, json);
+  return writeStateFile(root, "reports/latest.json", json);
 }
 
 export async function loadReportFile(file: string): Promise<Report> {

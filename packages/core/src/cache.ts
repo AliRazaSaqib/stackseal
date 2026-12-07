@@ -1,4 +1,5 @@
-import { lstat, mkdir, readFile, writeFile } from "node:fs/promises";
+import { lstat } from "node:fs/promises";
+import { readStateFile, writeStateFile } from "./storage.ts";
 import path from "node:path";
 import fg from "fast-glob";
 import { Report, type StackSealConfig, type Category } from "@stackseal/contracts";
@@ -66,7 +67,9 @@ export async function cacheKey(
 
 export async function readCachedReport(root: string, key: string): Promise<Report | undefined> {
   try {
-    const raw = JSON.parse(await readFile(path.join(root, CACHE_FILE), "utf8")) as {
+    const text = await readStateFile(root, CACHE_FILE.slice(".stackseal/".length));
+    if (text === undefined) return undefined;
+    const raw = JSON.parse(text) as {
       key?: unknown;
       report?: unknown;
     };
@@ -80,7 +83,9 @@ export async function readCachedReport(root: string, key: string): Promise<Repor
 }
 
 export async function writeCachedReport(root: string, key: string, report: Report): Promise<void> {
-  const file = path.join(root, CACHE_FILE);
-  await mkdir(path.dirname(file), { recursive: true });
-  await writeFile(file, JSON.stringify({ key, report }) + "\n", "utf8");
+  await writeStateFile(
+    root,
+    CACHE_FILE.slice(".stackseal/".length),
+    JSON.stringify({ key, report }) + "\n",
+  );
 }

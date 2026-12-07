@@ -39,3 +39,12 @@ patch("src/App.tsx", '  setTimeout("alert(1)", 10);\n', "");
 patch("src/App.tsx", "  eval(code);\n", "");
 patch("index.html", "<html>", '<html lang="en">');
 audit("react-vite-after.json");
+
+// The graph demo is this website's own import graph.
+const graph = execFileSync(
+  process.execPath,
+  [cli, "graph", "--root", path.join(repo, "apps/web"), "--format", "json"],
+  { encoding: "utf8", env: { ...process.env, NO_COLOR: "1" } },
+);
+writeFileSync(path.join(out, "web-graph.json"), graph.endsWith("\n") ? graph : `${graph}\n`);
+console.log("wrote public/demo/web-graph.json");

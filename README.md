@@ -13,7 +13,7 @@ No account, no backend, no telemetry, no LLM API. Your code never leaves your ma
 
 ## What it checks
 
-37 rules in 8 categories (privacy has no rules yet). Full catalogue: [docs/rules.md](docs/rules.md).
+46 rules in 9 categories. Full catalogue: [docs/rules.md](docs/rules.md).
 
 | Category      | Rules                                                                                                                                                                                                                                                                                |
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -86,7 +86,7 @@ stackseal audit --url http://localhost:3000 --lighthouse --runs 3    # + Lightho
 
 `--browser` needs `playwright-core` and `axe-core` (plus `npx playwright-core install chromium`); `--lighthouse` needs `lighthouse` and a local Chrome. Without them the rules are reported as _unavailable_, never as passed. Lighthouse figures are lab measurements from your machine, not field data.
 
-Exit codes: `0` ok · `1` internal error · `2` usage or config error · `10` blocked · `11` incomplete · `12` warnings with `--fail-on-warnings` · `13` new findings with `drift --fail-on-new`. Details: [skills/stackseal/references/cli.md](skills/stackseal/references/cli.md).
+Exit codes: `0` ok · `1` internal error · `2` usage or config error · `10` blocked · `11` incomplete · `12` warnings with `--fail-on-warnings` · `13` new findings with `drift --fail-on-new` · `14` modified skill files with `integrity`. Details: [skills/stackseal/references/cli.md](skills/stackseal/references/cli.md).
 
 ## Configuration
 

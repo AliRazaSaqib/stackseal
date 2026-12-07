@@ -1,0 +1,31 @@
+# Node.js server image built with pnpm. Template: adapt names and paths.
+# - pinned base image (replace the digest with the current one for your tag)
+# - dependencies installed without install scripts; secrets only via BuildKit secret mounts
+# - non-root runtime user, no secrets in ENV or ARG
+# syntax=docker/dockerfile:1
+
+FROM node:24.12-alpine AS deps
+WORKDIR /app
+RUN corepack enable
+COPY package.json pnpm-lock.yaml ./
+# Private registry? Pass the token as a secret, not a build arg:
+#   docker build --secret id=npmrc,src=$HOME/.npmrc .
+RUN --mount=type=secret,id=npmrc,target=/root/.npmrc \
+    pnpm install --frozen-lockfile --ignore-scripts
+
+FROM deps AS build
+COPY . .
+RUN pnpm build && pnpm prune --prod --ignore-scripts
+
+FROM node:24.12-alpine AS runtime
+WORKDIR /app
+ENV NODE_ENV=production PORT=3000
+COPY --from=build --chown=node:node /app/node_modules ./node_modules
+COPY --from=build --chown=node:node /app/dist ./dist
+COPY --from=build --chown=node:node /app/package.json ./package.json
+USER node
+EXPOSE 3000
+# Prefer platform liveness/readiness probes; keep this for plain Docker hosts.
+HEALTHCHECK --interval=30s --timeout=3s --start-period=10s \
+  CMD wget -qO- http://127.0.0.1:3000/healthz >/dev/null || exit 1
+CMD ["node", "dist/server.js"]

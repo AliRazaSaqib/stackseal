@@ -5,3 +5,4 @@ export * from "./config.ts";
 export * from "./report.ts";
 export * from "./dna.ts";
 export * from "./compare.ts";
+export * from "./graph.ts";

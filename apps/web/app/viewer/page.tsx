@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/page-header";
+import { GraphViewer } from "@/components/viewer/graph-viewer";
+import { HistoryViewer } from "@/components/viewer/history-viewer";
 import { ReportViewer } from "@/components/viewer/report-viewer";
 
 export const metadata: Metadata = {
   title: "Local report viewer",
   description:
-    "Open a StackSeal JSON report in your browser: gate, category scores, findings, measurements and drift. Files are validated locally and never uploaded.",
+    "Open StackSeal reports in your browser: gate, category scores, findings, component metrics, drift, trends across saved reports and the dependency graph. Files are validated locally and never uploaded.",
   alternates: { canonical: "/viewer" },
 };
 
@@ -24,6 +26,10 @@ export default function ViewerPage() {
           </p>
         </noscript>
         <ReportViewer />
+        <div className="mt-16 flex flex-col gap-8">
+          <HistoryViewer />
+          <GraphViewer />
+        </div>
       </div>
     </>
   );

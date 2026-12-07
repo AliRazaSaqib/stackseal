@@ -1,6 +1,7 @@
 import type { Report } from "@stackseal/contracts";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { ComponentMetrics } from "./component-metrics";
 import { DriftView } from "./drift-view";
 import { FindingsByCategory } from "./findings";
 import { CATEGORY_LABEL, CATEGORY_ORDER, GATE_LABEL, GATE_TONE } from "./labels";
@@ -91,6 +92,8 @@ export default function ReportView({
           </CardContent>
         </Card>
       </section>
+
+      <ComponentMetrics report={report} />
 
       <nav aria-label="Report sections" className="flex flex-wrap gap-2 text-sm">
         {CATEGORY_ORDER.map((c) => (

@@ -81,8 +81,16 @@ exit codes and the JSON report carry the result in every agent.
 
 ## Checking a copied skill
 
-Compare a copied folder with the repository before you rely on it, for example
-with `git diff --no-index path/to/stackseal/skills/stackseal .claude/skills/stackseal`.
-A built-in `stackseal integrity` command with a shipped checksum manifest is
-planned for v0.2. A matching checksum only shows the files are unchanged. It
-does not prove who wrote them: provenance on a published package does that.
+```sh
+stackseal integrity                       # finds .claude/skills/stackseal, .agents/skills/stackseal, ...
+stackseal integrity --skill path/to/skill # or check a specific folder
+```
+
+The CLI ships a SHA-256 manifest of every skill file
+(`skills/stackseal.manifest.json` in the repository). `integrity` reports
+changed, missing and extra files, plus any symlinks, and exits 14 if anything
+differs. Line-ending differences (CRLF checkouts) do not count as changes.
+
+A matching checksum only shows the files are unchanged since the manifest was
+written. It does not prove who wrote them: provenance on a published package
+does that (see the [release checklist](release-checklist.md)).

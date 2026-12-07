@@ -15,9 +15,23 @@
           "line": 9,
           "why": "dangerouslySetInnerHTML with a prop"
         },
-        { "rule": "SEC002", "file": "src/App.tsx", "line": 5, "why": "setTimeout with a string" },
-        { "rule": "SEC002", "file": "src/App.tsx", "line": 6, "why": "eval of a prop" },
-        { "rule": "ARC001", "file": "src/helper.ts", "why": "runtime cycle helper.ts ↔ util.ts" },
+        {
+          "rule": "SEC002",
+          "file": "src/App.tsx",
+          "line": 5,
+          "why": "setTimeout with a string"
+        },
+        {
+          "rule": "SEC002",
+          "file": "src/App.tsx",
+          "line": 6,
+          "why": "eval of a prop"
+        },
+        {
+          "rule": "ARC001",
+          "file": "src/helper.ts",
+          "why": "runtime cycle helper.ts ↔ util.ts"
+        },
         {
           "rule": "DSN001",
           "file": "src/styles.css",
@@ -54,29 +68,78 @@
           "message": "description",
           "why": "no meta description"
         },
-        { "rule": "SEO001", "file": "index.html", "message": "<title>", "why": "empty title" },
-        { "rule": "SEO002", "file": null, "why": "no robots.txt" },
-        { "rule": "SEO003", "file": null, "why": "no sitemap" },
-        { "rule": "ACC001", "file": "src/App.tsx", "line": 10, "why": "img without alt" },
-        { "rule": "ACC002", "file": "index.html", "why": "html without lang" },
-        { "rule": "ACC003", "file": "src/App.tsx", "line": 11, "why": "tabIndex=3" },
-        { "rule": "DEP001", "file": null, "why": "package-lock.json and yarn.lock both committed" },
+        {
+          "rule": "SEO001",
+          "file": "index.html",
+          "message": "<title>",
+          "why": "empty title"
+        },
+        {
+          "rule": "SEO002",
+          "file": null,
+          "why": "no robots.txt"
+        },
+        {
+          "rule": "SEO003",
+          "file": null,
+          "why": "no sitemap"
+        },
+        {
+          "rule": "ACC001",
+          "file": "src/App.tsx",
+          "line": 10,
+          "why": "img without alt"
+        },
+        {
+          "rule": "ACC002",
+          "file": "index.html",
+          "why": "html without lang"
+        },
+        {
+          "rule": "ACC003",
+          "file": "src/App.tsx",
+          "line": 11,
+          "why": "tabIndex=3"
+        },
+        {
+          "rule": "DEP001",
+          "file": null,
+          "why": "package-lock.json and yarn.lock both committed"
+        },
         {
           "rule": "DEP002",
           "file": "package.json",
           "message": "left-pad",
           "why": "\"*\" specifier"
         },
-        { "rule": "DEP002", "file": "package.json", "message": "my-fork", "why": "git specifier" },
-        { "rule": "TST001", "file": null, "why": "no test files" },
-        { "rule": "TST001", "file": "package.json", "why": "no test script" }
+        {
+          "rule": "DEP002",
+          "file": "package.json",
+          "message": "my-fork",
+          "why": "git specifier"
+        },
+        {
+          "rule": "TST001",
+          "file": null,
+          "why": "no test files"
+        },
+        {
+          "rule": "TST001",
+          "file": "package.json",
+          "why": "no test script"
+        }
       ],
       "gaps": [],
       "traps": []
     },
     "vue-vite": {
       "expected": [
-        { "rule": "SEC001", "file": "src/App.vue", "line": 10, "why": "v-html" },
+        {
+          "rule": "SEC001",
+          "file": "src/App.vue",
+          "line": 10,
+          "why": "v-html"
+        },
         {
           "rule": "DSN001",
           "file": "src/App.vue",
@@ -95,9 +158,22 @@
           "message": "#123456",
           "why": "inline style colour"
         },
-        { "rule": "SEO002", "file": null, "why": "no robots.txt" },
-        { "rule": "SEO003", "file": null, "why": "no sitemap" },
-        { "rule": "ACC001", "file": "src/App.vue", "line": 11, "why": "img without alt" }
+        {
+          "rule": "SEO002",
+          "file": null,
+          "why": "no robots.txt"
+        },
+        {
+          "rule": "SEO003",
+          "file": null,
+          "why": "no sitemap"
+        },
+        {
+          "rule": "ACC001",
+          "file": "src/App.vue",
+          "line": 11,
+          "why": "img without alt"
+        }
       ],
       "gaps": [
         {
@@ -117,14 +193,46 @@
     },
     "nuxt": {
       "expected": [
-        { "rule": "SEC006", "file": null, "why": "no security-header configuration" },
-        { "rule": "SEO002", "file": null, "why": "no robots.txt" },
-        { "rule": "SEO003", "file": null, "why": "no sitemap" },
-        { "rule": "SEO004", "file": "pages/about.vue", "why": "duplicate title" },
-        { "rule": "SEO004", "file": "pages/index.vue", "why": "duplicate title" },
-        { "rule": "SEO005", "file": "pages/dashboard/index.vue", "why": "private route indexable" },
-        { "rule": "TST001", "file": null, "why": "no test files" },
-        { "rule": "TST001", "file": "package.json", "why": "no test script" }
+        {
+          "rule": "SEC006",
+          "file": null,
+          "why": "no security-header configuration"
+        },
+        {
+          "rule": "SEO002",
+          "file": null,
+          "why": "no robots.txt"
+        },
+        {
+          "rule": "SEO003",
+          "file": null,
+          "why": "no sitemap"
+        },
+        {
+          "rule": "SEO004",
+          "file": "pages/about.vue",
+          "why": "duplicate title"
+        },
+        {
+          "rule": "SEO004",
+          "file": "pages/index.vue",
+          "why": "duplicate title"
+        },
+        {
+          "rule": "SEO005",
+          "file": "pages/dashboard/index.vue",
+          "why": "private route indexable"
+        },
+        {
+          "rule": "TST001",
+          "file": null,
+          "why": "no test files"
+        },
+        {
+          "rule": "TST001",
+          "file": "package.json",
+          "why": "no test script"
+        }
       ],
       "gaps": [
         {
@@ -149,21 +257,46 @@
           "line": 17,
           "why": "bypassSecurityTrustHtml(location.hash)"
         },
-        { "rule": "DSN003", "file": "src/app/card.component.html", "why": "inline style colour" },
-        { "rule": "SEO001", "file": "src/index.html", "why": "no meta description" },
-        { "rule": "SEO002", "file": null, "why": "no robots.txt" },
-        { "rule": "SEO003", "file": null, "why": "no sitemap" },
+        {
+          "rule": "DSN003",
+          "file": "src/app/card.component.html",
+          "why": "inline style colour"
+        },
+        {
+          "rule": "SEO001",
+          "file": "src/index.html",
+          "why": "no meta description"
+        },
+        {
+          "rule": "SEO002",
+          "file": null,
+          "why": "no robots.txt"
+        },
+        {
+          "rule": "SEO003",
+          "file": null,
+          "why": "no sitemap"
+        },
         {
           "rule": "ACC001",
           "file": "src/app/card.component.html",
           "line": 2,
           "why": "img without alt"
         },
-        { "rule": "ACC003", "file": "src/app/card.component.html", "line": 3, "why": "tabindex=2" }
+        {
+          "rule": "ACC003",
+          "file": "src/app/card.component.html",
+          "line": 3,
+          "why": "tabindex=2"
+        }
       ],
       "gaps": [],
       "traps": [
-        { "rule": "ACC001", "file": "src/app/app.component.ts", "why": "[alt] is bound to a value" }
+        {
+          "rule": "ACC001",
+          "file": "src/app/app.component.ts",
+          "why": "[alt] is bound to a value"
+        }
       ]
     },
     "next-clean": {
@@ -190,12 +323,104 @@
           "file": "app/page.tsx",
           "why": "fill=\"currentColor\" is not a colour literal"
         },
-        { "rule": "ACC001", "file": "app/page.tsx", "why": "alt=\"\" on a decorative image" },
-        { "rule": "ACC003", "file": "app/blog/page.tsx", "why": "tabIndex=0 is allowed" },
+        {
+          "rule": "ACC001",
+          "file": "app/page.tsx",
+          "why": "alt=\"\" on a decorative image"
+        },
+        {
+          "rule": "ACC003",
+          "file": "app/blog/page.tsx",
+          "why": "tabIndex=0 is allowed"
+        },
         {
           "rule": "SEO005",
           "file": "app/dashboard/page.tsx",
           "why": "dashboard has noindex in its layout and a robots Disallow"
+        }
+      ]
+    },
+    "node-api": {
+      "expected": [
+        {
+          "rule": "PRV001",
+          "file": "src/server.ts",
+          "line": 11,
+          "why": "password from the login body is logged"
+        },
+        {
+          "rule": "SEC008",
+          "file": "src/server.ts",
+          "line": 21,
+          "why": "route parameter interpolated into SQL"
+        },
+        {
+          "rule": "SEC009",
+          "file": "src/server.ts",
+          "line": 31,
+          "why": "req.query used as a Mongo filter (operator injection)"
+        },
+        {
+          "rule": "SEC010",
+          "file": "src/server.ts",
+          "line": 6,
+          "why": "Express app without helmet or security headers"
+        },
+        {
+          "rule": "SEC011",
+          "file": "Dockerfile",
+          "line": 1,
+          "why": "no USER: container runs as root"
+        },
+        {
+          "rule": "SEC012",
+          "file": "Dockerfile",
+          "line": 3,
+          "why": "NPM_TOKEN passed as a build argument"
+        },
+        {
+          "rule": "SEC012",
+          "file": "Dockerfile",
+          "line": 4,
+          "why": "COPY . with a .dockerignore that does not exclude .env"
+        },
+        {
+          "rule": "DEP003",
+          "file": "Dockerfile",
+          "line": 1,
+          "why": "node:latest base image"
+        },
+        {
+          "rule": "PRF003",
+          "file": "prisma/schema.prisma",
+          "line": 13,
+          "why": "Post.authorId foreign key without an index on PostgreSQL"
+        }
+      ],
+      "gaps": [],
+      "traps": [
+        {
+          "rule": "PRV001",
+          "file": "src/server.ts",
+          "line": 14,
+          "why": "the word password is only in the message string"
+        },
+        {
+          "rule": "SEC008",
+          "file": "src/server.ts",
+          "line": 26,
+          "why": "parameterised query"
+        },
+        {
+          "rule": "SEC009",
+          "file": "src/server.ts",
+          "line": 12,
+          "why": "filter built from a named, coerced field"
+        },
+        {
+          "rule": "PRF003",
+          "file": "prisma/schema.prisma",
+          "why": "Comment.postId and Comment.authorId are leading index columns"
         }
       ]
     }

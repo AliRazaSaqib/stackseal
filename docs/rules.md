@@ -14,6 +14,11 @@ Confidence: **confirmed** findings are facts and can block the gate; **potential
 | [SEC002](#sec002) | security | high | potential | static | No dynamic code execution |
 | [SEC006](#sec006) | security | low | potential | static | Security headers are configured |
 | [SEC007](#sec007) | security | medium | confirmed | rendered | Responses send security headers |
+| [SEC008](#sec008) | security | high | potential | static | SQL is not built by string interpolation |
+| [SEC009](#sec009) | security | high | potential | static | Database filters are not taken straight from the request |
+| [SEC010](#sec010) | security | low | potential | static | Express apps set security headers |
+| [SEC011](#sec011) | security | medium | potential | static | Containers run as a non-root user |
+| [SEC012](#sec012) | security | high | confirmed | static | No secrets are baked into container images |
 | [EXT002](#ext002) | security | high | confirmed | external | Gitleaks scan |
 | [EXT003](#ext003) | security | high | confirmed | external | Semgrep scan |
 | [ARC001](#arc001) | architecture | medium | confirmed | static | No circular imports |
@@ -23,6 +28,7 @@ Confidence: **confirmed** findings are facts and can block the gate; **potential
 | [ARC005](#arc005) | architecture | low | potential | static | Components stay within complexity limits |
 | [ARC006](#arc006) | architecture | low | potential | static | Client boundaries are as small as practical |
 | [ARC007](#arc007) | architecture | low | potential | static | No duplicated components, hooks or utilities |
+| [ARC008](#arc008) | architecture | low | confirmed | static | The App Router has an error boundary |
 | [DSN001](#dsn001) | design | low | potential | static | Stylesheets use design tokens, not colour literals |
 | [DSN002](#dsn002) | design | low | potential | static | One global colour-token source |
 | [DSN003](#dsn003) | design | low | potential | static | Components use design tokens, not colour literals |
@@ -40,10 +46,13 @@ Confidence: **confirmed** findings are facts and can block the gate; **potential
 | [ACC004](#acc004) | accessibility | medium | confirmed | rendered | No axe-core WCAG violations in the browser |
 | [PRF002](#prf002) | performance | medium | confirmed | static | Client JavaScript stays within budget |
 | [PRF001](#prf001) | performance | medium | potential | rendered | Lighthouse lab performance meets targets |
+| [PRF003](#prf003) | performance | low | confirmed | static | Prisma relation fields are indexed |
 | [DEP001](#dep001) | dependency | medium | confirmed | static | A single committed lockfile |
 | [DEP002](#dep002) | dependency | medium | confirmed | static | Dependencies use bounded, registry versions |
+| [DEP003](#dep003) | dependency | low | confirmed | static | Container images and downloads are pinned |
 | [EXT001](#ext001) | dependency | high | confirmed | external | OSV-Scanner scan |
 | [TST001](#tst001) | testing | low | confirmed | static | Automated tests exist |
+| [PRV001](#prv001) | privacy | medium | potential | static | Logs do not contain credentials or personal data |
 
 ## SEC003
 
@@ -100,6 +109,46 @@ Static check for a place that sets response headers (CSP, frame/MIME/referrer po
 Fetches the target's root URL (no cookies, redirects not followed) and checks the headers actually served: Content-Security-Policy, X-Content-Type-Options, frame protection (CSP frame-ancestors or X-Frame-Options), Referrer-Policy, Permissions-Policy, Strict-Transport-Security on HTTPS, and X-Powered-By disclosure. A local dev server may differ from production; verify the deployed URL with --allow-remote.
 
 **Fix:** Set the headers in the framework config, middleware/proxy or the host (see SEC006). Roll out CSP in report-only mode first.
+
+## SEC008
+
+**SQL is not built by string interpolation** · security · high · v1
+
+Finds SQL text assembled from values and passed to a database call: Prisma `$queryRawUnsafe`/`$executeRawUnsafe` with a non-literal argument, `sql.raw()`/`Prisma.raw()`/`sql.unsafe()` with a non-literal, and `.query()`/`.execute()`/`.raw()` given a template literal with `${}` or a `+` concatenation that starts with a SQL keyword. Tagged templates (`sql\`…${x}\``, `$queryRaw\`…\``) are parameterised and not reported.
+
+**Fix:** Use parameters: Prisma `$queryRaw` tagged templates or `Prisma.sql`, `pool.query('… WHERE id = $1', [id])`, Drizzle `sql` templates, or the query builder. Identifiers that cannot be parameterised (column names) must come from an allow-list.
+
+## SEC009
+
+**Database filters are not taken straight from the request** · security · high · v1
+
+Projects using MongoDB, Mongoose, Prisma, Sequelize, TypeORM or MikroORM: finds query calls whose filter is `req.body`, `req.query` or `req.params` itself (or `{ where: req.body }`), which lets a client send operators such as `$ne`, `$gt` or Prisma `select`/`include`, and `$where` clauses built from non-literal values (server-side JavaScript).
+
+**Fix:** Validate the request with a schema (Zod, Valibot, class-validator) and build the filter from named fields: `User.findOne({ email: String(body.email) })`. Remove `$where`; use query operators. For Mongoose, `mongoose.set('sanitizeFilter', true)` adds a safety net.
+
+## SEC010
+
+**Express apps set security headers** · security · low · v1
+
+Projects depending on `express`: reports `express()` apps when nothing in the project uses `helmet` (or `lusca`) and no code sets Content-Security-Policy or X-Content-Type-Options. Headers added by a proxy or platform are invisible to static analysis, so this is potential; rendered checks (SEC007 with --url) give served evidence.
+
+**Fix:** Add `app.use(helmet())` early in the middleware chain (and tune its CSP), or set the headers at the proxy and record that with an exception.
+
+## SEC011
+
+**Containers run as a non-root user** · security · medium · v1
+
+Reads Dockerfiles. Reports the final stage when it ends as root: `USER root` or `USER 0` (confirmed), or no USER instruction at all (potential: the base image may set one). Images whose name says nonroot/unprivileged (distroless :nonroot, Chainguard, nginx-unprivileged) are accepted.
+
+**Fix:** Add a user and switch to it in the final stage: `USER node` on official Node images, or `RUN addgroup -S app && adduser -S app -G app` then `USER app`. Keep files the app does not write owned by root.
+
+## SEC012
+
+**No secrets are baked into container images** · security · high · v1
+
+Reads Dockerfiles: ENV with a secret-looking name and a literal value (high, confirmed), ENV set from a build argument with a secret-looking name, and ARG with a secret-looking name (medium, potential: build args stay in the image history), `COPY`/`ADD` of `.env` files (high, confirmed), and `COPY . .` with no .dockerignore excluding `.env` next to the Dockerfile (medium, potential). Values are never shown.
+
+**Fix:** Pass secrets at run time (platform secrets, `docker run --env-file` outside the image) or at build time with `RUN --mount=type=secret,id=...`. Add a .dockerignore that excludes `.env*`, `.git` and `node_modules`. Rotate any secret that was baked into a pushed image.
 
 ## EXT002
 
@@ -172,6 +221,14 @@ Next.js App Router: a `"use client"` module ships itself and everything it impor
 Compares the normalised JSX structure of components (tags and attribute names, not values or text) and the normalised token stream of module-scope hooks and functions (identifiers renamed, literals erased). Components need at least `react.duplication.minJsxElements` elements and a structural similarity of `react.duplication.similarity`; functions must match exactly after normalisation. Similar structure does not prove the same responsibility: review before merging anything.
 
 **Fix:** If the two implementations serve the same purpose, keep one and extend it with an optional prop or a typed variant, or compose both from a shared piece. If they look alike but represent different business concepts, leave them apart and record an exception.
+
+## ARC008
+
+**The App Router has an error boundary** · architecture · low · v1
+
+Next.js App Router projects: reports when no `error.tsx` or `global-error.tsx` exists anywhere under `app/`. Without one, an exception thrown while rendering replaces the page with Next.js's generic error screen, and nothing reports it to your error tracker.
+
+**Fix:** Add `app/error.tsx` (a Client Component receiving `error` and `reset`) and, for errors in the root layout, `app/global-error.tsx`. Report the error to your tracker in an effect and show a way to retry.
 
 ## DSN001
 
@@ -309,6 +366,14 @@ Opt-in (--lighthouse): runs Lighthouse (performance category, default simulated 
 
 **Fix:** Server-render the LCP element, size images and give the hero image priority, self-host and subset fonts, split and defer client JavaScript, and reserve space for late content.
 
+## PRF003
+
+**Prisma relation fields are indexed** · performance · low · v1
+
+Reads `*.prisma` schemas. For PostgreSQL, CockroachDB, SQL Server and SQLite (which do not index foreign-key columns automatically), and for any provider with `relationMode = "prisma"`, reports `@relation(fields: [...])` whose fields are not the leading columns of an `@id`, `@unique`, `@@id`, `@@unique` or `@@index`. Joins and cascading deletes on such columns scan the whole table. MySQL (InnoDB indexes foreign keys) and MongoDB are skipped.
+
+**Fix:** Add `@@index([authorId])` (matching the relation fields, in order) to the model, then create a migration. Prisma's docs on relationMode and indexes explain why.
+
 ## DEP001
 
 **A single committed lockfile** · dependency · medium · v1
@@ -325,6 +390,14 @@ Flags `*`, `latest`, empty ranges and git/URL specifiers in package.json. These 
 
 **Fix:** Use a semver range or exact version from the registry. For forks, publish to a scoped package or vendor the code with a reviewed commit.
 
+## DEP003
+
+**Container images and downloads are pinned** · dependency · low · v1
+
+Reads Dockerfiles: base images with no tag or `:latest` (builds change silently), `ADD` of a remote URL without `--checksum` (medium), and `RUN` piping curl or wget into a shell (medium, potential). Earlier build stages, `scratch` and images chosen through build arguments are not reported.
+
+**Fix:** Pin a version tag, ideally with a digest (`node:24.12-alpine@sha256:…`) and let Dependabot or Renovate update it. Download with `ADD --checksum=sha256:…` or fetch and verify a checksum before running anything.
+
 ## EXT001
 
 **OSV-Scanner scan** · dependency · high · v1
@@ -340,3 +413,11 @@ Optional external scanner (OSV-Scanner). StackSeal never downloads it. When it i
 Checks for a `test` script and at least one test file. It does not run tests (StackSeal never executes project scripts) and says nothing about coverage or quality.
 
 **Fix:** Add a test runner suited to the framework (Vitest for Vite/Nuxt/Next, Angular's builder, Playwright for flows) with a `test` script, and run it in CI.
+
+## PRV001
+
+**Logs do not contain credentials or personal data** · privacy · medium · v1
+
+Finds console and logger calls (console, logger, pino, winston, req.log, Sentry.captureMessage) whose arguments include a password, token, secret, API key, authorization header, cookie, card number or similar, or a whole request body or header set. Message strings, presence checks (`!!token`), `.length` and values passed through a mask/redact/hash helper are ignored. Test files are skipped.
+
+**Fix:** Log an identifier or an outcome instead of the value (`login failed for user 42`). Configure logger redaction (pino `redact`, winston format) for request objects, and never log whole request bodies or headers in production.

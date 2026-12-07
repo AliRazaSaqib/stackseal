@@ -1,3 +1,4 @@
+import { debug, timed } from "../debug.ts";
 import { performance } from "node:perf_hooks";
 import path from "node:path";
 import picomatch from "picomatch";
@@ -44,8 +45,15 @@ export async function createContext(
   config: StackSealConfig,
   target?: VerifyTarget,
 ): Promise<{ ctx: RuleContext; packageJsonError?: string }> {
-  const files = await ProjectFiles.scan(root, { include: config.include, exclude: config.exclude });
-  const detection = await detectProject(root, files);
+  const files = await timed("scan", () =>
+    ProjectFiles.scan(root, { include: config.include, exclude: config.exclude }),
+  );
+  debug("files", {
+    count: files.all.length,
+    skipped: files.skipped.length,
+    truncated: files.truncated,
+  });
+  const detection = await timed("detect", () => detectProject(root, files));
   const parsers = new Parsers(files);
   let graph: Promise<ImportGraph> | undefined;
   let tracked: Promise<string[] | undefined> | undefined;
@@ -58,7 +66,10 @@ export async function createContext(
     deps: allDeps(pkg),
     config,
     parsers,
-    graph: () => (graph ??= buildImportGraph(files, parsers, detection.profile.primaryFramework)),
+    graph: () =>
+      (graph ??= timed("graph", () =>
+        buildImportGraph(files, parsers, detection.profile.primaryFramework),
+      )),
     hasFramework: (...names) => detection.profile.frameworks.some((f) => names.includes(f.name)),
     tracked: () => (tracked ??= trackedFiles(root)),
     target,
@@ -157,10 +168,13 @@ export async function analyze(options: AnalyzeOptions): Promise<AnalysisResult> 
       suppressed: [] as SuppressedFinding[],
     };
     const done = (r: Pick<RuleResult, "status"> & Partial<RuleResult>): void => {
-      results.push({
-        ...base,
-        ...r,
-        durationMs: Math.round((performance.now() - started) * 100) / 100,
+      const durationMs = Math.round((performance.now() - started) * 100) / 100;
+      results.push({ ...base, ...r, durationMs });
+      debug("rule", {
+        rule: rule.id,
+        status: r.status,
+        findings: r.findings?.length ?? 0,
+        ms: durationMs,
       });
     };
 

@@ -20,6 +20,19 @@ import {
   securityHeaders,
 } from "./security.ts";
 import { gitleaks, osvScanner, semgrep } from "./external.ts";
+import {
+  expressSecurityHeaders,
+  nosqlInjection,
+  prismaForeignKeyIndexes,
+  sensitiveLogging,
+  sqlInjection,
+} from "./backend.ts";
+import {
+  appRouterErrorBoundary,
+  containerPinning,
+  containerSecrets,
+  containerUser,
+} from "./deployment.ts";
 import { lockfilePresent, unboundedVersions } from "./dependency.ts";
 import {
   baseMetadata,
@@ -48,6 +61,11 @@ export const RULES: readonly Rule[] = [
   dynamicCodeExecution,
   securityHeaders,
   responseHeaders,
+  sqlInjection,
+  nosqlInjection,
+  expressSecurityHeaders,
+  containerUser,
+  containerSecrets,
   gitleaks,
   semgrep,
   importCycles,
@@ -57,6 +75,7 @@ export const RULES: readonly Rule[] = [
   componentComplexity,
   clientBoundarySize,
   duplicateImplementations,
+  appRouterErrorBoundary,
   hardcodedStylesheetColors,
   duplicateTokenSources,
   hardcodedComponentColors,
@@ -74,10 +93,13 @@ export const RULES: readonly Rule[] = [
   axeViolations,
   bundleBudget,
   lighthouseLab,
+  prismaForeignKeyIndexes,
   lockfilePresent,
   unboundedVersions,
+  containerPinning,
   osvScanner,
   testsPresent,
+  sensitiveLogging,
 ];
 
 export function ruleById(id: string): Rule | undefined {

@@ -22,8 +22,25 @@ By default the CLI is read-only and offline. It never executes project scripts, 
 | `stackseal decision add --title … --decision … [--supersedes D-001]`                                     | Append an approved decision to `.stackseal/decisions.json` (history is never edited)                                                                                                             |
 | `stackseal decision list`                                                                                | List recorded decisions                                                                                                                                                                          |
 | `stackseal policy validate [--format json]`                                                              | Check the config (after `extends`) for unknown rules, contradictions, expired or dead exceptions. Exit 2 on errors                                                                               |
+| `stackseal review --base <ref> [--staged] [--format markdown\|json\|sarif] [--sarif file]`               | Review a change: changed-files audit, findings new since the baseline, component API changes, affected routes and tests. Exit 10 blocked, 11 incomplete                                          |
+| `stackseal graph [--format text\|json\|dot\|mermaid] [--focus file --depth n] [--max-nodes n]`           | Dependency graph export: modules, imports, packages, cycles, unused-module candidates (potential)                                                                                                |
+| `stackseal memory inspect` / `stackseal memory prune --keep 20`                                          | What is stored in `.stackseal/` (validated against the schemas); delete old saved reports                                                                                                        |
+| `stackseal adr new --title … ` / `adr list` / `adr status <n> accepted\|deprecated\|superseded [--by n]` | Markdown ADRs in `docs/adr`. New ADRs are always `proposed`; only `adr status` changes that                                                                                                      |
+| `stackseal integrity [--skill dir]`                                                                      | Compare an installed skill with the manifest shipped in the CLI. Exit 14 on any change                                                                                                           |
 
-Global flags: `--root <dir>` (use a workspace package dir in monorepos), `--config <file>`, `--verbose`, `--no-color`.
+Global flags: `--root <dir>` (use a workspace package dir in monorepos), `--config <file>`, `--verbose`, `--no-color`, `--debug` (JSON timing events on stderr: names, counts and durations only).
+
+### Incremental audits and speed
+
+`--changed` and `--staged` narrow the **output**, not the work: whole-project rules (cycles, duplication, boundaries) still read the full project, and only findings in changed files (and project-level findings) are reported. Renamed files count on both sides; for deleted or renamed modules, `impact` and `review` find importers through relative imports (alias imports of a removed file are not traced). `--staged` reads working-tree content, so stash unstaged edits (`git stash --keep-index`) for an exact pre-commit check.
+
+The time saver is `--cache`: when no relevant file, config or tool changed, the stored report is reused. Measured on one machine (median of 5 runs, process start-up included):
+
+| Project                        | Files | Full audit | `--changed` | `--cache` hit |
+| ------------------------------ | ----- | ---------- | ----------- | ------------- |
+| StackSeal repository           | 186   | 536 ms     | 575 ms      | 143 ms        |
+| StackSeal website (`apps/web`) | 70    | 867 ms     | 885 ms      | 143 ms        |
+| `fixtures/next-clean`          | 17    | 362 ms     | 383 ms      | 135 ms        |
 
 ## Rendered checks (`audit` and `gate`)
 
@@ -39,15 +56,16 @@ Requests carry no cookies or credentials, redirects are recorded rather than fol
 
 ## Exit codes
 
-| Code | Meaning                                                                       |
-| ---- | ----------------------------------------------------------------------------- |
-| 0    | Success (gate `ready`, or `ready-with-warnings` without `--fail-on-warnings`) |
-| 1    | Internal error (a bug: report it)                                             |
-| 2    | Usage, config or input error                                                  |
-| 10   | Gate `blocked`: a confirmed finding at or above the threshold                 |
-| 11   | Gate `incomplete`: a required check produced no evidence                      |
-| 12   | Gate `ready-with-warnings` with `--fail-on-warnings`                          |
-| 13   | `drift --fail-on-new` found new confirmed findings                            |
+| Code | Meaning                                                                                                                                                     |
+| ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0    | Success (gate `ready`, or `ready-with-warnings` without `--fail-on-warnings`)                                                                               |
+| 1    | Internal error (a bug: report it)                                                                                                                           |
+| 2    | Usage, config or input error                                                                                                                                |
+| 10   | Gate `blocked`: a confirmed finding at or above the threshold (or in `gate.blockCategories`), or the score is below `gate.minimumScore`; also from `review` |
+| 11   | Gate `incomplete`: a required check produced no evidence                                                                                                    |
+| 12   | Gate `ready-with-warnings` with `--fail-on-warnings`                                                                                                        |
+| 13   | `drift --fail-on-new` found new confirmed findings                                                                                                          |
+| 14   | `integrity` found changed, missing, extra or symlinked skill files                                                                                          |
 
 ## Reading JSON output efficiently
 

@@ -7,6 +7,7 @@ import {
   type Category,
   type StackSealConfig,
 } from "@stackseal/contracts";
+import { debug } from "./debug.ts";
 import { analyze } from "./engine/run.ts";
 import { RULES } from "./rules/index.ts";
 import { blockers, evaluateGate } from "./gate.ts";
@@ -33,6 +34,8 @@ export interface AuditOptions {
   categories?: Category[] | undefined;
   /** Changed-files mode against this base ref. */
   changedBase?: string | undefined;
+  /** With changedBase: only files staged in the git index. */
+  staged?: boolean | undefined;
   rules?: readonly Rule[] | undefined;
   now?: Date | undefined;
   /** Enables rendered checks against a running app. */
@@ -82,10 +85,14 @@ export async function audit(options: AuditOptions): Promise<Report> {
   if (useCache) {
     key = await cacheKey(root, options.config, options.categories ?? [], today);
     const hit = await readCachedReport(root, key);
+    debug("cache", { hit: Boolean(hit) });
     if (hit) return { ...hit, scope: { ...hit.scope, cache: { hit: true, key } } };
   }
   let onlyFiles: Set<string> | undefined;
-  if (options.changedBase) onlyFiles = new Set(await changedFiles(root, options.changedBase));
+  if (options.changedBase)
+    onlyFiles = new Set(
+      await changedFiles(root, options.changedBase, { staged: Boolean(options.staged) }),
+    );
 
   const analysis = await analyze({
     root,
@@ -107,6 +114,10 @@ export async function audit(options: AuditOptions): Promise<Report> {
     limitations.push(
       `Changed mode: ${onlyFiles.size} changed file(s). Whole-project rules still analyse the full project; only findings located in changed files (and project-level findings) are reported.`,
     );
+    if (options.staged)
+      limitations.push(
+        "Staged mode selects files from the git index but reads their working-tree content; stash unstaged edits (git stash --keep-index) for an exact pre-commit check.",
+      );
   }
   const evaluated = new Set(analysis.results.map((r) => r.category));
   const scores = scoreResults(analysis.results, block.length > 0);
@@ -122,7 +133,7 @@ export async function audit(options: AuditOptions): Promise<Report> {
     scope: {
       root: path.basename(root),
       mode: onlyFiles ? "changed" : "full",
-      ...(options.changedBase ? { base: options.changedBase } : {}),
+      ...(options.changedBase ? { base: options.staged ? "staged" : options.changedBase } : {}),
       filesAnalyzed: analysis.files.all.length,
       ...(target ? { target: target.origin.origin } : {}),
       ...(key ? { cache: { hit: false, key } } : {}),
@@ -145,6 +156,12 @@ export async function audit(options: AuditOptions): Promise<Report> {
         .join("; ")}`,
     );
   }
+  debug("audit", {
+    mode: report.scope.mode,
+    files: report.scope.filesAnalyzed,
+    changed: onlyFiles?.size,
+    gate: report.gate.status,
+  });
   if (key) await writeCachedReport(root, key, checked.data);
   return checked.data;
 }

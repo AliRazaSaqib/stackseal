@@ -28,6 +28,18 @@ export const DecisionLog = z.object({
 });
 export type DecisionLog = z.infer<typeof DecisionLog>;
 
+/** An exported React component, for reuse-first decisions. Facts only. */
+export const ComponentEntry = z.object({
+  name: z.string().max(200),
+  file: z.string().max(1024),
+  line: z.number().int().positive(),
+  /** Prop names, or null when they cannot be read statically. */
+  props: z.array(z.string().max(200)).max(200).nullable(),
+  /** Files importing the component's module (consumers of the module, not necessarily of this export). */
+  importedBy: z.number().int().nonnegative(),
+});
+export type ComponentEntry = z.infer<typeof ComponentEntry>;
+
 /**
  * Project DNA: detected facts kept apart from user-approved policy.
  * Never contains secret values.
@@ -37,6 +49,8 @@ export const Dna = z.object({
   generatedAt: z.iso.datetime(),
   toolVersion: z.string(),
   detected: ProjectProfile,
+  /** Exported React components (React projects only; capped at 1000). Added in 0.2. */
+  components: z.array(ComponentEntry).max(1000).optional(),
   approved: z.object({
     source: z.string().optional(),
     profile: ArchitectureProfile,

@@ -1,0 +1,1532 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-07T19:34:46.869Z",
+  "root": "web",
+  "truncated": false,
+  "nodes": [
+    {
+      "id": "app/benchmarks/page.tsx",
+      "kind": "route",
+      "route": "/benchmarks",
+      "imports": 5,
+      "importedBy": 0,
+      "external": [
+        "lucide-react",
+        "next"
+      ],
+      "unresolved": [
+        "../../../../benchmarks/results/latest.json"
+      ],
+      "opaqueDynamic": false
+    },
+    {
+      "id": "app/changelog/page.tsx",
+      "kind": "route",
+      "route": "/changelog",
+      "imports": 2,
+      "importedBy": 0,
+      "external": [
+        "next"
+      ],
+      "unresolved": [],
+      "opaqueDynamic": false
+    },
+    {
+      "id": "app/docs/[slug]/page.tsx",
+      "kind": "route",
+      "route": "/docs/[slug]",
+      "imports": 5,
+      "importedBy": 0,
+      "external": [
+        "next",
+        "react"
+      ],
+      "unresolved": [],
+      "opaqueDynamic": false
+    },
+    {
+      "id": "app/docs/page.tsx",
+      "kind": "route",
+      "route": "/docs",
+      "imports": 2,
+      "importedBy": 0,
+      "external": [
+        "lucide-react",
+        "next"
+      ],
+      "unresolved": [],
+      "opaqueDynamic": false
+    },
+    {
+      "id": "app/error.tsx",
+      "kind": "module",
+      "imports": 1,
+      "importedBy": 0,
+      "external": [
+        "next"
+      ],
+      "unresolved": [],
+      "opaqueDynamic": false
+    },
+    {
+      "id": "app/install/page.tsx",
+      "kind": "route",
+      "route": "/install",
+      "imports": 3,
+      "importedBy": 0,
+      "external": [
+        "lucide-react",
+        "next",
+        "react"
+      ],
+      "unresolved": [],
+      "opaqueDynamic": false
+    },
+    {
+      "id": "app/layout.tsx",
+      "kind": "route",
+      "route": "/",
+      "imports": 5,
+      "importedBy": 0,
+      "external": [
+        "geist",
+        "next",
+        "react"
+      ],
+      "unresolved": [],
+      "opaqueDynamic": false
+    },
+    {
+      "id": "app/manifest.ts",
+      "kind": "module",
+      "imports": 1,
+      "importedBy": 0,
+      "external": [
+        "next"
+      ],
+      "unresolved": [],
+      "opaqueDynamic": false
+    },
+    {
+      "id": "app/not-found.tsx",
+      "kind": "module",
+      "imports": 1,
+      "importedBy": 0,
+      "external": [
+        "next"
+      ],
+      "unresolved": [],
+      "opaqueDynamic": false
+    },
+    {
+      "id": "app/opengraph-image.tsx",
+      "kind": "module",
+      "imports": 2,
+      "importedBy": 0,
+      "external": [
+        "next"
+      ],
+      "unresolved": [],
+      "opaqueDynamic": false
+    },
+    {
+      "id": "app/page.tsx",
+      "kind": "route",
+      "route": "/",
+      "imports": 9,
+      "importedBy": 0,
+      "external": [
+        "next"
+      ],
+      "unresolved": [
+        "../../../benchmarks/results/latest.json"
+      ],
+      "opaqueDynamic": false
+    },
+    {
+      "id": "app/robots.ts",
+      "kind": "module",
+      "imports": 1,
+      "importedBy": 0,
+      "external": [
+        "next"
+      ],
+      "unresolved": [],
+      "opaqueDynamic": false
+    },
+    {
+      "id": "app/sitemap.ts",
+      "kind": "module",
+      "imports": 2,
+      "importedBy": 0,
+      "external": [
+        "next"
+      ],
+      "unresolved": [],
+      "opaqueDynamic": false
+    },
+    {
+      "id": "app/viewer/page.tsx",
+      "kind": "route",
+      "route": "/viewer",
+      "imports": 4,
+      "importedBy": 0,
+      "external": [
+        "next"
+      ],
+      "unresolved": [],
+      "opaqueDynamic": false
+    },
+    {
+      "id": "components/brand-icon.tsx",
+      "kind": "module",
+      "imports": 0,
+      "importedBy": 2,
+      "external": [
+        "simple-icons"
+      ],
+      "unresolved": [],
+      "opaqueDynamic": false
+    },
+    {
+      "id": "components/code-block.tsx",
+      "kind": "module",
+      "imports": 2,
+      "importedBy": 1,
+      "external": [],
+      "unresolved": [],
+      "opaqueDynamic": false
+    },
+    {
+      "id": "components/copy-button.tsx",
+      "kind": "module",
+      "imports": 0,
+      "importedBy": 2,
+      "external": [
+        "lucide-react",
+        "react"
+      ],
+      "unresolved": [],
+      "opaqueDynamic": false
+    },
+    {
+      "id": "components/docs-nav.tsx",
+      "kind": "module",
+      "imports": 1,
+      "importedBy": 1,
+      "external": [
+        "next"
+      ],
+      "unresolved": [],
+      "opaqueDynamic": false
+    },
+    {
+      "id": "components/github-icon.tsx",
+      "kind": "module",
+      "imports": 1,
+      "importedBy": 1,
+      "external": [
+        "simple-icons"
+      ],
+      "unresolved": [],
+      "opaqueDynamic": false
+    },
+    {
+      "id": "components/json-ld.tsx",
+      "kind": "module",
+      "imports": 0,
+      "importedBy": 2,
+      "external": [],
+      "unresolved": [],
+      "opaqueDynamic": false
+    },
+    {
+      "id": "components/landing/checks-section.tsx",
+      "kind": "module",
+      "imports": 2,
+      "importedBy": 1,
+      "external": [
+        "lucide-react",
+        "next"
+      ],
+      "unresolved": [],
+      "opaqueDynamic": false
+    },
+    {
+      "id": "components/landing/cta-section.tsx",
+      "kind": "module",
+      "imports": 3,
+      "importedBy": 1,
+      "external": [
+        "lucide-react",
+        "next"
+      ],
+      "unresolved": [],
+      "opaqueDynamic": false
+    },
+    {
+      "id": "components/landing/evidence-section.tsx",
+      "kind": "module",
+      "imports": 1,
+      "importedBy": 1,
+      "external": [],
+      "unresolved": [],
+      "opaqueDynamic": false
+    },
+    {
+      "id": "components/landing/hero.tsx",
+      "kind": "module",
+      "imports": 1,
+      "importedBy": 1,
+      "external": [
+        "lucide-react",
+        "next"
+      ],
+      "unresolved": [],
+      "opaqueDynamic": false
+    },
+    {
+      "id": "components/landing/output-section.tsx",
+      "kind": "module",
+      "imports": 0,
+      "importedBy": 1,
+      "external": [
+        "lucide-react"
+      ],
+      "unresolved": [],
+      "opaqueDynamic": false
+    },
+    {
+      "id": "components/landing/proof-band.tsx",
+      "kind": "module",
+      "imports": 2,
+      "importedBy": 1,
+      "external": [
+        "next",
+        "simple-icons"
+      ],
+      "unresolved": [],
+      "opaqueDynamic": false
+    },
+    {
+      "id": "components/logo.tsx",
+      "kind": "module",
+      "imports": 1,
+      "importedBy": 2,
+      "external": [
+        "lucide-react",
+        "next"
+      ],
+      "unresolved": [],
+      "opaqueDynamic": false
+    },
+    {
+      "id": "components/mermaid.tsx",
+      "kind": "module",
+      "imports": 0,
+      "importedBy": 1,
+      "external": [
+        "mermaid",
+        "react"
+      ],
+      "unresolved": [],
+      "opaqueDynamic": false
+    },
+    {
+      "id": "components/nav-links.tsx",
+      "kind": "module",
+      "imports": 2,
+      "importedBy": 1,
+      "external": [
+        "next"
+      ],
+      "unresolved": [],
+      "opaqueDynamic": false
+    },
+    {
+      "id": "components/page-header.tsx",
+      "kind": "module",
+      "imports": 1,
+      "importedBy": 4,
+      "external": [
+        "react"
+      ],
+      "unresolved": [],
+      "opaqueDynamic": false
+    },
+    {
+      "id": "components/site-footer.tsx",
+      "kind": "module",
+      "imports": 2,
+      "importedBy": 1,
+      "external": [
+        "next"
+      ],
+      "unresolved": [],
+      "opaqueDynamic": false
+    },
+    {
+      "id": "components/site-header.tsx",
+      "kind": "module",
+      "imports": 5,
+      "importedBy": 1,
+      "external": [
+        "lucide-react"
+      ],
+      "unresolved": [],
+      "opaqueDynamic": false
+    },
+    {
+      "id": "components/theme-toggle.tsx",
+      "kind": "module",
+      "imports": 1,
+      "importedBy": 2,
+      "external": [
+        "lucide-react",
+        "react"
+      ],
+      "unresolved": [],
+      "opaqueDynamic": false
+    },
+    {
+      "id": "components/ui/badge.tsx",
+      "kind": "module",
+      "imports": 1,
+      "importedBy": 5,
+      "external": [
+        "class-variance-authority",
+        "react"
+      ],
+      "unresolved": [],
+      "opaqueDynamic": false
+    },
+    {
+      "id": "components/ui/button.tsx",
+      "kind": "module",
+      "imports": 1,
+      "importedBy": 8,
+      "external": [
+        "@radix-ui/react-slot",
+        "class-variance-authority",
+        "react"
+      ],
+      "unresolved": [],
+      "opaqueDynamic": false
+    },
+    {
+      "id": "components/ui/card.tsx",
+      "kind": "module",
+      "imports": 1,
+      "importedBy": 5,
+      "external": [
+        "react"
+      ],
+      "unresolved": [],
+      "opaqueDynamic": false
+    },
+    {
+      "id": "components/ui/table.tsx",
+      "kind": "module",
+      "imports": 1,
+      "importedBy": 6,
+      "external": [
+        "react"
+      ],
+      "unresolved": [],
+      "opaqueDynamic": false
+    },
+    {
+      "id": "components/viewer/component-metrics.tsx",
+      "kind": "module",
+      "imports": 0,
+      "importedBy": 1,
+      "external": [
+        "@stackseal/contracts"
+      ],
+      "unresolved": [],
+      "opaqueDynamic": false
+    },
+    {
+      "id": "components/viewer/drift-view.tsx",
+      "kind": "module",
+      "imports": 3,
+      "importedBy": 1,
+      "external": [
+        "@stackseal/contracts",
+        "recharts"
+      ],
+      "unresolved": [],
+      "opaqueDynamic": false
+    },
+    {
+      "id": "components/viewer/file-picker.tsx",
+      "kind": "module",
+      "imports": 1,
+      "importedBy": 3,
+      "external": [
+        "lucide-react",
+        "react"
+      ],
+      "unresolved": [],
+      "opaqueDynamic": false
+    },
+    {
+      "id": "components/viewer/findings.tsx",
+      "kind": "module",
+      "imports": 3,
+      "importedBy": 1,
+      "external": [
+        "@stackseal/contracts",
+        "react"
+      ],
+      "unresolved": [],
+      "opaqueDynamic": false
+    },
+    {
+      "id": "components/viewer/graph-view.tsx",
+      "kind": "module",
+      "imports": 2,
+      "importedBy": 1,
+      "external": [
+        "@stackseal/contracts",
+        "react"
+      ],
+      "unresolved": [],
+      "opaqueDynamic": false
+    },
+    {
+      "id": "components/viewer/graph-viewer.tsx",
+      "kind": "module",
+      "imports": 5,
+      "importedBy": 1,
+      "external": [
+        "@stackseal/contracts",
+        "lucide-react",
+        "next",
+        "react"
+      ],
+      "unresolved": [],
+      "opaqueDynamic": false
+    },
+    {
+      "id": "components/viewer/history-viewer.tsx",
+      "kind": "module",
+      "imports": 6,
+      "importedBy": 1,
+      "external": [
+        "@stackseal/contracts",
+        "lucide-react",
+        "next",
+        "react"
+      ],
+      "unresolved": [],
+      "opaqueDynamic": false
+    },
+    {
+      "id": "components/viewer/labels.ts",
+      "kind": "module",
+      "imports": 0,
+      "importedBy": 4,
+      "external": [
+        "@stackseal/contracts"
+      ],
+      "unresolved": [],
+      "opaqueDynamic": false
+    },
+    {
+      "id": "components/viewer/report-view.tsx",
+      "kind": "module",
+      "imports": 7,
+      "importedBy": 1,
+      "external": [
+        "@stackseal/contracts"
+      ],
+      "unresolved": [],
+      "opaqueDynamic": false
+    },
+    {
+      "id": "components/viewer/report-viewer.tsx",
+      "kind": "module",
+      "imports": 7,
+      "importedBy": 1,
+      "external": [
+        "lucide-react",
+        "next",
+        "react"
+      ],
+      "unresolved": [],
+      "opaqueDynamic": false
+    },
+    {
+      "id": "components/viewer/score-chart.tsx",
+      "kind": "module",
+      "imports": 2,
+      "importedBy": 1,
+      "external": [
+        "@stackseal/contracts",
+        "recharts"
+      ],
+      "unresolved": [],
+      "opaqueDynamic": false
+    },
+    {
+      "id": "components/viewer/trend-charts.tsx",
+      "kind": "module",
+      "imports": 1,
+      "importedBy": 1,
+      "external": [
+        "@stackseal/contracts",
+        "recharts"
+      ],
+      "unresolved": [],
+      "opaqueDynamic": false
+    },
+    {
+      "id": "lib/content.ts",
+      "kind": "module",
+      "imports": 0,
+      "importedBy": 2,
+      "external": [
+        "mdx",
+        "react"
+      ],
+      "unresolved": [
+        "../../../skills/stackseal/references/cli.md",
+        "../../../docs/configuration.md",
+        "../../../skills/stackseal/references/workflows.md",
+        "../../../skills/stackseal/references/architecture-profiles.md",
+        "../../../skills/stackseal/references/security.md",
+        "../../../skills/stackseal/references/seo.md",
+        "../../../skills/stackseal/references/design-system.md",
+        "../../../skills/stackseal/references/react-reuse-first.md",
+        "../../../skills/stackseal/references/accessibility-performance.md",
+        "../../../skills/stackseal/references/framework-react.md",
+        "../../../skills/stackseal/references/framework-nextjs.md",
+        "../../../skills/stackseal/references/framework-vue.md",
+        "../../../skills/stackseal/references/framework-nuxt.md",
+        "../../../skills/stackseal/references/framework-angular.md",
+        "../../../docs/rules.md",
+        "../../../docs/scoring.md",
+        "../../../docs/ARCHITECTURE.md",
+        "../../../SECURITY.md",
+        "../../../docs/STATUS.md",
+        "../../../docs/DEPLOYMENT.md",
+        "../../../docs/DESIGN_SYSTEM.md",
+        "../../../docs/agents.md",
+        "../../../docs/roadmap/v0.2-gap-analysis.md",
+        "../../../CHANGELOG.md"
+      ],
+      "opaqueDynamic": false
+    },
+    {
+      "id": "lib/docs.ts",
+      "kind": "module",
+      "imports": 0,
+      "importedBy": 5,
+      "external": [],
+      "unresolved": [],
+      "opaqueDynamic": false
+    },
+    {
+      "id": "lib/graph-file.ts",
+      "kind": "module",
+      "imports": 1,
+      "importedBy": 1,
+      "external": [
+        "@stackseal/contracts"
+      ],
+      "unresolved": [],
+      "opaqueDynamic": false
+    },
+    {
+      "id": "lib/limits.ts",
+      "kind": "module",
+      "imports": 0,
+      "importedBy": 3,
+      "external": [],
+      "unresolved": [],
+      "opaqueDynamic": false
+    },
+    {
+      "id": "lib/rehype-slug.d.mts",
+      "kind": "module",
+      "imports": 0,
+      "importedBy": 0,
+      "external": [],
+      "unresolved": [],
+      "opaqueDynamic": false
+    },
+    {
+      "id": "lib/rehype-slug.mjs",
+      "kind": "module",
+      "imports": 0,
+      "importedBy": 1,
+      "external": [],
+      "unresolved": [],
+      "opaqueDynamic": false
+    },
+    {
+      "id": "lib/report-file.ts",
+      "kind": "module",
+      "imports": 1,
+      "importedBy": 3,
+      "external": [
+        "@stackseal/contracts"
+      ],
+      "unresolved": [],
+      "opaqueDynamic": false
+    },
+    {
+      "id": "lib/rules-data.ts",
+      "kind": "module",
+      "imports": 0,
+      "importedBy": 3,
+      "external": [
+        "server-only"
+      ],
+      "unresolved": [],
+      "opaqueDynamic": false
+    },
+    {
+      "id": "lib/site.ts",
+      "kind": "module",
+      "imports": 0,
+      "importedBy": 15,
+      "external": [],
+      "unresolved": [],
+      "opaqueDynamic": false
+    },
+    {
+      "id": "lib/tokens.ts",
+      "kind": "module",
+      "imports": 0,
+      "importedBy": 1,
+      "external": [
+        "server-only"
+      ],
+      "unresolved": [],
+      "opaqueDynamic": false
+    },
+    {
+      "id": "lib/utils.ts",
+      "kind": "module",
+      "imports": 0,
+      "importedBy": 9,
+      "external": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "unresolved": [],
+      "opaqueDynamic": false
+    },
+    {
+      "id": "mdx-components.tsx",
+      "kind": "module",
+      "imports": 1,
+      "importedBy": 0,
+      "external": [
+        "mdx",
+        "react"
+      ],
+      "unresolved": [],
+      "opaqueDynamic": false
+    },
+    {
+      "id": "next.config.ts",
+      "kind": "module",
+      "imports": 0,
+      "importedBy": 0,
+      "external": [
+        "@next/mdx",
+        "next"
+      ],
+      "unresolved": [],
+      "opaqueDynamic": false
+    },
+    {
+      "id": "postcss.config.mjs",
+      "kind": "module",
+      "imports": 0,
+      "importedBy": 0,
+      "external": [],
+      "unresolved": [],
+      "opaqueDynamic": false
+    },
+    {
+      "id": "test/docs.test.ts",
+      "kind": "test",
+      "imports": 2,
+      "importedBy": 0,
+      "external": [
+        "vitest"
+      ],
+      "unresolved": [],
+      "opaqueDynamic": false
+    },
+    {
+      "id": "test/report-file.test.ts",
+      "kind": "test",
+      "imports": 1,
+      "importedBy": 0,
+      "external": [
+        "vitest"
+      ],
+      "unresolved": [],
+      "opaqueDynamic": false
+    }
+  ],
+  "edges": [
+    {
+      "from": "app/benchmarks/page.tsx",
+      "to": "components/page-header.tsx",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
+      "from": "app/benchmarks/page.tsx",
+      "to": "components/ui/badge.tsx",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
+      "from": "app/benchmarks/page.tsx",
+      "to": "components/ui/card.tsx",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
+      "from": "app/benchmarks/page.tsx",
+      "to": "components/ui/table.tsx",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
+      "from": "app/benchmarks/page.tsx",
+      "to": "lib/site.ts",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
+      "from": "app/changelog/page.tsx",
+      "to": "lib/content.ts",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
+      "from": "app/changelog/page.tsx",
+      "to": "lib/site.ts",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
+      "from": "app/docs/[slug]/page.tsx",
+      "to": "components/docs-nav.tsx",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
+      "from": "app/docs/[slug]/page.tsx",
+      "to": "components/json-ld.tsx",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
+      "from": "app/docs/[slug]/page.tsx",
+      "to": "lib/content.ts",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
+      "from": "app/docs/[slug]/page.tsx",
+      "to": "lib/docs.ts",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
+      "from": "app/docs/[slug]/page.tsx",
+      "to": "lib/site.ts",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
+      "from": "app/docs/page.tsx",
+      "to": "components/page-header.tsx",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
+      "from": "app/docs/page.tsx",
+      "to": "lib/docs.ts",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
+      "from": "app/error.tsx",
+      "to": "components/ui/button.tsx",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
+      "from": "app/install/page.tsx",
+      "to": "components/code-block.tsx",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
+      "from": "app/install/page.tsx",
+      "to": "components/page-header.tsx",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
+      "from": "app/install/page.tsx",
+      "to": "lib/site.ts",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
+      "from": "app/layout.tsx",
+      "to": "components/site-footer.tsx",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
+      "from": "app/layout.tsx",
+      "to": "components/site-header.tsx",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
+      "from": "app/layout.tsx",
+      "to": "components/theme-toggle.tsx",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
+      "from": "app/layout.tsx",
+      "to": "lib/site.ts",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
+      "from": "app/manifest.ts",
+      "to": "lib/site.ts",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
+      "from": "app/not-found.tsx",
+      "to": "components/ui/button.tsx",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
+      "from": "app/opengraph-image.tsx",
+      "to": "lib/site.ts",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
+      "from": "app/opengraph-image.tsx",
+      "to": "lib/tokens.ts",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
+      "from": "app/page.tsx",
+      "to": "components/json-ld.tsx",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
+      "from": "app/page.tsx",
+      "to": "components/landing/checks-section.tsx",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
+      "from": "app/page.tsx",
+      "to": "components/landing/cta-section.tsx",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
+      "from": "app/page.tsx",
+      "to": "components/landing/evidence-section.tsx",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
+      "from": "app/page.tsx",
+      "to": "components/landing/hero.tsx",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
+      "from": "app/page.tsx",
+      "to": "components/landing/output-section.tsx",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
+      "from": "app/page.tsx",
+      "to": "components/landing/proof-band.tsx",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
+      "from": "app/page.tsx",
+      "to": "lib/site.ts",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
+      "from": "app/page.tsx",
+      "to": "lib/rules-data.ts",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
+      "from": "app/robots.ts",
+      "to": "lib/site.ts",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
+      "from": "app/sitemap.ts",
+      "to": "lib/docs.ts",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
+      "from": "app/sitemap.ts",
+      "to": "lib/site.ts",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
+      "from": "app/viewer/page.tsx",
+      "to": "components/page-header.tsx",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
+      "from": "app/viewer/page.tsx",
+      "to": "components/viewer/graph-viewer.tsx",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
+      "from": "app/viewer/page.tsx",
+      "to": "components/viewer/history-viewer.tsx",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
+      "from": "app/viewer/page.tsx",
+      "to": "components/viewer/report-viewer.tsx",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
+      "from": "components/code-block.tsx",
+      "to": "components/copy-button.tsx",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
+      "from": "components/code-block.tsx",
+      "to": "lib/utils.ts",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
+      "from": "components/docs-nav.tsx",
+      "to": "lib/docs.ts",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
+      "from": "components/github-icon.tsx",
+      "to": "components/brand-icon.tsx",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
+      "from": "components/landing/checks-section.tsx",
+      "to": "lib/rules-data.ts",
+      "typeOnly": true,
+      "dynamic": false
+    },
+    {
+      "from": "components/landing/checks-section.tsx",
+      "to": "lib/utils.ts",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
+      "from": "components/landing/cta-section.tsx",
+      "to": "components/copy-button.tsx",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
+      "from": "components/landing/cta-section.tsx",
+      "to": "components/ui/button.tsx",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
+      "from": "components/landing/cta-section.tsx",
+      "to": "lib/site.ts",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
+      "from": "components/landing/evidence-section.tsx",
+      "to": "lib/utils.ts",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
+      "from": "components/landing/hero.tsx",
+      "to": "components/ui/button.tsx",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
+      "from": "components/landing/proof-band.tsx",
+      "to": "components/brand-icon.tsx",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
+      "from": "components/landing/proof-band.tsx",
+      "to": "lib/rules-data.ts",
+      "typeOnly": true,
+      "dynamic": false
+    },
+    {
+      "from": "components/logo.tsx",
+      "to": "lib/site.ts",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
+      "from": "components/nav-links.tsx",
+      "to": "lib/site.ts",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
+      "from": "components/nav-links.tsx",
+      "to": "lib/utils.ts",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
+      "from": "components/page-header.tsx",
+      "to": "lib/utils.ts",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
+      "from": "components/site-footer.tsx",
+      "to": "components/logo.tsx",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
+      "from": "components/site-footer.tsx",
+      "to": "lib/site.ts",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
+      "from": "components/site-header.tsx",
+      "to": "lib/site.ts",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
+      "from": "components/site-header.tsx",
+      "to": "components/github-icon.tsx",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
+      "from": "components/site-header.tsx",
+      "to": "components/logo.tsx",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
+      "from": "components/site-header.tsx",
+      "to": "components/nav-links.tsx",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
+      "from": "components/site-header.tsx",
+      "to": "components/theme-toggle.tsx",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
+      "from": "components/theme-toggle.tsx",
+      "to": "components/ui/button.tsx",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
+      "from": "components/ui/badge.tsx",
+      "to": "lib/utils.ts",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
+      "from": "components/ui/button.tsx",
+      "to": "lib/utils.ts",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
+      "from": "components/ui/card.tsx",
+      "to": "lib/utils.ts",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
+      "from": "components/ui/table.tsx",
+      "to": "lib/utils.ts",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
+      "from": "components/viewer/drift-view.tsx",
+      "to": "components/ui/badge.tsx",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
+      "from": "components/viewer/drift-view.tsx",
+      "to": "components/ui/table.tsx",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
+      "from": "components/viewer/drift-view.tsx",
+      "to": "components/viewer/labels.ts",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
+      "from": "components/viewer/file-picker.tsx",
+      "to": "lib/limits.ts",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
+      "from": "components/viewer/findings.tsx",
+      "to": "components/ui/badge.tsx",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
+      "from": "components/viewer/findings.tsx",
+      "to": "components/ui/table.tsx",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
+      "from": "components/viewer/findings.tsx",
+      "to": "components/viewer/labels.ts",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
+      "from": "components/viewer/graph-view.tsx",
+      "to": "components/ui/badge.tsx",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
+      "from": "components/viewer/graph-view.tsx",
+      "to": "components/ui/table.tsx",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
+      "from": "components/viewer/graph-viewer.tsx",
+      "to": "components/ui/button.tsx",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
+      "from": "components/viewer/graph-viewer.tsx",
+      "to": "components/ui/card.tsx",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
+      "from": "components/viewer/graph-viewer.tsx",
+      "to": "components/viewer/file-picker.tsx",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
+      "from": "components/viewer/graph-viewer.tsx",
+      "to": "components/viewer/graph-view.tsx",
+      "typeOnly": false,
+      "dynamic": true
+    },
+    {
+      "from": "components/viewer/graph-viewer.tsx",
+      "to": "lib/graph-file.ts",
+      "typeOnly": false,
+      "dynamic": true
+    },
+    {
+      "from": "components/viewer/history-viewer.tsx",
+      "to": "components/ui/button.tsx",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
+      "from": "components/viewer/history-viewer.tsx",
+      "to": "components/ui/card.tsx",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
+      "from": "components/viewer/history-viewer.tsx",
+      "to": "components/viewer/file-picker.tsx",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
+      "from": "components/viewer/history-viewer.tsx",
+      "to": "components/viewer/trend-charts.tsx",
+      "typeOnly": true,
+      "dynamic": false
+    },
+    {
+      "from": "components/viewer/history-viewer.tsx",
+      "to": "components/viewer/trend-charts.tsx",
+      "typeOnly": false,
+      "dynamic": true
+    },
+    {
+      "from": "components/viewer/history-viewer.tsx",
+      "to": "lib/report-file.ts",
+      "typeOnly": false,
+      "dynamic": true
+    },
+    {
+      "from": "components/viewer/report-view.tsx",
+      "to": "components/ui/badge.tsx",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
+      "from": "components/viewer/report-view.tsx",
+      "to": "components/ui/card.tsx",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
+      "from": "components/viewer/report-view.tsx",
+      "to": "components/viewer/component-metrics.tsx",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
+      "from": "components/viewer/report-view.tsx",
+      "to": "components/viewer/drift-view.tsx",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
+      "from": "components/viewer/report-view.tsx",
+      "to": "components/viewer/findings.tsx",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
+      "from": "components/viewer/report-view.tsx",
+      "to": "components/viewer/labels.ts",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
+      "from": "components/viewer/report-view.tsx",
+      "to": "components/viewer/score-chart.tsx",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
+      "from": "components/viewer/report-viewer.tsx",
+      "to": "components/ui/button.tsx",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
+      "from": "components/viewer/report-viewer.tsx",
+      "to": "components/ui/card.tsx",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
+      "from": "components/viewer/report-viewer.tsx",
+      "to": "lib/report-file.ts",
+      "typeOnly": true,
+      "dynamic": false
+    },
+    {
+      "from": "components/viewer/report-viewer.tsx",
+      "to": "components/viewer/file-picker.tsx",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
+      "from": "components/viewer/report-viewer.tsx",
+      "to": "components/viewer/report-view.tsx",
+      "typeOnly": true,
+      "dynamic": false
+    },
+    {
+      "from": "components/viewer/report-viewer.tsx",
+      "to": "components/viewer/report-view.tsx",
+      "typeOnly": false,
+      "dynamic": true
+    },
+    {
+      "from": "components/viewer/report-viewer.tsx",
+      "to": "lib/report-file.ts",
+      "typeOnly": false,
+      "dynamic": true
+    },
+    {
+      "from": "components/viewer/score-chart.tsx",
+      "to": "components/ui/table.tsx",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
+      "from": "components/viewer/score-chart.tsx",
+      "to": "components/viewer/labels.ts",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
+      "from": "components/viewer/trend-charts.tsx",
+      "to": "components/ui/table.tsx",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
+      "from": "lib/graph-file.ts",
+      "to": "lib/limits.ts",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
+      "from": "lib/report-file.ts",
+      "to": "lib/limits.ts",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
+      "from": "mdx-components.tsx",
+      "to": "components/mermaid.tsx",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
+      "from": "test/docs.test.ts",
+      "to": "lib/docs.ts",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
+      "from": "test/docs.test.ts",
+      "to": "lib/rehype-slug.mjs",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
+      "from": "test/report-file.test.ts",
+      "to": "lib/report-file.ts",
+      "typeOnly": false,
+      "dynamic": false
+    }
+  ],
+  "externalPackages": [
+    {
+      "name": "next",
+      "importedBy": 26
+    },
+    {
+      "name": "react",
+      "importedBy": 19
+    },
+    {
+      "name": "lucide-react",
+      "importedBy": 15
+    },
+    {
+      "name": "@stackseal/contracts",
+      "importedBy": 12
+    },
+    {
+      "name": "recharts",
+      "importedBy": 3
+    },
+    {
+      "name": "simple-icons",
+      "importedBy": 3
+    },
+    {
+      "name": "class-variance-authority",
+      "importedBy": 2
+    },
+    {
+      "name": "mdx",
+      "importedBy": 2
+    },
+    {
+      "name": "server-only",
+      "importedBy": 2
+    },
+    {
+      "name": "vitest",
+      "importedBy": 2
+    },
+    {
+      "name": "@next/mdx",
+      "importedBy": 1
+    },
+    {
+      "name": "@radix-ui/react-slot",
+      "importedBy": 1
+    },
+    {
+      "name": "clsx",
+      "importedBy": 1
+    },
+    {
+      "name": "geist",
+      "importedBy": 1
+    },
+    {
+      "name": "mermaid",
+      "importedBy": 1
+    },
+    {
+      "name": "tailwind-merge",
+      "importedBy": 1
+    }
+  ],
+  "cycles": [],
+  "unusedCandidates": []
+}

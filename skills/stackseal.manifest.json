@@ -1,0 +1,99 @@
+{
+  "schemaVersion": 1,
+  "skill": "stackseal",
+  "version": "0.1.0",
+  "files": [
+    {
+      "path": "SKILL.md",
+      "sha256": "f8e968bbc39042b21331bae3cd13d2bd42c216ff7d5cd85a047a3cb0d3d6c6c3"
+    },
+    {
+      "path": "assets/deploy/Dockerfile.node",
+      "sha256": "34164807cba919556b763e6cdc43eb8aaaa171ba1e2b36c8d54f42f45c61b586"
+    },
+    {
+      "path": "assets/deploy/dockerignore",
+      "sha256": "098eba4f2d004d6dfa068d3395a96d6e9ffd2c3821afcbea976d4bd2b01dcc24"
+    },
+    {
+      "path": "assets/github/stackseal-review.yml",
+      "sha256": "a15c3e2e7909674a53e89c3b9dcc9fb1198d488de7b31aa824800b432ee021d7"
+    },
+    {
+      "path": "assets/manual-report-template.md",
+      "sha256": "9e612040baa11da54d6d9b3721b4508fda186fbe76e2edc13357e6fbf68db2f4"
+    },
+    {
+      "path": "assets/stackseal.config.example.json",
+      "sha256": "3272d090c4757953b2645c3cd65794fc631530b297c6245f90b294fc0209fc31"
+    },
+    {
+      "path": "references/accessibility-performance.md",
+      "sha256": "d6630f515e4a032ce583dc8e50d17ac825290b5b8fda4be9d112b3cb2d45d067"
+    },
+    {
+      "path": "references/architecture-profiles.md",
+      "sha256": "82888596ebfc6a72394e7701413882a4c0df122d083c882b0bee4576576ff2f2"
+    },
+    {
+      "path": "references/backend-database.md",
+      "sha256": "db2145f04eb0d6e8f04b23041c4029016aaf50c9ad5373dca5088478a3c967ca"
+    },
+    {
+      "path": "references/cli.md",
+      "sha256": "9c0b212f1c3350c3035d63e87599810f17b472b3a41d0060846d70ccad205035"
+    },
+    {
+      "path": "references/deployment.md",
+      "sha256": "9729f57adee93a1e270730d409a5727e073f9ef2411065fa2788d23495ded940"
+    },
+    {
+      "path": "references/design-system.md",
+      "sha256": "3c79d48b9a26556c79363441595206b063477402515c45f2b357e7be31363687"
+    },
+    {
+      "path": "references/framework-angular.md",
+      "sha256": "55cdffddb118b85dd7f4aa2e6217dca5af39a84856bba544bfdeed2c06e2d81b"
+    },
+    {
+      "path": "references/framework-nextjs.md",
+      "sha256": "332725490373f257490c9ddd49c8458a67c263c2a9094e9b0338820fe4bee92e"
+    },
+    {
+      "path": "references/framework-nuxt.md",
+      "sha256": "3f9b07b85242a7c240d29f00d85fd8788bb6533c7bbadd70b73d37d2aad030fe"
+    },
+    {
+      "path": "references/framework-react.md",
+      "sha256": "b46a7494d6426dd69beada4b7fc430f0bb432d26cf5e127f945464eff4378aff"
+    },
+    {
+      "path": "references/framework-vue.md",
+      "sha256": "4842261842982cfa429e6f7b145796db93e537daeaea57fb149fcda2fad11fdb"
+    },
+    {
+      "path": "references/observability.md",
+      "sha256": "4a874f0341674f299dfc41936d53f71b9eb63f6c9b4b2ed2c9601bd78e0d662e"
+    },
+    {
+      "path": "references/react-reuse-first.md",
+      "sha256": "e8b93564ebe22b8f2465598112892f25df7bd70dc43cb8c743aaaf8ab5bf0850"
+    },
+    {
+      "path": "references/rules.md",
+      "sha256": "7bd785709724941809fb723fe10549a2a05aeeb1a0c4f3ad9b4268d329db10d7"
+    },
+    {
+      "path": "references/security.md",
+      "sha256": "049688be80ed7a65b59a085965aa2ac1f855103fc59f7c124c6e0e01a2aae0ff"
+    },
+    {
+      "path": "references/seo.md",
+      "sha256": "d76532a241a299cac49112c4c9910bcb8b1236bd2f7ee69bae612f13723c1e07"
+    },
+    {
+      "path": "references/workflows.md",
+      "sha256": "a1e523e2da557e1e16fc908b2377c944cb5ca2b86034447778b39b48b023f60c"
+    }
+  ]
+}

@@ -7,4 +7,5 @@ export const EXIT = {
   GATE_INCOMPLETE: 11,
   GATE_WARNINGS: 12,
   DRIFT_NEW_FINDINGS: 13,
+  INTEGRITY_MISMATCH: 14,
 } as const;

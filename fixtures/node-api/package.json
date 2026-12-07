@@ -1,0 +1,13 @@
+{
+  "name": "fixture-node-api",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "vitest run" },
+  "dependencies": {
+    "@prisma/client": "7.1.0",
+    "express": "5.2.1",
+    "mongoose": "9.1.0",
+    "pg": "8.16.3"
+  },
+  "devDependencies": { "prisma": "7.1.0", "vitest": "4.1.0" }
+}

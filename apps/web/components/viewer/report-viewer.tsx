@@ -1,12 +1,12 @@
 "use client";
 
-import { FileJson, FlaskConical, ShieldAlert, Upload, X } from "lucide-react";
+import { FileJson, FlaskConical, ShieldAlert, X } from "lucide-react";
 import dynamic from "next/dynamic";
-import { useId, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { MAX_REPORT_BYTES } from "@/lib/limits";
 import type { LoadResult } from "@/lib/report-file";
+import { FilePicker } from "./file-picker";
 import type { Loaded } from "./report-view";
 
 // Validation (zod) and the report UI (charts) load only once a report is opened,
@@ -25,51 +25,16 @@ function Picker({
   onLoad: (l: Loaded) => void;
   onError: (r: Extract<LoadResult, { ok: false }>) => void;
 }) {
-  const id = useId();
-  const [dragging, setDragging] = useState(false);
-  const handle = async (file: File | undefined) => {
-    if (!file) return;
-    const r = await (await validator()).readReportFile(file);
-    if (r.ok) onLoad({ report: r.report, name: file.name, demo: false });
-    else onError(r);
-  };
   return (
-    <div
-      onDragOver={(e) => {
-        e.preventDefault();
-        setDragging(true);
+    <FilePicker
+      label={label}
+      onFiles={async ([file]) => {
+        if (!file) return;
+        const r = await (await validator()).readReportFile(file);
+        if (r.ok) onLoad({ report: r.report, name: file.name, demo: false });
+        else onError(r);
       }}
-      onDragLeave={() => setDragging(false)}
-      onDrop={(e) => {
-        e.preventDefault();
-        setDragging(false);
-        void handle(e.dataTransfer.files[0]);
-      }}
-      className={`group relative rounded-xl border border-dashed p-8 text-center transition-colors duration-200 has-[:focus-visible]:border-primary hover:border-primary-border hover:bg-primary-surface/40 ${dragging ? "border-primary bg-primary-surface" : "border-border-strong bg-surface-raised/40"}`}
-    >
-      <span className="mx-auto grid size-11 place-items-center rounded-xl border border-border bg-surface text-muted-foreground shadow-card transition-colors group-hover:text-primary">
-        <Upload aria-hidden="true" className="size-5" />
-      </span>
-      <label
-        htmlFor={id}
-        className="mt-4 block cursor-pointer font-medium text-foreground after:absolute after:inset-0 after:content-[''] hover:text-primary"
-      >
-        {label}
-      </label>
-      <input
-        id={id}
-        type="file"
-        accept="application/json,.json"
-        className="sr-only"
-        onChange={(e) => {
-          void handle(e.target.files?.[0]);
-          e.target.value = "";
-        }}
-      />
-      <p className="mt-1.5 text-xs text-muted-foreground">
-        or drop a file here · JSON only · up to {MAX_REPORT_BYTES / 1024 / 1024} MB
-      </p>
-    </div>
+    />
   );
 }
 
@@ -110,7 +75,7 @@ export function ReportViewer() {
     <div className="flex flex-col gap-8">
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2.5 text-lg">
+          <CardTitle as="h2" className="flex items-center gap-2.5 text-lg">
             <span className="grid size-8 place-items-center rounded-lg bg-primary-surface text-primary">
               <FileJson aria-hidden="true" className="size-4" />
             </span>

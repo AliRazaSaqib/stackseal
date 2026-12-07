@@ -33,9 +33,18 @@ Write a short implementation plan with acceptance criteria before writing code, 
 
 ## Review
 
-1. `stackseal audit --changed --base <target branch>`, then `stackseal impact --base <target branch>`.
+1. `stackseal review --base <target branch>` (or `--staged` before a commit). It combines:
+   - the changed-files audit;
+   - findings that are new compared with `.stackseal/baseline.json`;
+   - component API changes (removed or newly required props) and the files that use them;
+   - affected routes and the tests to run.
+
+   Use `--format json` to read it, or the default Markdown for a PR summary. It exits 10 when blocked and 11 when incomplete.
+
 2. Read the changed files and the affected routes. Look for authorization gaps, missing input validation, secrets, new client/server boundary crossings, and missing tests for the affected modules.
-3. If a project-wide file changed (package.json, tsconfig, framework config, lockfile), recommend a full audit. `impact` flags these.
+3. For each component API change, check every listed consumer, or make the change backward compatible (see [react-reuse-first](react-reuse-first.md)).
+4. If a project-wide file changed (package.json, tsconfig, framework config, lockfile), recommend a full audit. `review` lists these under "Full audit recommended".
+5. For CI, copy `assets/github/stackseal-review.yml` (least-privilege `pull_request` workflow, no secrets, SARIF upload only for same-repository branches).
 
 ## Refactor and Modernize
 

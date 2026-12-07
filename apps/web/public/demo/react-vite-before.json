@@ -6,7 +6,7 @@
     "node": "v24.18.0",
     "platform": "darwin-arm64"
   },
-  "generatedAt": "2026-12-07T18:04:37.398Z",
+  "generatedAt": "2026-12-07T19:34:45.990Z",
   "scope": {
     "root": "react-vite",
     "mode": "full",
@@ -19,6 +19,7 @@
       "performance",
       "accessibility",
       "dependency",
+      "privacy",
       "testing"
     ]
   },
@@ -62,7 +63,7 @@
       "suppressed": [],
       "remediation": "Revoke and rotate the credential first: it must be treated as leaked. Then load it from the environment or a secret manager, and purge it from git history if it was committed.",
       "docs": "https://github.com/AliRazaSaqib/stackseal/blob/main/docs/rules.md#sec003",
-      "durationMs": 1.77
+      "durationMs": 1.72
     },
     {
       "ruleId": "SEC004",
@@ -77,7 +78,7 @@
       "suppressed": [],
       "remediation": "`git rm --cached <file>`, add `.env*.local` (and `.env` if it holds secrets) to .gitignore, rotate anything it contained, and keep a value-free `.env.example`.",
       "docs": "https://github.com/AliRazaSaqib/stackseal/blob/main/docs/rules.md#sec004",
-      "durationMs": 16.4
+      "durationMs": 16.73
     },
     {
       "ruleId": "SEC005",
@@ -104,7 +105,7 @@
       "suppressed": [],
       "remediation": "Rename without the public prefix and read it only in server code (Route Handlers, server routes, Server Components). Rotate the value if it has been deployed.",
       "docs": "https://github.com/AliRazaSaqib/stackseal/blob/main/docs/rules.md#sec005",
-      "durationMs": 0.65
+      "durationMs": 0.68
     },
     {
       "ruleId": "SEC001",
@@ -131,7 +132,7 @@
       "suppressed": [],
       "remediation": "Render text instead of HTML. If HTML is required, sanitise it with a maintained sanitiser (DOMPurify) at the sink, and add a CSP. Never bypass Angular's sanitiser for user-influenced data.",
       "docs": "https://github.com/AliRazaSaqib/stackseal/blob/main/docs/rules.md#sec001",
-      "durationMs": 135.08
+      "durationMs": 136.05
     },
     {
       "ruleId": "SEC002",
@@ -172,7 +173,7 @@
       "suppressed": [],
       "remediation": "Replace with explicit logic, a lookup table or JSON.parse. Pass functions, not strings, to timers. A strict CSP without 'unsafe-eval' blocks these at runtime.",
       "docs": "https://github.com/AliRazaSaqib/stackseal/blob/main/docs/rules.md#sec002",
-      "durationMs": 7.56
+      "durationMs": 7.59
     },
     {
       "ruleId": "SEC006",
@@ -202,7 +203,81 @@
       "suppressed": [],
       "remediation": "Set the headers in the framework config, middleware/proxy or the host (see SEC006). Roll out CSP in report-only mode first.",
       "docs": "https://github.com/AliRazaSaqib/stackseal/blob/main/docs/rules.md#sec007",
-      "durationMs": 0.08
+      "durationMs": 0.07
+    },
+    {
+      "ruleId": "SEC008",
+      "ruleVersion": 1,
+      "title": "SQL is not built by string interpolation",
+      "category": "security",
+      "severity": "high",
+      "evidenceKind": "static",
+      "status": "passed",
+      "findings": [],
+      "suppressed": [],
+      "remediation": "Use parameters: Prisma `$queryRaw` tagged templates or `Prisma.sql`, `pool.query('… WHERE id = $1', [id])`, Drizzle `sql` templates, or the query builder. Identifiers that cannot be parameterised (column names) must come from an allow-list.",
+      "docs": "https://github.com/AliRazaSaqib/stackseal/blob/main/docs/rules.md#sec008",
+      "durationMs": 0.51
+    },
+    {
+      "ruleId": "SEC009",
+      "ruleVersion": 1,
+      "title": "Database filters are not taken straight from the request",
+      "category": "security",
+      "severity": "high",
+      "evidenceKind": "static",
+      "status": "not_applicable",
+      "reason": "No MongoDB, Mongoose, Prisma, Sequelize, TypeORM or MikroORM dependency",
+      "findings": [],
+      "suppressed": [],
+      "remediation": "Validate the request with a schema (Zod, Valibot, class-validator) and build the filter from named fields: `User.findOne({ email: String(body.email) })`. Remove `$where`; use query operators. For Mongoose, `mongoose.set('sanitizeFilter', true)` adds a safety net.",
+      "docs": "https://github.com/AliRazaSaqib/stackseal/blob/main/docs/rules.md#sec009",
+      "durationMs": 0.03
+    },
+    {
+      "ruleId": "SEC010",
+      "ruleVersion": 1,
+      "title": "Express apps set security headers",
+      "category": "security",
+      "severity": "low",
+      "evidenceKind": "static",
+      "status": "not_applicable",
+      "reason": "No express dependency",
+      "findings": [],
+      "suppressed": [],
+      "remediation": "Add `app.use(helmet())` early in the middleware chain (and tune its CSP), or set the headers at the proxy and record that with an exception.",
+      "docs": "https://github.com/AliRazaSaqib/stackseal/blob/main/docs/rules.md#sec010",
+      "durationMs": 0.02
+    },
+    {
+      "ruleId": "SEC011",
+      "ruleVersion": 1,
+      "title": "Containers run as a non-root user",
+      "category": "security",
+      "severity": "medium",
+      "evidenceKind": "static",
+      "status": "not_applicable",
+      "reason": "No Dockerfile or Containerfile",
+      "findings": [],
+      "suppressed": [],
+      "remediation": "Add a user and switch to it in the final stage: `USER node` on official Node images, or `RUN addgroup -S app && adduser -S app -G app` then `USER app`. Keep files the app does not write owned by root.",
+      "docs": "https://github.com/AliRazaSaqib/stackseal/blob/main/docs/rules.md#sec011",
+      "durationMs": 0.12
+    },
+    {
+      "ruleId": "SEC012",
+      "ruleVersion": 1,
+      "title": "No secrets are baked into container images",
+      "category": "security",
+      "severity": "high",
+      "evidenceKind": "static",
+      "status": "not_applicable",
+      "reason": "No Dockerfile or Containerfile",
+      "findings": [],
+      "suppressed": [],
+      "remediation": "Pass secrets at run time (platform secrets, `docker run --env-file` outside the image) or at build time with `RUN --mount=type=secret,id=...`. Add a .dockerignore that excludes `.env*`, `.git` and `node_modules`. Rotate any secret that was baked into a pushed image.",
+      "docs": "https://github.com/AliRazaSaqib/stackseal/blob/main/docs/rules.md#sec012",
+      "durationMs": 0
     },
     {
       "ruleId": "EXT002",
@@ -217,7 +292,7 @@
       "suppressed": [],
       "remediation": "Install Gitleaks from https://github.com/gitleaks/gitleaks (verify the release signature), then run: gitleaks git --redact .",
       "docs": "https://github.com/AliRazaSaqib/stackseal/blob/main/docs/rules.md#ext002",
-      "durationMs": 1.12
+      "durationMs": 2.11
     },
     {
       "ruleId": "EXT003",
@@ -232,7 +307,7 @@
       "suppressed": [],
       "remediation": "Install Semgrep from https://semgrep.dev/docs/getting-started/ (verify the release signature), then run: semgrep scan --config p/default --metrics=off",
       "docs": "https://github.com/AliRazaSaqib/stackseal/blob/main/docs/rules.md#ext003",
-      "durationMs": 0.71
+      "durationMs": 0.82
     },
     {
       "ruleId": "ARC001",
@@ -259,7 +334,7 @@
       "suppressed": [],
       "remediation": "Break the cycle: move the shared code into a third module both sides import, invert the dependency with an interface, or merge modules that are really one unit.",
       "docs": "https://github.com/AliRazaSaqib/stackseal/blob/main/docs/rules.md#arc001",
-      "durationMs": 0.77
+      "durationMs": 0.81
     },
     {
       "ruleId": "ARC002",
@@ -289,6 +364,90 @@
       "suppressed": [],
       "remediation": "Import through the owning module's public entry point, or move the shared code to a shared layer. If the boundary is wrong, change the config in a reviewed PR.",
       "docs": "https://github.com/AliRazaSaqib/stackseal/blob/main/docs/rules.md#arc003",
+      "durationMs": 0.01
+    },
+    {
+      "ruleId": "ARC004",
+      "ruleVersion": 1,
+      "title": "Components and component files stay within length limits",
+      "category": "architecture",
+      "severity": "medium",
+      "evidenceKind": "static",
+      "status": "passed",
+      "findings": [],
+      "suppressed": [],
+      "remediation": "Split by responsibility: extract presentational sub-components, move data access and business logic into hooks or services, and move configuration out of the component. Do not compress formatting to pass. If the size is justified, record an exception with a reason, an owner and a review date.",
+      "docs": "https://github.com/AliRazaSaqib/stackseal/blob/main/docs/rules.md#arc004",
+      "metrics": {
+        "componentsMeasured": 1,
+        "medianComponentLines": 10,
+        "largestComponentLines": 10,
+        "componentsOverPreferred": 0,
+        "componentsOverMax": 0,
+        "largestComponent": "src/App.tsx:App"
+      },
+      "durationMs": 1.26
+    },
+    {
+      "ruleId": "ARC005",
+      "ruleVersion": 1,
+      "title": "Components stay within complexity limits",
+      "category": "architecture",
+      "severity": "low",
+      "evidenceKind": "static",
+      "status": "passed",
+      "findings": [],
+      "suppressed": [],
+      "remediation": "Extract the busiest branch into a sub-component, move effects and state that belong together into a custom hook, derive values during render instead of syncing them with effects, and group related props into an object or use composition (children, slots). Each extraction needs a real responsibility; do not create tiny files only to lower a number.",
+      "docs": "https://github.com/AliRazaSaqib/stackseal/blob/main/docs/rules.md#arc005",
+      "metrics": {
+        "maxCyclomaticComplexity": 1,
+        "maxJsxDepth": 2
+      },
+      "durationMs": 0.07
+    },
+    {
+      "ruleId": "ARC006",
+      "ruleVersion": 1,
+      "title": "Client boundaries are as small as practical",
+      "category": "architecture",
+      "severity": "low",
+      "evidenceKind": "static",
+      "status": "not_applicable",
+      "reason": "Only applies to Next.js",
+      "findings": [],
+      "suppressed": [],
+      "remediation": "Remove `\"use client\"` from modules that do not need it so they render on the server. For pages and layouts, keep them as Server Components and move the interactive part into a small client component that receives serialisable props.",
+      "docs": "https://github.com/AliRazaSaqib/stackseal/blob/main/docs/rules.md#arc006",
+      "durationMs": 0.01
+    },
+    {
+      "ruleId": "ARC007",
+      "ruleVersion": 1,
+      "title": "No duplicated components, hooks or utilities",
+      "category": "architecture",
+      "severity": "low",
+      "evidenceKind": "static",
+      "status": "passed",
+      "findings": [],
+      "suppressed": [],
+      "remediation": "If the two implementations serve the same purpose, keep one and extend it with an optional prop or a typed variant, or compose both from a shared piece. If they look alike but represent different business concepts, leave them apart and record an exception.",
+      "docs": "https://github.com/AliRazaSaqib/stackseal/blob/main/docs/rules.md#arc007",
+      "durationMs": 0.13
+    },
+    {
+      "ruleId": "ARC008",
+      "ruleVersion": 1,
+      "title": "The App Router has an error boundary",
+      "category": "architecture",
+      "severity": "low",
+      "evidenceKind": "static",
+      "status": "not_applicable",
+      "reason": "Not a Next.js App Router project",
+      "findings": [],
+      "suppressed": [],
+      "remediation": "Add `app/error.tsx` (a Client Component receiving `error` and `reset`) and, for errors in the root layout, `app/global-error.tsx`. Report the error to your tracker in an effect and show a way to retry.",
+      "docs": "https://github.com/AliRazaSaqib/stackseal/blob/main/docs/rules.md#arc008",
       "durationMs": 0.01
     },
     {
@@ -340,7 +499,7 @@
       "suppressed": [],
       "remediation": "Define the colour once as a token in the global token file (e.g. `--color-danger: oklch(...)`) and reference it with `var(--color-danger)` or the mapped utility class.",
       "docs": "https://github.com/AliRazaSaqib/stackseal/blob/main/docs/rules.md#dsn001",
-      "durationMs": 16.43
+      "durationMs": 16.46
     },
     {
       "ruleId": "DSN002",
@@ -354,7 +513,7 @@
       "suppressed": [],
       "remediation": "Consolidate colour tokens into a single global stylesheet and list it in `design.tokenFiles`.",
       "docs": "https://github.com/AliRazaSaqib/stackseal/blob/main/docs/rules.md#dsn002",
-      "durationMs": 0.47
+      "durationMs": 0.44
     },
     {
       "ruleId": "DSN003",
@@ -393,7 +552,7 @@
       "suppressed": [],
       "remediation": "Use a token-backed utility (`bg-surface`) or `var(--token)`. If the colour is truly data-driven (a chart series from an API), keep it dynamic and document the exception.",
       "docs": "https://github.com/AliRazaSaqib/stackseal/blob/main/docs/rules.md#dsn003",
-      "durationMs": 1.06
+      "durationMs": 0.88
     },
     {
       "ruleId": "SEO001",
@@ -430,7 +589,7 @@
       "suppressed": [],
       "remediation": "Next: `export const metadata: Metadata = { title: { default, template }, description }` in app/layout. Nuxt: `useSeoMeta` in app.vue or `app.head` in nuxt.config. SPA: set <title> and <meta name=\"description\"> in index.html, and consider prerendering public routes.",
       "docs": "https://github.com/AliRazaSaqib/stackseal/blob/main/docs/rules.md#seo001",
-      "durationMs": 0.17
+      "durationMs": 0.18
     },
     {
       "ruleId": "SEO002",
@@ -452,7 +611,7 @@
       "suppressed": [],
       "remediation": "Next.js: add app/robots.ts (MetadataRoute.Robots). Others: add public/robots.txt with a Sitemap: line. Disallow private areas only as a crawl hint; protect them with authorization.",
       "docs": "https://github.com/AliRazaSaqib/stackseal/blob/main/docs/rules.md#seo002",
-      "durationMs": 0.31
+      "durationMs": 0.33
     },
     {
       "ruleId": "SEO003",
@@ -549,7 +708,7 @@
       "suppressed": [],
       "remediation": "Generate JSON-LD with JSON.stringify from real page data. Never invent reviews, ratings or business details.",
       "docs": "https://github.com/AliRazaSaqib/stackseal/blob/main/docs/rules.md#seo008",
-      "durationMs": 0.05
+      "durationMs": 0.06
     },
     {
       "ruleId": "ACC001",
@@ -576,7 +735,7 @@
       "suppressed": [],
       "remediation": "Add a concise `alt` describing the image's purpose, or `alt=\"\"` if it is purely decorative.",
       "docs": "https://github.com/AliRazaSaqib/stackseal/blob/main/docs/rules.md#acc001",
-      "durationMs": 0.22
+      "durationMs": 0.27
     },
     {
       "ruleId": "ACC002",
@@ -602,7 +761,7 @@
       "suppressed": [],
       "remediation": "Next.js: `<html lang=\"en\">` in app/layout (or _document's <Html>). Nuxt: `app.head.htmlAttrs.lang` or useHead({ htmlAttrs: { lang } }). SPA: `<html lang=\"en\">` in index.html.",
       "docs": "https://github.com/AliRazaSaqib/stackseal/blob/main/docs/rules.md#acc002",
-      "durationMs": 0.08
+      "durationMs": 0.09
     },
     {
       "ruleId": "ACC003",
@@ -628,7 +787,7 @@
       "suppressed": [],
       "remediation": "Use tabindex=\"0\" to make an element focusable in document order, or -1 for programmatic focus. Fix order by reordering the DOM.",
       "docs": "https://github.com/AliRazaSaqib/stackseal/blob/main/docs/rules.md#acc003",
-      "durationMs": 0.17
+      "durationMs": 0.21
     },
     {
       "ruleId": "ACC004",
@@ -647,7 +806,7 @@
     },
     {
       "ruleId": "PRF002",
-      "ruleVersion": 1,
+      "ruleVersion": 2,
       "title": "Client JavaScript stays within budget",
       "category": "performance",
       "severity": "medium",
@@ -656,9 +815,9 @@
       "reason": "No build output found. Build the project yourself, then re-run (StackSeal does not run builds).",
       "findings": [],
       "suppressed": [],
-      "remediation": "Split routes and heavy widgets with dynamic import, drop unused dependencies, prefer server rendering for static content, and check the bundle analyser of your framework.",
+      "remediation": "Split routes and heavy widgets with dynamic import, load optional features on interaction, drop unused dependencies, prefer server rendering for static content, and check your framework's bundle analyser.",
       "docs": "https://github.com/AliRazaSaqib/stackseal/blob/main/docs/rules.md#prf002",
-      "durationMs": 1.13
+      "durationMs": 1.54
     },
     {
       "ruleId": "PRF001",
@@ -673,7 +832,22 @@
       "suppressed": [],
       "remediation": "Server-render the LCP element, size images and give the hero image priority, self-host and subset fonts, split and defer client JavaScript, and reserve space for late content.",
       "docs": "https://github.com/AliRazaSaqib/stackseal/blob/main/docs/rules.md#prf001",
-      "durationMs": 0.08
+      "durationMs": 0.09
+    },
+    {
+      "ruleId": "PRF003",
+      "ruleVersion": 1,
+      "title": "Prisma relation fields are indexed",
+      "category": "performance",
+      "severity": "low",
+      "evidenceKind": "static",
+      "status": "not_applicable",
+      "reason": "No Prisma schema (*.prisma)",
+      "findings": [],
+      "suppressed": [],
+      "remediation": "Add `@@index([authorId])` (matching the relation fields, in order) to the model, then create a migration. Prisma's docs on relationMode and indexes explain why.",
+      "docs": "https://github.com/AliRazaSaqib/stackseal/blob/main/docs/rules.md#prf003",
+      "durationMs": 0.02
     },
     {
       "ruleId": "DEP001",
@@ -695,7 +869,7 @@
       "suppressed": [],
       "remediation": "Pick one package manager, set `packageManager` in package.json, commit its lockfile and delete the others. Use `--frozen-lockfile` / `npm ci` in CI.",
       "docs": "https://github.com/AliRazaSaqib/stackseal/blob/main/docs/rules.md#dep001",
-      "durationMs": 0.04
+      "durationMs": 0.05
     },
     {
       "ruleId": "DEP002",
@@ -732,7 +906,22 @@
       "suppressed": [],
       "remediation": "Use a semver range or exact version from the registry. For forks, publish to a scoped package or vendor the code with a reviewed commit.",
       "docs": "https://github.com/AliRazaSaqib/stackseal/blob/main/docs/rules.md#dep002",
-      "durationMs": 0.2
+      "durationMs": 0.18
+    },
+    {
+      "ruleId": "DEP003",
+      "ruleVersion": 1,
+      "title": "Container images and downloads are pinned",
+      "category": "dependency",
+      "severity": "low",
+      "evidenceKind": "static",
+      "status": "not_applicable",
+      "reason": "No Dockerfile or Containerfile",
+      "findings": [],
+      "suppressed": [],
+      "remediation": "Pin a version tag, ideally with a digest (`node:24.12-alpine@sha256:…`) and let Dependabot or Renovate update it. Download with `ADD --checksum=sha256:…` or fetch and verify a checksum before running anything.",
+      "docs": "https://github.com/AliRazaSaqib/stackseal/blob/main/docs/rules.md#dep003",
+      "durationMs": 0
     },
     {
       "ruleId": "EXT001",
@@ -747,7 +936,7 @@
       "suppressed": [],
       "remediation": "Install OSV-Scanner from https://google.github.io/osv-scanner/ (verify the release signature), then run: osv-scanner scan source -r .",
       "docs": "https://github.com/AliRazaSaqib/stackseal/blob/main/docs/rules.md#ext001",
-      "durationMs": 1.18
+      "durationMs": 0.9
     },
     {
       "ruleId": "TST001",
@@ -779,21 +968,36 @@
       "suppressed": [],
       "remediation": "Add a test runner suited to the framework (Vitest for Vite/Nuxt/Next, Angular's builder, Playwright for flows) with a `test` script, and run it in CI.",
       "docs": "https://github.com/AliRazaSaqib/stackseal/blob/main/docs/rules.md#tst001",
-      "durationMs": 0.1
+      "durationMs": 0.05
+    },
+    {
+      "ruleId": "PRV001",
+      "ruleVersion": 1,
+      "title": "Logs do not contain credentials or personal data",
+      "category": "privacy",
+      "severity": "medium",
+      "evidenceKind": "static",
+      "status": "passed",
+      "findings": [],
+      "suppressed": [],
+      "remediation": "Log an identifier or an outcome instead of the value (`login failed for user 42`). Configure logger redaction (pino `redact`, winston format) for request objects, and never log whole request bodies or headers in production.",
+      "docs": "https://github.com/AliRazaSaqib/stackseal/blob/main/docs/rules.md#prv001",
+      "durationMs": 0.12
     }
   ],
   "scores": {
-    "overall": 33,
+    "overall": 49,
     "cappedByBlocker": false,
     "categories": [
       {
         "category": "architecture",
-        "score": 0,
+        "score": 63,
         "coverage": 1,
         "confidence": "high",
         "counts": {
           "failed": 1,
-          "not_applicable": 2
+          "not_applicable": 4,
+          "passed": 3
         }
       },
       {
@@ -808,14 +1012,14 @@
       },
       {
         "category": "security",
-        "score": 68,
-        "coverage": 0.5,
+        "score": 74,
+        "coverage": 0.56,
         "confidence": "medium",
         "counts": {
-          "passed": 1,
+          "passed": 2,
           "unavailable": 3,
           "warning": 3,
-          "not_applicable": 1,
+          "not_applicable": 5,
           "skipped": 1
         }
       },
@@ -838,7 +1042,8 @@
         "confidence": "none",
         "counts": {
           "unavailable": 1,
-          "skipped": 1
+          "skipped": 1,
+          "not_applicable": 1
         }
       },
       {
@@ -859,7 +1064,17 @@
         "counts": {
           "warning": 1,
           "failed": 1,
+          "not_applicable": 1,
           "unavailable": 1
+        }
+      },
+      {
+        "category": "privacy",
+        "score": 100,
+        "coverage": 1,
+        "confidence": "high",
+        "counts": {
+          "passed": 1
         }
       },
       {

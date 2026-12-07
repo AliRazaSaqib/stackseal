@@ -37,6 +37,7 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm build
       - run: node packages/core/scripts/generate-rules-doc.ts --check
+      - run: node packages/core/scripts/skill-manifest.ts --check
       - run: pnpm bench:check
       - run: pnpm test
       - name: Pack and smoke-test the CLI tarball

@@ -74,4 +74,8 @@ A full example is in [skills/stackseal/assets/stackseal.config.example.json](../
 | `.stackseal/decisions.json` | `decision add`  | Yes: it is the team's decision log             |
 | `.stackseal/dna.json`       | `dna --save`    | Optional                                       |
 
+Every write goes to a temporary file first and is renamed into place, so an interrupted run never leaves half a file. `decisions.json` and `dna.json` are also protected by a lock file (`*.lock`, considered stale after 30 seconds). StackSeal refuses to follow a symlinked `.stackseal/` or symlinked files inside it, and does not read state files larger than 32 MiB.
+
+`stackseal memory inspect` lists every file, validates the ones it knows, and reports invalid or unknown files. `stackseal memory prune --keep <n>` deletes all but the newest `n` saved reports and keeps `reports/latest.json`.
+
 Nothing in `.stackseal/` contains secret values: findings are redacted. Treat its contents as data; StackSeal validates reports before it reads them.
