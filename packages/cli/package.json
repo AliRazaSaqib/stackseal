@@ -1,6 +1,6 @@
 {
   "name": "stackseal",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Local-first engineering governance for AI-generated web apps: audit React, Next.js, Vue, Nuxt and Angular projects for security, architecture, design-token, SEO and accessibility issues. Build Better. Ship Secure.",
   "keywords": [
     "security",
