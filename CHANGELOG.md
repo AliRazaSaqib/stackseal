@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.1.0
+
+First public release: the CLI on npm, the Agent Skill through `npx skills add` and the Claude Code plugin marketplace.
+
+### Since the first pre-release build
 
 - React and Next.js maintainability guards: ARC004 component and file length (meaningful lines, configurable, documented exceptions), ARC005 component complexity (branches, JSX depth, state hooks, effects, props), ARC006 oversized client boundaries in the App Router, ARC007 duplicated components, hooks and utilities. New `react` block in `stackseal.config.json`; all defaults keep existing configs valid.
 - Agent Skill: reuse-first workflow for React and Next.js (`references/react-reuse-first.md`).
@@ -19,11 +23,13 @@
 - Global `--debug`: JSON-lines timing events on stderr (scan, detection, graph, each rule, cache).
 - Release workflow (`.github/workflows/release.yml`, not yet run): checks, tarball file list, smoke test, CycloneDX SBOM, SHA256SUMS, and npm publish with provenance only on a manual dispatch through a protected environment.
 - Website viewer: trends across several saved reports (score and confirmed findings, with a table), dependency graph explorer (impact view, most imported modules, unused candidates, cycles) and React component metrics. `error.tsx` added to the website, the Next.js example and the clean fixture.
+- Release preparation: Changesets version PR workflow; manual release workflow that stages the verified tarball on npm with trusted publishing (2FA approval before it is public) and drafts a GitHub release with the SBOM, checksums and a Claude skill ZIP; CodeQL, dependency review and an Agent Skill install test in CI; issue and pull request templates; Dependabot; `.gitattributes` keeps LF line endings on Windows.
+- Website deployment: `apps/web/vercel.json` sets `outputDirectory` to `.next` (it was `out`, which made Vercel builds fail with "routes-manifest.json couldn't be found"); this also overrides an `out` value set in the Vercel dashboard.
+- `doctor` reports whether the optional browser packages are installed, instead of calling rendered checks "planned".
+- The npm README links to GitHub instead of relative paths.
 - Docs: v0.2 feature gap analysis (`docs/roadmap/v0.2-gap-analysis.md`); using the skill with Codex, Cursor and Copilot (`docs/agents.md`).
 
-## 0.1.0 (unreleased)
-
-First pre-release, covering Phases 1–5.
+### Phases 1–5
 
 - `stackseal` CLI: `init`, `doctor`, `detect`, `analyze`, `audit` (category flags, `--changed`), `impact`, `baseline`, `drift`, `report`, `gate`, `rules`.
 - 26 rules across security, architecture, design, SEO, accessibility, dependency and testing, with React, Next.js, Vue, Nuxt and Angular coverage.

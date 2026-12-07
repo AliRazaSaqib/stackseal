@@ -1,0 +1,55 @@
+name: False positive or missed issue
+description: A rule reported something that is fine, or missed a real problem.
+labels: [rule-accuracy]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Accuracy reports are the most useful issues we get. **Do not paste secrets, private code or internal URLs.** Reduce the example to the smallest snippet that still reproduces it.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind
+      options:
+        [
+          False positive (reported but fine),
+          False negative (real issue missed),
+          Wrong severity or confidence,
+        ]
+    validations:
+      required: true
+  - type: input
+    id: rule
+    attributes:
+      label: Rule ID
+      placeholder: "SEC004"
+    validations:
+      required: true
+  - type: textarea
+    id: snippet
+    attributes:
+      label: Minimal reproduction
+      description: The smallest file (or files) that reproduce it, with their paths.
+      render: tsx
+    validations:
+      required: true
+  - type: textarea
+    id: finding
+    attributes:
+      label: Finding as reported
+      description: The finding from `stackseal audit --format json` (message, file, line, confidence). Secret values are already redacted.
+      render: json
+  - type: textarea
+    id: why
+    attributes:
+      label: Why it is wrong
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: StackSeal version
+      description: Output of `stackseal --version`.
+      placeholder: "0.1.0"
+    validations:
+      required: true

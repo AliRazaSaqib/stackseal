@@ -66,7 +66,7 @@ describe("review", () => {
     expect(text).toContain("`src/App.tsx`");
   });
 
-  it("works without a baseline and escapes project text", async () => {
+  it("keeps Markdown in file names inside code spans (names valid on every OS)", async () => {
     const root = await makeProject({
       "package.json": REACT_PKG,
       "src/a.tsx": "export const a = 1;\n",
@@ -75,15 +75,37 @@ describe("review", () => {
     git(root, "add", ".");
     git(root, "commit", "-q", "-m", "base");
     await writeFile(
-      path.join(root, "src/<img src=x onerror=alert(1)>.tsx"),
+      path.join(root, "src/[x](evil)`y`.tsx"),
       `export function X() { return <div dangerouslySetInnerHTML={{ __html: location.hash }} />; }\n`,
     );
-    const r = await review({ root, config: cfg, base: "HEAD" });
-    expect(r.baseline).toMatchObject({ used: false });
-    const text = reviewMarkdown(r);
-    expect(text).toContain("No baseline comparison");
-    // Inside a code span `<img ...>` is literal text; outside one it would be HTML.
-    expect(text).toContain("<img");
-    expect(text.replace(/`[^`\n]*`/g, "")).not.toContain("<img");
+    const text = reviewMarkdown(await review({ root, config: cfg, base: "HEAD" }));
+    // The backticks are replaced, so they cannot close the code span early.
+    expect(text).toContain("`src/[x](evil)ˋyˋ.tsx");
+    expect(text.replace(/`[^`\n]*`/g, "")).not.toContain("[x](evil)");
   });
+
+  // Windows does not allow < or > in file names.
+  it.skipIf(process.platform === "win32")(
+    "works without a baseline and escapes project text",
+    async () => {
+      const root = await makeProject({
+        "package.json": REACT_PKG,
+        "src/a.tsx": "export const a = 1;\n",
+      });
+      git(root, "init", "-q");
+      git(root, "add", ".");
+      git(root, "commit", "-q", "-m", "base");
+      await writeFile(
+        path.join(root, "src/<img src=x onerror=alert(1)>.tsx"),
+        `export function X() { return <div dangerouslySetInnerHTML={{ __html: location.hash }} />; }\n`,
+      );
+      const r = await review({ root, config: cfg, base: "HEAD" });
+      expect(r.baseline).toMatchObject({ used: false });
+      const text = reviewMarkdown(r);
+      expect(text).toContain("No baseline comparison");
+      // Inside a code span `<img ...>` is literal text; outside one it would be HTML.
+      expect(text).toContain("<img");
+      expect(text.replace(/`[^`\n]*`/g, "")).not.toContain("<img");
+    },
+  );
 });

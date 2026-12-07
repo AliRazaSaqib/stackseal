@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { site } from "@/lib/site";
 
 export function CtaSection() {
-  const quickStart = `git clone ${site.repo}.git && cd stackseal && pnpm install && pnpm build`;
+  const quickStart = "npx stackseal audit";
   return (
     <section aria-labelledby="cta-heading" className="reveal mx-auto max-w-6xl px-4 pt-32 sm:px-6">
       <div className="relative overflow-hidden rounded-2xl border border-primary-border bg-primary-surface px-6 py-14 sm:px-12">
@@ -19,15 +19,14 @@ export function CtaSection() {
               Audit your app on your own machine.
             </h2>
             <p className="mt-4 max-w-[52ch] text-muted-foreground">
-              StackSeal is pre-release and installs from source for now. Your code never leaves your
-              machine.
+              One command, no account and no upload. Your code never leaves your machine.
             </p>
             <div className="mt-8 flex max-w-full items-center gap-2 overflow-hidden rounded-lg border border-terminal-border bg-terminal py-1.5 pl-4 pr-1.5 font-mono text-xs text-terminal-foreground sm:text-[0.8125rem]">
               <span aria-hidden="true" className="select-none text-terminal-accent">
                 $
               </span>
               <code className="min-w-0 flex-1 truncate">{quickStart}</code>
-              <CopyButton text={quickStart} label="Copy the install commands" />
+              <CopyButton text={quickStart} label="Copy the command" />
             </div>
           </div>
           <div className="flex flex-wrap gap-3 lg:flex-col lg:items-stretch">
