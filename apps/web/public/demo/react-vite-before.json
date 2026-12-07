@@ -1,0 +1,902 @@
+{
+  "schemaVersion": 1,
+  "tool": {
+    "name": "stackseal",
+    "version": "0.1.0",
+    "node": "v24.18.0",
+    "platform": "darwin-arm64"
+  },
+  "generatedAt": "2026-12-07T18:04:37.398Z",
+  "scope": {
+    "root": "react-vite",
+    "mode": "full",
+    "filesAnalyzed": 9,
+    "categories": [
+      "architecture",
+      "design",
+      "security",
+      "seo",
+      "performance",
+      "accessibility",
+      "dependency",
+      "testing"
+    ]
+  },
+  "profile": "standard",
+  "project": {
+    "name": "fixture-react-vite",
+    "frameworks": [
+      {
+        "name": "react",
+        "declared": "^19.3.1",
+        "major": 19
+      }
+    ],
+    "primaryFramework": "react",
+    "packageManager": "npm",
+    "lockfiles": [
+      "package-lock.json",
+      "yarn.lock"
+    ],
+    "lockfileLocation": "root",
+    "workspaces": [],
+    "typescript": false,
+    "routes": [],
+    "routesDetected": false,
+    "auth": [],
+    "testing": [],
+    "ci": [],
+    "deployment": [],
+    "scripts": []
+  },
+  "results": [
+    {
+      "ruleId": "SEC003",
+      "ruleVersion": 1,
+      "title": "No hard-coded secrets",
+      "category": "security",
+      "severity": "critical",
+      "evidenceKind": "static",
+      "status": "passed",
+      "findings": [],
+      "suppressed": [],
+      "remediation": "Revoke and rotate the credential first: it must be treated as leaked. Then load it from the environment or a secret manager, and purge it from git history if it was committed.",
+      "docs": "https://github.com/AliRazaSaqib/stackseal/blob/main/docs/rules.md#sec003",
+      "durationMs": 1.77
+    },
+    {
+      "ruleId": "SEC004",
+      "ruleVersion": 1,
+      "title": "Local env files are not committed",
+      "category": "security",
+      "severity": "high",
+      "evidenceKind": "static",
+      "status": "unavailable",
+      "reason": "Not a git repository (or git is not installed): cannot tell which files are committed",
+      "findings": [],
+      "suppressed": [],
+      "remediation": "`git rm --cached <file>`, add `.env*.local` (and `.env` if it holds secrets) to .gitignore, rotate anything it contained, and keep a value-free `.env.example`.",
+      "docs": "https://github.com/AliRazaSaqib/stackseal/blob/main/docs/rules.md#sec004",
+      "durationMs": 16.4
+    },
+    {
+      "ruleId": "SEC005",
+      "ruleVersion": 1,
+      "title": "Secrets are not exposed through public env prefixes",
+      "category": "security",
+      "severity": "high",
+      "evidenceKind": "static",
+      "status": "warning",
+      "findings": [
+        {
+          "ruleId": "SEC005",
+          "severity": "high",
+          "confidence": "potential",
+          "message": "VITE_STRIPE_SECRET_KEY looks like a secret but its prefix exposes it to the browser",
+          "location": {
+            "file": ".env.example",
+            "line": 2
+          },
+          "evidence": "VITE_STRIPE_SECRET_KEY",
+          "fingerprint": "b7ece5b1cb63025a"
+        }
+      ],
+      "suppressed": [],
+      "remediation": "Rename without the public prefix and read it only in server code (Route Handlers, server routes, Server Components). Rotate the value if it has been deployed.",
+      "docs": "https://github.com/AliRazaSaqib/stackseal/blob/main/docs/rules.md#sec005",
+      "durationMs": 0.65
+    },
+    {
+      "ruleId": "SEC001",
+      "ruleVersion": 1,
+      "title": "No unsanitised raw-HTML sinks",
+      "category": "security",
+      "severity": "high",
+      "evidenceKind": "static",
+      "status": "warning",
+      "findings": [
+        {
+          "ruleId": "SEC001",
+          "severity": "high",
+          "confidence": "potential",
+          "message": "Raw HTML sink: dangerouslySetInnerHTML",
+          "location": {
+            "file": "src/App.tsx",
+            "line": 9
+          },
+          "evidence": "dangerouslySetInnerHTML={{ __html: html }}",
+          "fingerprint": "ffb828ee2e08aacc"
+        }
+      ],
+      "suppressed": [],
+      "remediation": "Render text instead of HTML. If HTML is required, sanitise it with a maintained sanitiser (DOMPurify) at the sink, and add a CSP. Never bypass Angular's sanitiser for user-influenced data.",
+      "docs": "https://github.com/AliRazaSaqib/stackseal/blob/main/docs/rules.md#sec001",
+      "durationMs": 135.08
+    },
+    {
+      "ruleId": "SEC002",
+      "ruleVersion": 1,
+      "title": "No dynamic code execution",
+      "category": "security",
+      "severity": "high",
+      "evidenceKind": "static",
+      "status": "warning",
+      "findings": [
+        {
+          "ruleId": "SEC002",
+          "severity": "high",
+          "confidence": "potential",
+          "message": "Dynamic code execution: setTimeout() with a string",
+          "location": {
+            "file": "src/App.tsx",
+            "line": 5,
+            "column": 3
+          },
+          "evidence": "setTimeout(\"alert(1)\", 10)",
+          "fingerprint": "2c6f530d80bd600d"
+        },
+        {
+          "ruleId": "SEC002",
+          "severity": "high",
+          "confidence": "potential",
+          "message": "Dynamic code execution: eval()",
+          "location": {
+            "file": "src/App.tsx",
+            "line": 6,
+            "column": 3
+          },
+          "evidence": "eval(code)",
+          "fingerprint": "4510595453a93efe"
+        }
+      ],
+      "suppressed": [],
+      "remediation": "Replace with explicit logic, a lookup table or JSON.parse. Pass functions, not strings, to timers. A strict CSP without 'unsafe-eval' blocks these at runtime.",
+      "docs": "https://github.com/AliRazaSaqib/stackseal/blob/main/docs/rules.md#sec002",
+      "durationMs": 7.56
+    },
+    {
+      "ruleId": "SEC006",
+      "ruleVersion": 1,
+      "title": "Security headers are configured",
+      "category": "security",
+      "severity": "low",
+      "evidenceKind": "static",
+      "status": "not_applicable",
+      "reason": "SPA headers are set by the hosting layer; verify deployed responses",
+      "findings": [],
+      "suppressed": [],
+      "remediation": "Configure CSP, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `frame-ancestors` (or X-Frame-Options), `Permissions-Policy`, and HSTS on HTTPS. Test in report-only mode before enforcing CSP.",
+      "docs": "https://github.com/AliRazaSaqib/stackseal/blob/main/docs/rules.md#sec006",
+      "durationMs": 0.02
+    },
+    {
+      "ruleId": "SEC007",
+      "ruleVersion": 1,
+      "title": "Responses send security headers",
+      "category": "security",
+      "severity": "medium",
+      "evidenceKind": "rendered",
+      "status": "skipped",
+      "reason": "Rendered check: needs a running app. Run `stackseal audit --url http://localhost:3000` (local only unless --allow-remote).",
+      "findings": [],
+      "suppressed": [],
+      "remediation": "Set the headers in the framework config, middleware/proxy or the host (see SEC006). Roll out CSP in report-only mode first.",
+      "docs": "https://github.com/AliRazaSaqib/stackseal/blob/main/docs/rules.md#sec007",
+      "durationMs": 0.08
+    },
+    {
+      "ruleId": "EXT002",
+      "ruleVersion": 1,
+      "title": "Gitleaks scan",
+      "category": "security",
+      "severity": "high",
+      "evidenceKind": "external",
+      "status": "unavailable",
+      "reason": "gitleaks not found on PATH. Install from https://github.com/gitleaks/gitleaks to enable this check.",
+      "findings": [],
+      "suppressed": [],
+      "remediation": "Install Gitleaks from https://github.com/gitleaks/gitleaks (verify the release signature), then run: gitleaks git --redact .",
+      "docs": "https://github.com/AliRazaSaqib/stackseal/blob/main/docs/rules.md#ext002",
+      "durationMs": 1.12
+    },
+    {
+      "ruleId": "EXT003",
+      "ruleVersion": 1,
+      "title": "Semgrep scan",
+      "category": "security",
+      "severity": "high",
+      "evidenceKind": "external",
+      "status": "unavailable",
+      "reason": "semgrep not found on PATH. Install from https://semgrep.dev/docs/getting-started/ to enable this check.",
+      "findings": [],
+      "suppressed": [],
+      "remediation": "Install Semgrep from https://semgrep.dev/docs/getting-started/ (verify the release signature), then run: semgrep scan --config p/default --metrics=off",
+      "docs": "https://github.com/AliRazaSaqib/stackseal/blob/main/docs/rules.md#ext003",
+      "durationMs": 0.71
+    },
+    {
+      "ruleId": "ARC001",
+      "ruleVersion": 1,
+      "title": "No circular imports",
+      "category": "architecture",
+      "severity": "medium",
+      "evidenceKind": "static",
+      "status": "failed",
+      "findings": [
+        {
+          "ruleId": "ARC001",
+          "severity": "medium",
+          "confidence": "confirmed",
+          "message": "Import cycle across 2 module(s): src/helper.ts → src/util.ts → src/helper.ts",
+          "location": {
+            "file": "src/helper.ts",
+            "line": 2
+          },
+          "evidence": "src/helper.ts → src/util.ts → src/helper.ts",
+          "fingerprint": "b89a11175aefc7ba"
+        }
+      ],
+      "suppressed": [],
+      "remediation": "Break the cycle: move the shared code into a third module both sides import, invert the dependency with an interface, or merge modules that are really one unit.",
+      "docs": "https://github.com/AliRazaSaqib/stackseal/blob/main/docs/rules.md#arc001",
+      "durationMs": 0.77
+    },
+    {
+      "ruleId": "ARC002",
+      "ruleVersion": 1,
+      "title": "Client components do not import server-only code",
+      "category": "architecture",
+      "severity": "high",
+      "evidenceKind": "static",
+      "status": "not_applicable",
+      "reason": "Only applies to Next.js",
+      "findings": [],
+      "suppressed": [],
+      "remediation": "Keep data access in Server Components, Route Handlers or Server Actions and pass serialisable props to the client component. Mark server modules with `import \"server-only\"`.",
+      "docs": "https://github.com/AliRazaSaqib/stackseal/blob/main/docs/rules.md#arc002",
+      "durationMs": 0.01
+    },
+    {
+      "ruleId": "ARC003",
+      "ruleVersion": 1,
+      "title": "Configured import boundaries are respected",
+      "category": "architecture",
+      "severity": "medium",
+      "evidenceKind": "static",
+      "status": "not_applicable",
+      "reason": "No architecture.boundaries configured",
+      "findings": [],
+      "suppressed": [],
+      "remediation": "Import through the owning module's public entry point, or move the shared code to a shared layer. If the boundary is wrong, change the config in a reviewed PR.",
+      "docs": "https://github.com/AliRazaSaqib/stackseal/blob/main/docs/rules.md#arc003",
+      "durationMs": 0.01
+    },
+    {
+      "ruleId": "DSN001",
+      "ruleVersion": 1,
+      "title": "Stylesheets use design tokens, not colour literals",
+      "category": "design",
+      "severity": "low",
+      "evidenceKind": "static",
+      "status": "warning",
+      "findings": [
+        {
+          "ruleId": "DSN001",
+          "severity": "low",
+          "confidence": "potential",
+          "message": "Hard-coded colour #fafafa in `background-color`",
+          "location": {
+            "file": "src/styles.css",
+            "line": 1
+          },
+          "evidence": "background-color: #fafafa",
+          "fingerprint": "01ed32bb09d38a1c"
+        },
+        {
+          "ruleId": "DSN001",
+          "severity": "low",
+          "confidence": "potential",
+          "message": "Hard-coded colour rgba(0, 0, 0, 0.1) in `border`",
+          "location": {
+            "file": "src/styles.css",
+            "line": 1
+          },
+          "evidence": "border: 1px solid rgba(0, 0, 0, 0.1)",
+          "fingerprint": "639e604dfe00a68f"
+        },
+        {
+          "ruleId": "DSN001",
+          "severity": "low",
+          "confidence": "potential",
+          "message": "Hard-coded colour tomato in `color`",
+          "location": {
+            "file": "src/styles.css",
+            "line": 1
+          },
+          "evidence": "color: tomato",
+          "fingerprint": "8bd9d8d8c06eb8cc"
+        }
+      ],
+      "suppressed": [],
+      "remediation": "Define the colour once as a token in the global token file (e.g. `--color-danger: oklch(...)`) and reference it with `var(--color-danger)` or the mapped utility class.",
+      "docs": "https://github.com/AliRazaSaqib/stackseal/blob/main/docs/rules.md#dsn001",
+      "durationMs": 16.43
+    },
+    {
+      "ruleId": "DSN002",
+      "ruleVersion": 1,
+      "title": "One global colour-token source",
+      "category": "design",
+      "severity": "low",
+      "evidenceKind": "static",
+      "status": "passed",
+      "findings": [],
+      "suppressed": [],
+      "remediation": "Consolidate colour tokens into a single global stylesheet and list it in `design.tokenFiles`.",
+      "docs": "https://github.com/AliRazaSaqib/stackseal/blob/main/docs/rules.md#dsn002",
+      "durationMs": 0.47
+    },
+    {
+      "ruleId": "DSN003",
+      "ruleVersion": 1,
+      "title": "Components use design tokens, not colour literals",
+      "category": "design",
+      "severity": "low",
+      "evidenceKind": "static",
+      "status": "warning",
+      "findings": [
+        {
+          "ruleId": "DSN003",
+          "severity": "low",
+          "confidence": "potential",
+          "message": "Hard-coded colour #ff0000 in inline style `color`",
+          "location": {
+            "file": "src/App.tsx",
+            "line": 8
+          },
+          "evidence": "color: #ff0000",
+          "fingerprint": "eac8c28bae3104a8"
+        },
+        {
+          "ruleId": "DSN003",
+          "severity": "low",
+          "confidence": "potential",
+          "message": "Tailwind arbitrary colour `bg-[#1e293b]`",
+          "location": {
+            "file": "src/App.tsx",
+            "line": 8
+          },
+          "evidence": "bg-[#1e293b]",
+          "fingerprint": "eb8427354b3d8961"
+        }
+      ],
+      "suppressed": [],
+      "remediation": "Use a token-backed utility (`bg-surface`) or `var(--token)`. If the colour is truly data-driven (a chart series from an API), keep it dynamic and document the exception.",
+      "docs": "https://github.com/AliRazaSaqib/stackseal/blob/main/docs/rules.md#dsn003",
+      "durationMs": 1.06
+    },
+    {
+      "ruleId": "SEO001",
+      "ruleVersion": 1,
+      "title": "Site-wide title and description are defined",
+      "category": "seo",
+      "severity": "medium",
+      "evidenceKind": "static",
+      "status": "failed",
+      "reason": "Client-rendered app: crawlers that do not run JavaScript only see index.html. Prerender public routes where discoverability matters.",
+      "findings": [
+        {
+          "ruleId": "SEO001",
+          "severity": "medium",
+          "confidence": "confirmed",
+          "message": "index.html has no <meta name=\"description\">",
+          "location": {
+            "file": "index.html"
+          },
+          "fingerprint": "2c3ffa492700e4b9"
+        },
+        {
+          "ruleId": "SEO001",
+          "severity": "medium",
+          "confidence": "confirmed",
+          "message": "index.html has no non-empty <title>",
+          "location": {
+            "file": "index.html",
+            "line": 5
+          },
+          "fingerprint": "30e1f2aa3274300d"
+        }
+      ],
+      "suppressed": [],
+      "remediation": "Next: `export const metadata: Metadata = { title: { default, template }, description }` in app/layout. Nuxt: `useSeoMeta` in app.vue or `app.head` in nuxt.config. SPA: set <title> and <meta name=\"description\"> in index.html, and consider prerendering public routes.",
+      "docs": "https://github.com/AliRazaSaqib/stackseal/blob/main/docs/rules.md#seo001",
+      "durationMs": 0.17
+    },
+    {
+      "ruleId": "SEO002",
+      "ruleVersion": 1,
+      "title": "robots.txt is provided",
+      "category": "seo",
+      "severity": "low",
+      "evidenceKind": "static",
+      "status": "warning",
+      "findings": [
+        {
+          "ruleId": "SEO002",
+          "severity": "low",
+          "confidence": "potential",
+          "message": "No robots.txt source found",
+          "fingerprint": "5b9b0244c8830f78"
+        }
+      ],
+      "suppressed": [],
+      "remediation": "Next.js: add app/robots.ts (MetadataRoute.Robots). Others: add public/robots.txt with a Sitemap: line. Disallow private areas only as a crawl hint; protect them with authorization.",
+      "docs": "https://github.com/AliRazaSaqib/stackseal/blob/main/docs/rules.md#seo002",
+      "durationMs": 0.31
+    },
+    {
+      "ruleId": "SEO003",
+      "ruleVersion": 1,
+      "title": "An XML sitemap is provided",
+      "category": "seo",
+      "severity": "low",
+      "evidenceKind": "static",
+      "status": "warning",
+      "findings": [
+        {
+          "ruleId": "SEO003",
+          "severity": "low",
+          "confidence": "potential",
+          "message": "No sitemap source found",
+          "fingerprint": "d66baec3904bf9a0"
+        }
+      ],
+      "suppressed": [],
+      "remediation": "Next.js: add app/sitemap.ts (MetadataRoute.Sitemap) listing canonical public URLs. Nuxt: @nuxtjs/sitemap. Others: generate public/sitemap.xml at build time.",
+      "docs": "https://github.com/AliRazaSaqib/stackseal/blob/main/docs/rules.md#seo003",
+      "durationMs": 0.34
+    },
+    {
+      "ruleId": "SEO004",
+      "ruleVersion": 1,
+      "title": "Page titles are unique",
+      "category": "seo",
+      "severity": "medium",
+      "evidenceKind": "static",
+      "status": "not_applicable",
+      "reason": "Single-document app: per-route titles are set at runtime",
+      "findings": [],
+      "suppressed": [],
+      "remediation": "Give every indexable route a unique, descriptive title. Use a title template in the root layout so pages only set their own part.",
+      "docs": "https://github.com/AliRazaSaqib/stackseal/blob/main/docs/rules.md#seo004",
+      "durationMs": 0.01
+    },
+    {
+      "ruleId": "SEO005",
+      "ruleVersion": 1,
+      "title": "Private routes are excluded from indexing",
+      "category": "seo",
+      "severity": "medium",
+      "evidenceKind": "static",
+      "status": "not_applicable",
+      "reason": "No routes.private configured",
+      "findings": [],
+      "suppressed": [],
+      "remediation": "Add `robots: { index: false }` to the private section's layout metadata (Next.js) or `useSeoMeta({ robots: 'noindex' })` (Nuxt), and enforce authentication/authorization on the server for every private route.",
+      "docs": "https://github.com/AliRazaSaqib/stackseal/blob/main/docs/rules.md#seo005",
+      "durationMs": 0.01
+    },
+    {
+      "ruleId": "SEO006",
+      "ruleVersion": 1,
+      "title": "Rendered public pages have complete metadata",
+      "category": "seo",
+      "severity": "medium",
+      "evidenceKind": "rendered",
+      "status": "skipped",
+      "reason": "Rendered check: needs a running app. Run `stackseal audit --url http://localhost:3000` (local only unless --allow-remote).",
+      "findings": [],
+      "suppressed": [],
+      "remediation": "Render metadata on the server (framework metadata APIs) and prerender or SSR public routes. Keep one canonical origin and one <h1> per page.",
+      "docs": "https://github.com/AliRazaSaqib/stackseal/blob/main/docs/rules.md#seo006",
+      "durationMs": 0.1
+    },
+    {
+      "ruleId": "SEO007",
+      "ruleVersion": 1,
+      "title": "Private routes are protected for anonymous visitors",
+      "category": "seo",
+      "severity": "medium",
+      "evidenceKind": "rendered",
+      "status": "not_applicable",
+      "reason": "No routes.private configured",
+      "findings": [],
+      "suppressed": [],
+      "remediation": "Enforce authentication and authorization on the server for the route and its data, and add noindex to private layouts.",
+      "docs": "https://github.com/AliRazaSaqib/stackseal/blob/main/docs/rules.md#seo007",
+      "durationMs": 0.01
+    },
+    {
+      "ruleId": "SEO008",
+      "ruleVersion": 1,
+      "title": "Structured data is well-formed",
+      "category": "seo",
+      "severity": "medium",
+      "evidenceKind": "rendered",
+      "status": "skipped",
+      "reason": "Rendered check: needs a running app. Run `stackseal audit --url http://localhost:3000` (local only unless --allow-remote).",
+      "findings": [],
+      "suppressed": [],
+      "remediation": "Generate JSON-LD with JSON.stringify from real page data. Never invent reviews, ratings or business details.",
+      "docs": "https://github.com/AliRazaSaqib/stackseal/blob/main/docs/rules.md#seo008",
+      "durationMs": 0.05
+    },
+    {
+      "ruleId": "ACC001",
+      "ruleVersion": 1,
+      "title": "Images have alternative text",
+      "category": "accessibility",
+      "severity": "medium",
+      "evidenceKind": "static",
+      "status": "failed",
+      "findings": [
+        {
+          "ruleId": "ACC001",
+          "severity": "medium",
+          "confidence": "confirmed",
+          "message": "<img> without alt text",
+          "location": {
+            "file": "src/App.tsx",
+            "line": 10
+          },
+          "evidence": "<img src=\"/logo.png\" />",
+          "fingerprint": "c9abc7b7590f7a67"
+        }
+      ],
+      "suppressed": [],
+      "remediation": "Add a concise `alt` describing the image's purpose, or `alt=\"\"` if it is purely decorative.",
+      "docs": "https://github.com/AliRazaSaqib/stackseal/blob/main/docs/rules.md#acc001",
+      "durationMs": 0.22
+    },
+    {
+      "ruleId": "ACC002",
+      "ruleVersion": 1,
+      "title": "The document language is declared",
+      "category": "accessibility",
+      "severity": "medium",
+      "evidenceKind": "static",
+      "status": "failed",
+      "findings": [
+        {
+          "ruleId": "ACC002",
+          "severity": "medium",
+          "confidence": "confirmed",
+          "message": "<html> in index.html has no lang attribute",
+          "location": {
+            "file": "index.html",
+            "line": 2
+          },
+          "fingerprint": "0c77e00ef0ea6567"
+        }
+      ],
+      "suppressed": [],
+      "remediation": "Next.js: `<html lang=\"en\">` in app/layout (or _document's <Html>). Nuxt: `app.head.htmlAttrs.lang` or useHead({ htmlAttrs: { lang } }). SPA: `<html lang=\"en\">` in index.html.",
+      "docs": "https://github.com/AliRazaSaqib/stackseal/blob/main/docs/rules.md#acc002",
+      "durationMs": 0.08
+    },
+    {
+      "ruleId": "ACC003",
+      "ruleVersion": 1,
+      "title": "No positive tabindex",
+      "category": "accessibility",
+      "severity": "low",
+      "evidenceKind": "static",
+      "status": "failed",
+      "findings": [
+        {
+          "ruleId": "ACC003",
+          "severity": "low",
+          "confidence": "confirmed",
+          "message": "tabIndex=3",
+          "location": {
+            "file": "src/App.tsx",
+            "line": 11
+          },
+          "fingerprint": "a517f5393f75f1dc"
+        }
+      ],
+      "suppressed": [],
+      "remediation": "Use tabindex=\"0\" to make an element focusable in document order, or -1 for programmatic focus. Fix order by reordering the DOM.",
+      "docs": "https://github.com/AliRazaSaqib/stackseal/blob/main/docs/rules.md#acc003",
+      "durationMs": 0.17
+    },
+    {
+      "ruleId": "ACC004",
+      "ruleVersion": 1,
+      "title": "No axe-core WCAG violations in the browser",
+      "category": "accessibility",
+      "severity": "medium",
+      "evidenceKind": "rendered",
+      "status": "skipped",
+      "reason": "Rendered check: needs a running app. Run `stackseal audit --url http://localhost:3000` (local only unless --allow-remote).",
+      "findings": [],
+      "suppressed": [],
+      "remediation": "Fix each violation using the linked axe guidance, then re-run. Prefer native elements and labels over ARIA patches.",
+      "docs": "https://github.com/AliRazaSaqib/stackseal/blob/main/docs/rules.md#acc004",
+      "durationMs": 0.06
+    },
+    {
+      "ruleId": "PRF002",
+      "ruleVersion": 1,
+      "title": "Client JavaScript stays within budget",
+      "category": "performance",
+      "severity": "medium",
+      "evidenceKind": "static",
+      "status": "unavailable",
+      "reason": "No build output found. Build the project yourself, then re-run (StackSeal does not run builds).",
+      "findings": [],
+      "suppressed": [],
+      "remediation": "Split routes and heavy widgets with dynamic import, drop unused dependencies, prefer server rendering for static content, and check the bundle analyser of your framework.",
+      "docs": "https://github.com/AliRazaSaqib/stackseal/blob/main/docs/rules.md#prf002",
+      "durationMs": 1.13
+    },
+    {
+      "ruleId": "PRF001",
+      "ruleVersion": 1,
+      "title": "Lighthouse lab performance meets targets",
+      "category": "performance",
+      "severity": "medium",
+      "evidenceKind": "rendered",
+      "status": "skipped",
+      "reason": "Rendered check: needs a running app. Run `stackseal audit --url http://localhost:3000` (local only unless --allow-remote).",
+      "findings": [],
+      "suppressed": [],
+      "remediation": "Server-render the LCP element, size images and give the hero image priority, self-host and subset fonts, split and defer client JavaScript, and reserve space for late content.",
+      "docs": "https://github.com/AliRazaSaqib/stackseal/blob/main/docs/rules.md#prf001",
+      "durationMs": 0.08
+    },
+    {
+      "ruleId": "DEP001",
+      "ruleVersion": 1,
+      "title": "A single committed lockfile",
+      "category": "dependency",
+      "severity": "medium",
+      "evidenceKind": "static",
+      "status": "warning",
+      "findings": [
+        {
+          "ruleId": "DEP001",
+          "severity": "low",
+          "confidence": "potential",
+          "message": "Lockfiles from 2 package managers: package-lock.json, yarn.lock",
+          "fingerprint": "651daaa316589fc9"
+        }
+      ],
+      "suppressed": [],
+      "remediation": "Pick one package manager, set `packageManager` in package.json, commit its lockfile and delete the others. Use `--frozen-lockfile` / `npm ci` in CI.",
+      "docs": "https://github.com/AliRazaSaqib/stackseal/blob/main/docs/rules.md#dep001",
+      "durationMs": 0.04
+    },
+    {
+      "ruleId": "DEP002",
+      "ruleVersion": 1,
+      "title": "Dependencies use bounded, registry versions",
+      "category": "dependency",
+      "severity": "medium",
+      "evidenceKind": "static",
+      "status": "failed",
+      "findings": [
+        {
+          "ruleId": "DEP002",
+          "severity": "medium",
+          "confidence": "confirmed",
+          "message": "dependencies.left-pad uses an unbounded or non-registry specifier \"*\"",
+          "location": {
+            "file": "package.json"
+          },
+          "evidence": "\"left-pad\": \"*\"",
+          "fingerprint": "08ec387ee7f8fa7d"
+        },
+        {
+          "ruleId": "DEP002",
+          "severity": "medium",
+          "confidence": "potential",
+          "message": "dependencies.my-fork uses an unbounded or non-registry specifier \"github:someone/fork\"",
+          "location": {
+            "file": "package.json"
+          },
+          "evidence": "\"my-fork\": \"github:someone/fork\"",
+          "fingerprint": "3298034301878063"
+        }
+      ],
+      "suppressed": [],
+      "remediation": "Use a semver range or exact version from the registry. For forks, publish to a scoped package or vendor the code with a reviewed commit.",
+      "docs": "https://github.com/AliRazaSaqib/stackseal/blob/main/docs/rules.md#dep002",
+      "durationMs": 0.2
+    },
+    {
+      "ruleId": "EXT001",
+      "ruleVersion": 1,
+      "title": "OSV-Scanner scan",
+      "category": "dependency",
+      "severity": "high",
+      "evidenceKind": "external",
+      "status": "unavailable",
+      "reason": "osv-scanner not found on PATH. Install from https://google.github.io/osv-scanner/ to enable this check.",
+      "findings": [],
+      "suppressed": [],
+      "remediation": "Install OSV-Scanner from https://google.github.io/osv-scanner/ (verify the release signature), then run: osv-scanner scan source -r .",
+      "docs": "https://github.com/AliRazaSaqib/stackseal/blob/main/docs/rules.md#ext001",
+      "durationMs": 1.18
+    },
+    {
+      "ruleId": "TST001",
+      "ruleVersion": 1,
+      "title": "Automated tests exist",
+      "category": "testing",
+      "severity": "low",
+      "evidenceKind": "static",
+      "status": "failed",
+      "findings": [
+        {
+          "ruleId": "TST001",
+          "severity": "low",
+          "confidence": "confirmed",
+          "message": "No test files found (*.test.*, *.spec.*, __tests__/, tests/, e2e/)",
+          "fingerprint": "cf900185fb29dd5b"
+        },
+        {
+          "ruleId": "TST001",
+          "severity": "low",
+          "confidence": "potential",
+          "message": "package.json has no `test` script",
+          "location": {
+            "file": "package.json"
+          },
+          "fingerprint": "2f5e93de91a99cc2"
+        }
+      ],
+      "suppressed": [],
+      "remediation": "Add a test runner suited to the framework (Vitest for Vite/Nuxt/Next, Angular's builder, Playwright for flows) with a `test` script, and run it in CI.",
+      "docs": "https://github.com/AliRazaSaqib/stackseal/blob/main/docs/rules.md#tst001",
+      "durationMs": 0.1
+    }
+  ],
+  "scores": {
+    "overall": 33,
+    "cappedByBlocker": false,
+    "categories": [
+      {
+        "category": "architecture",
+        "score": 0,
+        "coverage": 1,
+        "confidence": "high",
+        "counts": {
+          "failed": 1,
+          "not_applicable": 2
+        }
+      },
+      {
+        "category": "design",
+        "score": 67,
+        "coverage": 1,
+        "confidence": "high",
+        "counts": {
+          "warning": 2,
+          "passed": 1
+        }
+      },
+      {
+        "category": "security",
+        "score": 68,
+        "coverage": 0.5,
+        "confidence": "medium",
+        "counts": {
+          "passed": 1,
+          "unavailable": 3,
+          "warning": 3,
+          "not_applicable": 1,
+          "skipped": 1
+        }
+      },
+      {
+        "category": "seo",
+        "score": 20,
+        "coverage": 0.6,
+        "confidence": "medium",
+        "counts": {
+          "failed": 1,
+          "warning": 2,
+          "not_applicable": 3,
+          "skipped": 2
+        }
+      },
+      {
+        "category": "performance",
+        "score": null,
+        "coverage": 0,
+        "confidence": "none",
+        "counts": {
+          "unavailable": 1,
+          "skipped": 1
+        }
+      },
+      {
+        "category": "accessibility",
+        "score": 0,
+        "coverage": 0.75,
+        "confidence": "medium",
+        "counts": {
+          "failed": 3,
+          "skipped": 1
+        }
+      },
+      {
+        "category": "dependency",
+        "score": 25,
+        "coverage": 0.67,
+        "confidence": "medium",
+        "counts": {
+          "warning": 1,
+          "failed": 1,
+          "unavailable": 1
+        }
+      },
+      {
+        "category": "testing",
+        "score": 0,
+        "coverage": 1,
+        "confidence": "high",
+        "counts": {
+          "failed": 1
+        }
+      }
+    ],
+    "method": "Per category: sum(severityWeight × credit) / sum(severityWeight) over evaluated rules, where passed=1, warning=0.5, failed=0. Skipped and unavailable rules are excluded from the score but reduce coverage; not-applicable rules are ignored. Overall: category-weighted mean of categories that have a score. Confirmed blockers cap the overall score at 49."
+  },
+  "gate": {
+    "status": "ready-with-warnings",
+    "failOn": "high",
+    "reasons": [
+      "SEC005 warning: 1 finding(s) below the high threshold or needing review",
+      "SEC001 warning: 1 finding(s) below the high threshold or needing review",
+      "SEC002 warning: 2 finding(s) below the high threshold or needing review",
+      "ARC001 failed: 1 finding(s) below the high threshold or needing review",
+      "DSN001 warning: 3 finding(s) below the high threshold or needing review",
+      "DSN003 warning: 2 finding(s) below the high threshold or needing review",
+      "SEO001 failed: 2 finding(s) below the high threshold or needing review",
+      "SEO002 warning: 1 finding(s) below the high threshold or needing review",
+      "SEO003 warning: 1 finding(s) below the high threshold or needing review",
+      "ACC001 failed: 1 finding(s) below the high threshold or needing review",
+      "ACC002 failed: 1 finding(s) below the high threshold or needing review",
+      "ACC003 failed: 1 finding(s) below the high threshold or needing review",
+      "DEP001 warning: 1 finding(s) below the high threshold or needing review",
+      "DEP002 failed: 2 finding(s) below the high threshold or needing review",
+      "TST001 failed: 2 finding(s) below the high threshold or needing review"
+    ]
+  },
+  "limitations": [
+    "Static analysis cannot see runtime behaviour; rendered checks (--url), axe-core (--browser) and Lighthouse (--lighthouse) are opt-in.",
+    "Automated checks cannot certify OWASP ASVS or WCAG conformance; manual review is still required."
+  ]
+}

@@ -1,0 +1,732 @@
+{
+  "title": "StackSeal report",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "number",
+      "const": 1
+    },
+    "tool": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "const": "stackseal"
+        },
+        "version": {
+          "type": "string"
+        },
+        "node": {
+          "type": "string"
+        },
+        "platform": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "version",
+        "node",
+        "platform"
+      ]
+    },
+    "generatedAt": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+    },
+    "scope": {
+      "type": "object",
+      "properties": {
+        "root": {
+          "type": "string"
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "full",
+            "changed"
+          ]
+        },
+        "base": {
+          "type": "string"
+        },
+        "filesAnalyzed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "target": {
+          "type": "string",
+          "maxLength": 2048
+        },
+        "cache": {
+          "type": "object",
+          "properties": {
+            "hit": {
+              "type": "boolean"
+            },
+            "key": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "hit",
+            "key"
+          ]
+        },
+        "categories": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "architecture",
+              "design",
+              "security",
+              "seo",
+              "performance",
+              "accessibility",
+              "dependency",
+              "privacy",
+              "testing"
+            ]
+          }
+        }
+      },
+      "required": [
+        "root",
+        "mode",
+        "filesAnalyzed",
+        "categories"
+      ]
+    },
+    "profile": {
+      "type": "string",
+      "enum": [
+        "minimal",
+        "mvp",
+        "standard",
+        "enterprise"
+      ]
+    },
+    "project": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "maxLength": 214
+        },
+        "frameworks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "enum": [
+                  "nextjs",
+                  "nuxt",
+                  "angular",
+                  "vue",
+                  "react"
+                ]
+              },
+              "declared": {
+                "type": "string",
+                "maxLength": 100
+              },
+              "installed": {
+                "type": "string",
+                "maxLength": 100
+              },
+              "major": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "name",
+              "declared"
+            ]
+          }
+        },
+        "primaryFramework": {
+          "type": "string",
+          "enum": [
+            "nextjs",
+            "nuxt",
+            "angular",
+            "vue",
+            "react"
+          ]
+        },
+        "packageManager": {
+          "type": "string",
+          "enum": [
+            "pnpm",
+            "npm",
+            "yarn",
+            "bun",
+            "unknown"
+          ]
+        },
+        "lockfiles": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024
+          }
+        },
+        "lockfileLocation": {
+          "type": "string",
+          "enum": [
+            "root",
+            "ancestor",
+            "none"
+          ]
+        },
+        "workspaces": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 1024
+          }
+        },
+        "typescript": {
+          "type": "boolean"
+        },
+        "nextRouter": {
+          "type": "string",
+          "enum": [
+            "app",
+            "pages",
+            "both"
+          ]
+        },
+        "routes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "route": {
+                "type": "string",
+                "maxLength": 1024
+              },
+              "file": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1024
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "page",
+                  "api",
+                  "layout"
+                ]
+              }
+            },
+            "required": [
+              "route",
+              "file",
+              "kind"
+            ]
+          }
+        },
+        "routesDetected": {
+          "type": "boolean"
+        },
+        "auth": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 100
+          }
+        },
+        "testing": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 100
+          }
+        },
+        "ci": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 100
+          }
+        },
+        "deployment": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 100
+          }
+        },
+        "scripts": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 100
+          }
+        }
+      },
+      "required": [
+        "name",
+        "frameworks",
+        "packageManager",
+        "lockfiles",
+        "lockfileLocation",
+        "workspaces",
+        "typescript",
+        "routes",
+        "routesDetected",
+        "auth",
+        "testing",
+        "ci",
+        "deployment",
+        "scripts"
+      ]
+    },
+    "results": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "ruleId": {
+            "type": "string",
+            "pattern": "^[A-Z]{2,5}\\d{3}$"
+          },
+          "ruleVersion": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "title": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "architecture",
+              "design",
+              "security",
+              "seo",
+              "performance",
+              "accessibility",
+              "dependency",
+              "privacy",
+              "testing"
+            ]
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "critical",
+              "high",
+              "medium",
+              "low",
+              "info"
+            ]
+          },
+          "evidenceKind": {
+            "type": "string",
+            "enum": [
+              "static",
+              "rendered",
+              "runtime",
+              "external",
+              "manual"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "passed",
+              "failed",
+              "warning",
+              "skipped",
+              "unavailable",
+              "not_applicable"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "findings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "ruleId": {
+                  "type": "string",
+                  "pattern": "^[A-Z]{2,5}\\d{3}$"
+                },
+                "severity": {
+                  "type": "string",
+                  "enum": [
+                    "critical",
+                    "high",
+                    "medium",
+                    "low",
+                    "info"
+                  ]
+                },
+                "confidence": {
+                  "type": "string",
+                  "enum": [
+                    "confirmed",
+                    "potential"
+                  ]
+                },
+                "message": {
+                  "type": "string",
+                  "maxLength": 2000
+                },
+                "location": {
+                  "type": "object",
+                  "properties": {
+                    "file": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 1024
+                    },
+                    "line": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "column": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "file"
+                  ]
+                },
+                "evidence": {
+                  "type": "string",
+                  "maxLength": 500
+                },
+                "fingerprint": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{16}$"
+                }
+              },
+              "required": [
+                "ruleId",
+                "severity",
+                "confidence",
+                "message",
+                "fingerprint"
+              ]
+            }
+          },
+          "suppressed": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "ruleId": {
+                  "type": "string",
+                  "pattern": "^[A-Z]{2,5}\\d{3}$"
+                },
+                "severity": {
+                  "type": "string",
+                  "enum": [
+                    "critical",
+                    "high",
+                    "medium",
+                    "low",
+                    "info"
+                  ]
+                },
+                "confidence": {
+                  "type": "string",
+                  "enum": [
+                    "confirmed",
+                    "potential"
+                  ]
+                },
+                "message": {
+                  "type": "string",
+                  "maxLength": 2000
+                },
+                "location": {
+                  "type": "object",
+                  "properties": {
+                    "file": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 1024
+                    },
+                    "line": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "column": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "file"
+                  ]
+                },
+                "evidence": {
+                  "type": "string",
+                  "maxLength": 500
+                },
+                "fingerprint": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{16}$"
+                },
+                "exception": {
+                  "type": "object",
+                  "properties": {
+                    "rule": {
+                      "type": "string",
+                      "pattern": "^[A-Z]{2,5}\\d{3}$"
+                    },
+                    "path": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 1024
+                    },
+                    "reason": {
+                      "type": "string",
+                      "minLength": 10,
+                      "maxLength": 1000
+                    },
+                    "owner": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    },
+                    "expires": {
+                      "type": "string",
+                      "format": "date",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                    }
+                  },
+                  "required": [
+                    "rule",
+                    "path",
+                    "reason",
+                    "owner",
+                    "expires"
+                  ]
+                }
+              },
+              "required": [
+                "ruleId",
+                "severity",
+                "confidence",
+                "message",
+                "fingerprint",
+                "exception"
+              ]
+            }
+          },
+          "remediation": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "docs": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "metrics": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": [
+                "number",
+                "string"
+              ]
+            }
+          },
+          "durationMs": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "ruleId",
+          "ruleVersion",
+          "title",
+          "category",
+          "severity",
+          "evidenceKind",
+          "status",
+          "findings",
+          "suppressed",
+          "remediation",
+          "docs",
+          "durationMs"
+        ]
+      }
+    },
+    "scores": {
+      "type": "object",
+      "properties": {
+        "overall": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "cappedByBlocker": {
+          "type": "boolean"
+        },
+        "categories": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "category": {
+                "type": "string",
+                "enum": [
+                  "architecture",
+                  "design",
+                  "security",
+                  "seo",
+                  "performance",
+                  "accessibility",
+                  "dependency",
+                  "privacy",
+                  "testing"
+                ]
+              },
+              "score": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 100
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "coverage": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "confidence": {
+                "type": "string",
+                "enum": [
+                  "high",
+                  "medium",
+                  "low",
+                  "none"
+                ]
+              },
+              "counts": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              }
+            },
+            "required": [
+              "category",
+              "score",
+              "coverage",
+              "confidence",
+              "counts"
+            ]
+          }
+        },
+        "method": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "overall",
+        "cappedByBlocker",
+        "categories",
+        "method"
+      ]
+    },
+    "gate": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "ready",
+            "ready-with-warnings",
+            "blocked",
+            "incomplete"
+          ]
+        },
+        "failOn": {
+          "type": "string",
+          "enum": [
+            "critical",
+            "high",
+            "medium",
+            "low",
+            "info"
+          ]
+        },
+        "reasons": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 1000
+          }
+        }
+      },
+      "required": [
+        "status",
+        "failOn",
+        "reasons"
+      ]
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 1000
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "tool",
+    "generatedAt",
+    "scope",
+    "profile",
+    "project",
+    "results",
+    "scores",
+    "gate",
+    "limitations"
+  ]
+}

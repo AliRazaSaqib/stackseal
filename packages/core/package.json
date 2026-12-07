@@ -1,0 +1,30 @@
+{
+  "name": "@stackseal/core",
+  "version": "0.1.0",
+  "private": true,
+  "description": "StackSeal analysis engine: detection, rules, scoring, gate and reports. Node-only.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@stackseal/contracts": "workspace:*",
+    "@vue/compiler-sfc": "3.5.47",
+    "fast-glob": "3.3.3",
+    "htmlparser2": "12.0.0",
+    "picomatch": "4.0.7",
+    "postcss": "8.5.34",
+    "typescript": "6.0.3",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/picomatch": "4.0.3",
+    "axe-core": "4.14.1",
+    "lighthouse": "13.7.0",
+    "playwright-core": "1.65.2"
+  }
+}

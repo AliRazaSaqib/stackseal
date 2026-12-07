@@ -1,0 +1,203 @@
+{
+  "$comment": "Hand-labelled issues in fixtures/. 'expected': issues a reviewer would report and a StackSeal rule targets. 'gaps': real issues StackSeal is NOT designed to detect (they count as misses). 'traps': code that looks suspicious but is fine; a finding here is a false positive. Matching is by rule, file and (when given) line and message substring.",
+  "fixtures": {
+    "react-vite": {
+      "expected": [
+        {
+          "rule": "SEC005",
+          "file": ".env.example",
+          "line": 2,
+          "why": "secret-looking name behind the VITE_ public prefix"
+        },
+        {
+          "rule": "SEC001",
+          "file": "src/App.tsx",
+          "line": 9,
+          "why": "dangerouslySetInnerHTML with a prop"
+        },
+        { "rule": "SEC002", "file": "src/App.tsx", "line": 5, "why": "setTimeout with a string" },
+        { "rule": "SEC002", "file": "src/App.tsx", "line": 6, "why": "eval of a prop" },
+        { "rule": "ARC001", "file": "src/helper.ts", "why": "runtime cycle helper.ts ↔ util.ts" },
+        {
+          "rule": "DSN001",
+          "file": "src/styles.css",
+          "message": "#fafafa",
+          "why": "colour literal"
+        },
+        {
+          "rule": "DSN001",
+          "file": "src/styles.css",
+          "message": "rgba(0, 0, 0, 0.1)",
+          "why": "colour literal"
+        },
+        {
+          "rule": "DSN001",
+          "file": "src/styles.css",
+          "message": "tomato",
+          "why": "named colour literal"
+        },
+        {
+          "rule": "DSN003",
+          "file": "src/App.tsx",
+          "message": "#ff0000",
+          "why": "inline style colour"
+        },
+        {
+          "rule": "DSN003",
+          "file": "src/App.tsx",
+          "message": "bg-[#1e293b]",
+          "why": "Tailwind arbitrary colour"
+        },
+        {
+          "rule": "SEO001",
+          "file": "index.html",
+          "message": "description",
+          "why": "no meta description"
+        },
+        { "rule": "SEO001", "file": "index.html", "message": "<title>", "why": "empty title" },
+        { "rule": "SEO002", "file": null, "why": "no robots.txt" },
+        { "rule": "SEO003", "file": null, "why": "no sitemap" },
+        { "rule": "ACC001", "file": "src/App.tsx", "line": 10, "why": "img without alt" },
+        { "rule": "ACC002", "file": "index.html", "why": "html without lang" },
+        { "rule": "ACC003", "file": "src/App.tsx", "line": 11, "why": "tabIndex=3" },
+        { "rule": "DEP001", "file": null, "why": "package-lock.json and yarn.lock both committed" },
+        {
+          "rule": "DEP002",
+          "file": "package.json",
+          "message": "left-pad",
+          "why": "\"*\" specifier"
+        },
+        { "rule": "DEP002", "file": "package.json", "message": "my-fork", "why": "git specifier" },
+        { "rule": "TST001", "file": null, "why": "no test files" },
+        { "rule": "TST001", "file": "package.json", "why": "no test script" }
+      ],
+      "gaps": [],
+      "traps": []
+    },
+    "vue-vite": {
+      "expected": [
+        { "rule": "SEC001", "file": "src/App.vue", "line": 10, "why": "v-html" },
+        {
+          "rule": "DSN001",
+          "file": "src/App.vue",
+          "message": "#2c3e50",
+          "why": "colour literal in SFC style"
+        },
+        {
+          "rule": "DSN003",
+          "file": "src/App.vue",
+          "message": "text-[#334155]",
+          "why": "Tailwind arbitrary colour"
+        },
+        {
+          "rule": "DSN003",
+          "file": "src/App.vue",
+          "message": "#123456",
+          "why": "inline style colour"
+        },
+        { "rule": "SEO002", "file": null, "why": "no robots.txt" },
+        { "rule": "SEO003", "file": null, "why": "no sitemap" },
+        { "rule": "ACC001", "file": "src/App.vue", "line": 11, "why": "img without alt" }
+      ],
+      "gaps": [
+        {
+          "category": "design",
+          "file": "src/App.vue",
+          "why": "SCSS block defines $x: red; SCSS is reported as not analysed"
+        }
+      ],
+      "traps": [
+        {
+          "rule": "ACC001",
+          "file": "src/App.vue",
+          "line": 12,
+          "why": "alt=\"\" marks a decorative image"
+        }
+      ]
+    },
+    "nuxt": {
+      "expected": [
+        { "rule": "SEC006", "file": null, "why": "no security-header configuration" },
+        { "rule": "SEO002", "file": null, "why": "no robots.txt" },
+        { "rule": "SEO003", "file": null, "why": "no sitemap" },
+        { "rule": "SEO004", "file": "pages/about.vue", "why": "duplicate title" },
+        { "rule": "SEO004", "file": "pages/index.vue", "why": "duplicate title" },
+        { "rule": "SEO005", "file": "pages/dashboard/index.vue", "why": "private route indexable" },
+        { "rule": "TST001", "file": null, "why": "no test files" },
+        { "rule": "TST001", "file": "package.json", "why": "no test script" }
+      ],
+      "gaps": [
+        {
+          "category": "security",
+          "file": "server/api/stats.ts",
+          "why": "API behind a private dashboard has no authorization check (authorization logic is not analysed)"
+        }
+      ],
+      "traps": []
+    },
+    "angular": {
+      "expected": [
+        {
+          "rule": "SEC001",
+          "file": "src/app/app.component.ts",
+          "line": 10,
+          "why": "[innerHTML] binding"
+        },
+        {
+          "rule": "SEC001",
+          "file": "src/app/app.component.ts",
+          "line": 17,
+          "why": "bypassSecurityTrustHtml(location.hash)"
+        },
+        { "rule": "DSN003", "file": "src/app/card.component.html", "why": "inline style colour" },
+        { "rule": "SEO001", "file": "src/index.html", "why": "no meta description" },
+        { "rule": "SEO002", "file": null, "why": "no robots.txt" },
+        { "rule": "SEO003", "file": null, "why": "no sitemap" },
+        {
+          "rule": "ACC001",
+          "file": "src/app/card.component.html",
+          "line": 2,
+          "why": "img without alt"
+        },
+        { "rule": "ACC003", "file": "src/app/card.component.html", "line": 3, "why": "tabindex=2" }
+      ],
+      "gaps": [],
+      "traps": [
+        { "rule": "ACC001", "file": "src/app/app.component.ts", "why": "[alt] is bound to a value" }
+      ]
+    },
+    "next-clean": {
+      "expected": [],
+      "gaps": [],
+      "traps": [
+        {
+          "rule": "ARC001",
+          "file": "lib/format.ts",
+          "why": "type-only import back-edge is not a runtime cycle"
+        },
+        {
+          "rule": "ARC001",
+          "file": "lib/types.ts",
+          "why": "type-only import back-edge is not a runtime cycle"
+        },
+        {
+          "rule": "DSN001",
+          "file": "app/globals.css",
+          "why": "token file; var() fallback and data URI are not literals to migrate"
+        },
+        {
+          "rule": "DSN003",
+          "file": "app/page.tsx",
+          "why": "fill=\"currentColor\" is not a colour literal"
+        },
+        { "rule": "ACC001", "file": "app/page.tsx", "why": "alt=\"\" on a decorative image" },
+        { "rule": "ACC003", "file": "app/blog/page.tsx", "why": "tabIndex=0 is allowed" },
+        {
+          "rule": "SEO005",
+          "file": "app/dashboard/page.tsx",
+          "why": "dashboard has noindex in its layout and a robots Disallow"
+        }
+      ]
+    }
+  }
+}

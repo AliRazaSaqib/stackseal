@@ -1,0 +1,81 @@
+{
+  "name": "stackseal",
+  "version": "0.1.0",
+  "description": "Local-first engineering governance for AI-generated web apps: audit React, Next.js, Vue, Nuxt and Angular projects for security, architecture, design-token, SEO and accessibility issues. Build Better. Ship Secure.",
+  "keywords": [
+    "security",
+    "seo",
+    "accessibility",
+    "design-tokens",
+    "architecture",
+    "audit",
+    "nextjs",
+    "react",
+    "vue",
+    "nuxt",
+    "angular",
+    "agent-skills",
+    "sarif"
+  ],
+  "license": "MIT",
+  "author": "Ali Raza (https://github.com/AliRazaSaqib)",
+  "homepage": "https://github.com/AliRazaSaqib/stackseal#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AliRazaSaqib/stackseal.git",
+    "directory": "packages/cli"
+  },
+  "bugs": "https://github.com/AliRazaSaqib/stackseal/issues",
+  "type": "module",
+  "bin": {
+    "stackseal": "./dist/index.mjs"
+  },
+  "files": [
+    "dist",
+    "schema",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "build": "tsdown && node scripts/copy-assets.ts",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@vue/compiler-sfc": "3.5.47",
+    "commander": "15.1.0",
+    "fast-glob": "3.3.3",
+    "htmlparser2": "12.0.0",
+    "picocolors": "1.1.1",
+    "picomatch": "4.0.7",
+    "postcss": "8.5.34",
+    "typescript": "6.0.3",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@stackseal/contracts": "workspace:*",
+    "@stackseal/core": "workspace:*",
+    "tsdown": "0.23.8",
+    "axe-core": "4.14.1",
+    "lighthouse": "13.7.0",
+    "playwright-core": "1.65.2"
+  },
+  "peerDependencies": {
+    "axe-core": "^4.10.0",
+    "lighthouse": ">=12.0.0",
+    "playwright-core": "^1.50.0"
+  },
+  "peerDependenciesMeta": {
+    "axe-core": {
+      "optional": true
+    },
+    "lighthouse": {
+      "optional": true
+    },
+    "playwright-core": {
+      "optional": true
+    }
+  }
+}

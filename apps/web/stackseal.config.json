@@ -1,0 +1,39 @@
+{
+  "$schema": "../../packages/contracts/schema/config.schema.json",
+  "schemaVersion": 1,
+  "profile": "standard",
+  "exclude": ["out/**", "public/demo/**", "scripts/**"],
+  "routes": {
+    "publicSite": true,
+    "private": []
+  },
+  "design": {
+    "tokenFiles": ["app/globals.css"]
+  },
+  "verify": {
+    "routes": [
+      "/install",
+      "/docs/cli",
+      "/docs/architecture",
+      "/viewer",
+      "/benchmarks",
+      "/changelog"
+    ]
+  },
+  "exceptions": [
+    {
+      "rule": "SEC001",
+      "path": "components/json-ld.tsx",
+      "reason": "JSON-LD must be raw script text; input is a static object from our code and '<' is escaped so it cannot close the script element.",
+      "owner": "stackseal-maintainers",
+      "expires": "2027-12-31"
+    },
+    {
+      "rule": "SEC001",
+      "path": "app/layout.tsx",
+      "reason": "Pre-paint theme script: a constant string (THEME_INIT) with no user input, needed to avoid a flash of the wrong theme.",
+      "owner": "stackseal-maintainers",
+      "expires": "2027-12-31"
+    }
+  ]
+}

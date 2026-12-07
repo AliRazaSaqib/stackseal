@@ -1,0 +1,7 @@
+packages:
+  - packages/*
+  - apps/*
+
+# No dependency of StackSeal needs an install script. Keep it that way:
+# a new entry here is a supply-chain decision and needs an ADR.
+allowBuilds: {}

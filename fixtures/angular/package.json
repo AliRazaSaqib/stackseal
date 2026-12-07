@@ -1,0 +1,6 @@
+{
+  "name": "fixture-angular",
+  "private": true,
+  "scripts": { "test": "ng test" },
+  "dependencies": { "@angular/core": "^21.0.0", "@angular/platform-browser": "^21.0.0" }
+}

@@ -1,0 +1,290 @@
+import { describe, expect, it } from "vitest";
+import { execFileSync, spawnSync } from "node:child_process";
+import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { Report } from "@stackseal/contracts";
+
+const BIN = fileURLToPath(new URL("../dist/index.mjs", import.meta.url));
+const FIXTURES = fileURLToPath(new URL("../../../fixtures/", import.meta.url));
+
+function cli(
+  args: string[],
+  cwd = process.cwd(),
+): { code: number | null; stdout: string; stderr: string } {
+  const r = spawnSync(process.execPath, [BIN, ...args], {
+    cwd,
+    encoding: "utf8",
+    env: { ...process.env, NO_COLOR: "1" },
+  });
+  return { code: r.status, stdout: r.stdout, stderr: r.stderr };
+}
+
+async function project(files: Record<string, string>): Promise<string> {
+  const root = await mkdtemp(path.join(tmpdir(), "stackseal-cli-"));
+  for (const [rel, content] of Object.entries(files)) {
+    await mkdir(path.dirname(path.join(root, rel)), { recursive: true });
+    await writeFile(path.join(root, rel), content);
+  }
+  return root;
+}
+
+describe("stackseal CLI", () => {
+  it("prints version and help with exit 0", () => {
+    expect(cli(["--version"])).toMatchObject({ code: 0, stdout: "0.1.0\n" });
+    const help = cli(["--help"]);
+    expect(help.code).toBe(0);
+    for (const cmd of [
+      "init",
+      "doctor",
+      "detect",
+      "analyze",
+      "audit",
+      "gate",
+      "impact",
+      "baseline",
+      "drift",
+      "report",
+      "rules",
+      "dna",
+      "decision",
+    ])
+      expect(help.stdout).toContain(cmd);
+  });
+
+  it("exits 2 on usage errors", () => {
+    expect(cli(["nonsense"]).code).toBe(2);
+    expect(cli(["audit", "--format", "xml"]).code).toBe(2);
+    expect(cli(["audit", "--root", "/definitely/not/here"]).code).toBe(2);
+  });
+
+  it("exits 2 with details on an invalid config", async () => {
+    const root = await project({ "stackseal.config.json": JSON.stringify({ profile: "giant" }) });
+    const r = cli(["audit", "--root", root]);
+    expect(r.code).toBe(2);
+    expect(r.stderr).toContain("profile:");
+  });
+
+  it("emits a contract-valid JSON report", () => {
+    const r = cli(["audit", "--root", path.join(FIXTURES, "react-vite"), "--format", "json"]);
+    expect(r.code).toBe(0);
+    const report = Report.parse(JSON.parse(r.stdout));
+    expect(report.project.primaryFramework).toBe("react");
+  });
+
+  it("filters by category", () => {
+    const r = cli([
+      "audit",
+      "--root",
+      path.join(FIXTURES, "react-vite"),
+      "--format",
+      "json",
+      "--seo",
+    ]);
+    const report = Report.parse(JSON.parse(r.stdout));
+    expect(new Set(report.results.map((x) => x.category))).toEqual(new Set(["seo"]));
+  });
+
+  it("gate: 0 when ready, 10 when blocked, 11 when incomplete, 12 on warnings when asked", async () => {
+    expect(cli(["gate", "--root", path.join(FIXTURES, "next-clean")]).code).toBe(0);
+    const blocked = await project({
+      "src/k.ts": `export const k = "${"AKIA" + "Q3EGRB7XK2LMNP4Z"}";`,
+    });
+    const b = cli(["gate", "--root", blocked]);
+    expect(b.code).toBe(10);
+    expect(b.stdout).toContain("BLOCKED");
+    expect(b.stdout).not.toContain("Q3EGRB7XK2LMNP4Z");
+    const incomplete = await project({
+      "stackseal.config.json": JSON.stringify({ gate: { requiredChecks: ["EXT002"] } }),
+    });
+    // Windows spells it "Path": drop every casing before setting a PATH without gitleaks.
+    const env = {
+      ...Object.fromEntries(
+        Object.entries(process.env).filter(([k]) => k.toUpperCase() !== "PATH"),
+      ),
+      PATH: path.dirname(process.execPath),
+      NO_COLOR: "1",
+    };
+    expect(spawnSync(process.execPath, [BIN, "gate", "--root", incomplete], { env }).status).toBe(
+      11,
+    );
+    expect(
+      cli(["gate", "--root", path.join(FIXTURES, "vue-vite"), "--fail-on-warnings"]).code,
+    ).toBe(12);
+  });
+
+  it("converts a saved report to SARIF and Markdown and rejects foreign JSON", async () => {
+    const dir = await mkdtemp(path.join(tmpdir(), "stackseal-rep-"));
+    const file = path.join(dir, "r.json");
+    expect(
+      cli(["audit", "--root", path.join(FIXTURES, "angular"), "--format", "json", "--output", file])
+        .code,
+    ).toBe(0);
+    const sarif = JSON.parse(cli(["report", file, "--format", "sarif"]).stdout) as {
+      version: string;
+    };
+    expect(sarif.version).toBe("2.1.0");
+    expect(cli(["report", file]).stdout).toContain("# StackSeal report");
+    await writeFile(path.join(dir, "bad.json"), JSON.stringify({ hello: "world" }));
+    expect(cli(["report", path.join(dir, "bad.json")]).code).toBe(2);
+  });
+
+  it("init writes a valid config once and never overwrites without --force", async () => {
+    const root = await project({
+      "package.json": JSON.stringify({ dependencies: { next: "16" } }),
+      "app/dashboard/page.tsx": "",
+      "app/globals.css": ":root{}",
+    });
+    expect(cli(["init", "--root", root, "--dry-run"]).code).toBe(0);
+    expect(cli(["init", "--root", root, "--profile", "mvp"]).code).toBe(0);
+    const cfg = JSON.parse(await readFile(path.join(root, "stackseal.config.json"), "utf8")) as {
+      profile: string;
+      routes: { private: string[] };
+      design: { tokenFiles: string[] };
+    };
+    expect(cfg.profile).toBe("mvp");
+    expect(cfg.routes.private).toEqual(["/dashboard/**"]);
+    expect(cfg.design.tokenFiles).toEqual(["app/globals.css"]);
+    const again = cli(["init", "--root", root]);
+    expect(again.stderr).toContain("already exists");
+    expect(cli(["audit", "--root", root]).code).toBe(0);
+  });
+
+  it("baseline + drift detect a newly introduced finding (exit 13 with --fail-on-new)", async () => {
+    const root = await project({
+      "package.json": JSON.stringify({ dependencies: { react: "19" } }),
+      "a.tsx": "export const A = () => null;",
+    });
+    expect(cli(["baseline", "--root", root]).code).toBe(0);
+    await writeFile(path.join(root, "b.tsx"), `export const B = () => <img src="x.png" />;`);
+    const d = cli(["drift", "--root", root, "--fail-on-new"]);
+    expect(d.stdout).toContain("New findings: 1");
+    expect(d.code).toBe(13);
+  });
+
+  it("audit --changed only reports findings in changed files", async () => {
+    const root = await project({
+      "package.json": JSON.stringify({ dependencies: { react: "19" } }),
+      "old.tsx": `export const O = () => <img src="o.png" />;`,
+    });
+    const git = (...a: string[]) =>
+      execFileSync("git", a, {
+        cwd: root,
+        stdio: "ignore",
+        env: {
+          ...process.env,
+          GIT_CONFIG_GLOBAL: "/dev/null",
+          GIT_AUTHOR_NAME: "t",
+          GIT_AUTHOR_EMAIL: "t@t",
+          GIT_COMMITTER_NAME: "t",
+          GIT_COMMITTER_EMAIL: "t@t",
+        },
+      });
+    git("init", "-q");
+    git("add", "-A");
+    git("commit", "-qm", "init");
+    await writeFile(path.join(root, "new.tsx"), `export const N = () => <img src="n.png" />;`);
+    const report = Report.parse(
+      JSON.parse(cli(["audit", "--root", root, "--changed", "--format", "json"]).stdout),
+    );
+    const files = report.results
+      .flatMap((r) => r.findings.map((f) => f.location?.file))
+      .filter(Boolean);
+    expect(files).toEqual(["new.tsx"]);
+    expect(report.scope.mode).toBe("changed");
+    expect(cli(["audit", "--root", root, "--changed", "--base", "--upload-pack=x"]).code).toBe(2);
+  });
+
+  it("rejects unsafe or incomplete rendered-check flags with exit 2", () => {
+    const root = path.join(FIXTURES, "next-clean");
+    const browserOnly = cli(["audit", "--root", root, "--browser"]);
+    expect(browserOnly.code).toBe(2);
+    expect(browserOnly.stderr).toContain("--url");
+    expect(cli(["audit", "--root", root, "--lighthouse"]).code).toBe(2);
+    // Remote hosts are refused before any request is made.
+    const remote = cli(["audit", "--root", root, "--url", "https://example.com"]);
+    expect(remote.code).toBe(2);
+    expect(remote.stderr).toContain("--allow-remote");
+    expect(cli(["audit", "--root", root, "--url", "file:///etc/passwd"]).code).toBe(2);
+    expect(cli(["audit", "--root", root, "--url", "http://127.0.0.1:9", "--runs", "0"]).code).toBe(
+      2,
+    );
+  });
+
+  it("--cache reuses a static report and records the hit", async () => {
+    const root = await project({
+      "package.json": JSON.stringify({ dependencies: { react: "19" } }),
+      "a.tsx": "export const A = () => null;",
+    });
+    const first = Report.parse(
+      JSON.parse(cli(["audit", "--root", root, "--cache", "--format", "json"]).stdout),
+    );
+    expect(first.scope.cache?.hit).toBe(false);
+    const second = Report.parse(
+      JSON.parse(cli(["audit", "--root", root, "--cache", "--format", "json"]).stdout),
+    );
+    expect(second.scope.cache?.hit).toBe(true);
+    await writeFile(path.join(root, "b.tsx"), `export const B = () => <img src="x.png" />;`);
+    const third = Report.parse(
+      JSON.parse(cli(["audit", "--root", root, "--cache", "--format", "json"]).stdout),
+    );
+    expect(third.scope.cache?.hit).toBe(false);
+  });
+
+  it("decision add/list and dna record approved policy without editing history", async () => {
+    const root = await project({
+      "package.json": JSON.stringify({ dependencies: { next: "16" } }),
+      "app/page.tsx": "export default function P() { return null; }",
+    });
+    const add = (...a: string[]) => cli(["decision", "add", "--root", root, ...a]);
+    expect(add("--title", "Use App Router", "--decision", "All routes live in app/").code).toBe(0);
+    expect(
+      add(
+        "--title",
+        "Tokens",
+        "--decision",
+        "Colours come from globals.css",
+        "--supersedes",
+        "D-001",
+      ).code,
+    ).toBe(0);
+    const log = JSON.parse(
+      cli(["decision", "list", "--root", root, "--format", "json"]).stdout,
+    ) as {
+      decisions: { id: string; status: string }[];
+    };
+    expect(log.decisions.map((d) => [d.id, d.status])).toEqual([
+      ["D-001", "superseded"],
+      ["D-002", "accepted"],
+    ]);
+    expect(add("--title", "x", "--decision", "y", "--supersedes", "D-999").code).toBe(2);
+    const dna = JSON.parse(cli(["dna", "--root", root, "--format", "json", "--save"]).stdout) as {
+      detected: { frameworks: { name: string }[] };
+      approved: { decisions: unknown[] };
+    };
+    expect(dna.detected.frameworks.map((f) => f.name)).toContain("nextjs");
+    expect(dna.approved.decisions).toHaveLength(2);
+    expect(JSON.parse(await readFile(path.join(root, ".stackseal", "dna.json"), "utf8"))).toEqual(
+      dna,
+    );
+  });
+
+  it("doctor, detect, analyze, impact and rules run", () => {
+    const root = path.join(FIXTURES, "next-clean");
+    expect(cli(["doctor", "--root", root]).stdout).toContain("Node.js");
+    expect(
+      JSON.parse(cli(["detect", "--root", root, "--format", "json"]).stdout).primaryFramework,
+    ).toBe("nextjs");
+    expect(JSON.parse(cli(["analyze", "--root", root, "--format", "json"]).stdout).cycles).toEqual(
+      [],
+    );
+    const impact = JSON.parse(
+      cli(["impact", "--root", root, "--format", "json", "lib/format.ts"]).stdout,
+    ) as { affectedRoutes: string[]; affectedTests: string[] };
+    // /dashboard depends on lib/format.ts only via a type import: included, because types can break the build.
+    expect(impact.affectedRoutes).toEqual(["/", "/dashboard"]);
+    expect(impact.affectedTests).toEqual(["test/format.test.ts"]);
+    expect(JSON.parse(cli(["rules", "--format", "json"]).stdout).length).toBeGreaterThan(20);
+  });
+});

@@ -1,0 +1,155 @@
+{
+  "benchmark": "stackseal-fixtures",
+  "version": 1,
+  "generatedAt": "2026-12-07T18:18:40.553Z",
+  "environment": {
+    "stackseal": "0.1.0",
+    "node": "v24.18.0",
+    "platform": "darwin-arm64",
+    "cpu": "Apple M1 Pro"
+  },
+  "fixtures": [
+    "react-vite",
+    "vue-vite",
+    "nuxt",
+    "angular",
+    "next-clean"
+  ],
+  "accuracy": {
+    "tp": 45,
+    "fp": 0,
+    "fn": 0,
+    "gaps": 2,
+    "trapsChecked": 9,
+    "precision": 1,
+    "recall": 1,
+    "recallIncludingGaps": 0.957,
+    "byCategory": [
+      {
+        "category": "accessibility",
+        "tp": 6,
+        "fp": 0,
+        "fn": 0,
+        "gaps": 0,
+        "precision": 1,
+        "recall": 1,
+        "recallIncludingGaps": 1
+      },
+      {
+        "category": "architecture",
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "gaps": 0,
+        "precision": 1,
+        "recall": 1,
+        "recallIncludingGaps": 1
+      },
+      {
+        "category": "dependency",
+        "tp": 3,
+        "fp": 0,
+        "fn": 0,
+        "gaps": 0,
+        "precision": 1,
+        "recall": 1,
+        "recallIncludingGaps": 1
+      },
+      {
+        "category": "design",
+        "tp": 9,
+        "fp": 0,
+        "fn": 0,
+        "gaps": 1,
+        "precision": 1,
+        "recall": 1,
+        "recallIncludingGaps": 0.9
+      },
+      {
+        "category": "security",
+        "tp": 8,
+        "fp": 0,
+        "fn": 0,
+        "gaps": 1,
+        "precision": 1,
+        "recall": 1,
+        "recallIncludingGaps": 0.889
+      },
+      {
+        "category": "seo",
+        "tp": 14,
+        "fp": 0,
+        "fn": 0,
+        "gaps": 0,
+        "precision": 1,
+        "recall": 1,
+        "recallIncludingGaps": 1
+      },
+      {
+        "category": "testing",
+        "tp": 4,
+        "fp": 0,
+        "fn": 0,
+        "gaps": 0,
+        "precision": 1,
+        "recall": 1,
+        "recallIncludingGaps": 1
+      }
+    ]
+  },
+  "falsePositives": [],
+  "misses": [
+    {
+      "fixture": "vue-vite",
+      "category": "design",
+      "file": "src/App.vue",
+      "why": "SCSS block defines $x: red; SCSS is reported as not analysed",
+      "kind": "gap"
+    },
+    {
+      "fixture": "nuxt",
+      "category": "security",
+      "file": "server/api/stats.ts",
+      "why": "API behind a private dashboard has no authorization check (authorization logic is not analysed)",
+      "kind": "gap"
+    }
+  ],
+  "timings": [
+    {
+      "fixture": "react-vite",
+      "files": 9,
+      "medianMs": 52,
+      "runs": 5
+    },
+    {
+      "fixture": "vue-vite",
+      "files": 5,
+      "medianMs": 53,
+      "runs": 5
+    },
+    {
+      "fixture": "nuxt",
+      "files": 8,
+      "medianMs": 49,
+      "runs": 5
+    },
+    {
+      "fixture": "angular",
+      "files": 6,
+      "medianMs": 47,
+      "runs": 5
+    },
+    {
+      "fixture": "next-clean",
+      "files": 16,
+      "medianMs": 53,
+      "runs": 5
+    }
+  ],
+  "limitations": [
+    "The fixtures and their labels were written by the StackSeal authors, who also wrote the rules. This measures regressions against known cases, not accuracy on real-world code.",
+    "Five small fixtures (a few files each). Timings are wall-clock medians on one machine and are not comparable across machines.",
+    "Gaps are real issues outside StackSeal's static scope (for example authorization logic). They are counted as misses in recallIncludingGaps.",
+    "No competitor tools or no-skill agent baselines were run for this benchmark. See evaluations/ for the agent evaluation protocol."
+  ]
+}

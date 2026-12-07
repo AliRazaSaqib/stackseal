@@ -1,0 +1,8 @@
+{
+  "$schema": "https://raw.githubusercontent.com/AliRazaSaqib/stackseal/main/packages/contracts/schema/config.schema.json",
+  "schemaVersion": 1,
+  "profile": "mvp",
+  "design": {
+    "tokenFiles": ["src/styles/tokens.css"]
+  }
+}

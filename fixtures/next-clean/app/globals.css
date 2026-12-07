@@ -1,0 +1,15 @@
+:root {
+  --color-bg: #ffffff;
+  --color-fg: oklch(0.2 0 0);
+  --color-accent: rgb(37 99 235);
+}
+.dark {
+  --color-bg: #0b1120;
+  --color-fg: #f8fafc;
+}
+body {
+  background: var(--color-bg);
+  color: var(--color-fg);
+  border-color: var(--missing, #ff0000);
+  background-image: url("data:image/svg+xml;utf8,<svg fill='%23000'/>");
+}

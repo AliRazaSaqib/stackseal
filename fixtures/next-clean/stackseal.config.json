@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "profile": "standard",
+  "routes": { "publicSite": true, "private": ["/dashboard/**", "/dashboard"] },
+  "design": { "tokenFiles": ["app/globals.css"] }
+}

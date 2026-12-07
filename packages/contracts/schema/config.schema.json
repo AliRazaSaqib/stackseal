@@ -1,0 +1,252 @@
+{
+  "title": "StackSeal configuration (stackseal.config.json)",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "schemaVersion": {
+      "default": 1,
+      "type": "number",
+      "const": 1
+    },
+    "profile": {
+      "default": "standard",
+      "type": "string",
+      "enum": [
+        "minimal",
+        "mvp",
+        "standard",
+        "enterprise"
+      ]
+    },
+    "include": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "exclude": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "rules": {
+      "default": {},
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[A-Z]{2,5}\\d{3}$"
+      },
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "off"
+          },
+          {
+            "type": "string",
+            "enum": [
+              "critical",
+              "high",
+              "medium",
+              "low",
+              "info"
+            ]
+          }
+        ]
+      }
+    },
+    "routes": {
+      "default": {
+        "private": [],
+        "publicSite": true
+      },
+      "type": "object",
+      "properties": {
+        "private": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "publicSite": {
+          "default": true,
+          "type": "boolean"
+        }
+      }
+    },
+    "design": {
+      "default": {
+        "tokenFiles": []
+      },
+      "type": "object",
+      "properties": {
+        "tokenFiles": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "architecture": {
+      "default": {
+        "boundaries": []
+      },
+      "type": "object",
+      "properties": {
+        "boundaries": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string",
+                "minLength": 1
+              },
+              "disallow": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "message": {
+                "type": "string",
+                "maxLength": 500
+              }
+            },
+            "required": [
+              "from",
+              "disallow"
+            ]
+          }
+        }
+      }
+    },
+    "gate": {
+      "default": {
+        "requiredChecks": [],
+        "failOnWarnings": false
+      },
+      "type": "object",
+      "properties": {
+        "failOn": {
+          "type": "string",
+          "enum": [
+            "critical",
+            "high",
+            "medium",
+            "low",
+            "info"
+          ]
+        },
+        "requiredChecks": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "failOnWarnings": {
+          "default": false,
+          "type": "boolean"
+        }
+      }
+    },
+    "exceptions": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "rule": {
+            "type": "string",
+            "pattern": "^[A-Z]{2,5}\\d{3}$"
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 1000
+          },
+          "owner": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "expires": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          }
+        },
+        "required": [
+          "rule",
+          "path",
+          "reason",
+          "owner",
+          "expires"
+        ]
+      }
+    },
+    "verify": {
+      "default": {
+        "routes": []
+      },
+      "type": "object",
+      "properties": {
+        "routes": {
+          "default": [],
+          "maxItems": 50,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 1024,
+            "format": "starts_with",
+            "pattern": "^\\/.*"
+          }
+        }
+      }
+    },
+    "budgets": {
+      "default": {
+        "maxChunkKb": 250,
+        "totalJsKb": 1000,
+        "pageJsKb": 300
+      },
+      "type": "object",
+      "properties": {
+        "maxChunkKb": {
+          "default": 250,
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "totalJsKb": {
+          "default": 1000,
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "pageJsKb": {
+          "default": 300,
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      }
+    }
+  },
+  "additionalProperties": false
+}

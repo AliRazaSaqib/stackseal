@@ -1,0 +1,25 @@
+node_modules
+dist
+coverage
+.DS_Store
+*.tsbuildinfo
+*.local
+.env
+.env.*
+!.env.example
+# StackSeal local state: reports and caches are machine-local.
+# Commit .stackseal/baseline.json only if your team wants a shared baseline.
+.stackseal/reports/
+.stackseal/cache/
+# Copied into the CLI package at build time
+packages/cli/schema/
+packages/cli/LICENSE
+packages/cli/README.md
+
+# Web app build output
+apps/web/.next/
+apps/web/out/
+apps/web/next-env.d.ts
+*.tsbuildinfo
+# Written by `next dev` on every run (Next.js agent notes); not project documentation.
+apps/web/AGENTS.md

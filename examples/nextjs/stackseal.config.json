@@ -1,0 +1,11 @@
+{
+  "$schema": "https://raw.githubusercontent.com/AliRazaSaqib/stackseal/main/packages/contracts/schema/config.schema.json",
+  "schemaVersion": 1,
+  "profile": "standard",
+  "routes": {
+    "private": ["/account", "/account/**"]
+  },
+  "design": {
+    "tokenFiles": ["app/globals.css"]
+  }
+}

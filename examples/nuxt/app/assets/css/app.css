@@ -1,0 +1,17 @@
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  background: var(--color-bg);
+  color: var(--color-fg);
+}
+main {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: var(--space-4);
+}
+.muted {
+  color: var(--color-muted);
+}
+a {
+  color: var(--color-primary);
+}

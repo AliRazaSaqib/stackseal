@@ -1,0 +1,31 @@
+{
+  "$schema": "./node_modules/stackseal/schema/config.schema.json",
+  "schemaVersion": 1,
+  "profile": "standard",
+  "exclude": ["fixtures/**"],
+  "routes": {
+    "publicSite": true,
+    "private": ["/dashboard/**", "/dashboard", "/admin/**", "/admin"]
+  },
+  "design": { "tokenFiles": ["app/globals.css"] },
+  "architecture": {
+    "boundaries": [
+      {
+        "from": "src/features/billing/**",
+        "disallow": ["src/features/!(billing)/**/!(index).ts"],
+        "message": "Import other features through their index.ts"
+      }
+    ]
+  },
+  "rules": { "DSN001": "medium" },
+  "gate": { "failOn": "high", "requiredChecks": ["security"], "failOnWarnings": false },
+  "exceptions": [
+    {
+      "rule": "SEC001",
+      "path": "src/legacy/cms-render.tsx",
+      "reason": "HTML is sanitised server-side by the CMS pipeline; migration tracked in ISSUE-123",
+      "owner": "web-platform",
+      "expires": "2027-03-31"
+    }
+  ]
+}

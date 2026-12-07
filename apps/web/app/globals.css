@@ -1,0 +1,226 @@
+/*
+ * StackSeal web: the ONLY place visual values are defined.
+ * Colours, typography, spacing, radii, shadows, motion and chart palettes live here;
+ * Tailwind utilities, components, Recharts and Mermaid read them through var().
+ * Each colour is light-dark(light, dark): it follows the OS preference without
+ * JavaScript, and [data-theme] (set by the theme toggle) overrides it.
+ */
+@import "tailwindcss";
+
+:root {
+  color-scheme: light dark;
+
+  /* Surfaces and text */
+  --background: light-dark(#fbfbfd, #0b0e14);
+  --foreground: light-dark(#121826, #e6e9ef);
+  --surface: light-dark(#ffffff, #121722);
+  --surface-raised: light-dark(#f2f4f8, #1a2030);
+  --muted-foreground: light-dark(#4a5468, #a3acbd);
+  --border: light-dark(#d9dee8, #2a3245);
+  --ring: light-dark(#1d4ed8, #8ab4ff);
+
+  /* Brand */
+  --primary: light-dark(#1d4ed8, #8ab4ff);
+  --primary-foreground: light-dark(#ffffff, #0b0e14);
+  --accent: light-dark(#0f766e, #5eead4);
+
+  /* Semantic states (text-safe contrast on --surface in both themes) */
+  --success: light-dark(#15803d, #4ade80);
+  --warning: light-dark(#a16207, #facc15);
+  --danger: light-dark(#b91c1c, #f87171);
+  --info: light-dark(#1d4ed8, #93c5fd);
+  --danger-surface: light-dark(#fdecec, #2a1416);
+  --warning-surface: light-dark(#fdf6e3, #2a2310);
+  --success-surface: light-dark(#e9f7ee, #10241a);
+
+  /* Severity scale */
+  --severity-critical: var(--danger);
+  --severity-high: light-dark(#c2410c, #fb923c);
+  --severity-medium: var(--warning);
+  --severity-low: var(--info);
+  --severity-info: var(--muted-foreground);
+
+  /* Chart palette (categorical, distinguishable in both themes) */
+  --chart-1: light-dark(#1d4ed8, #8ab4ff);
+  --chart-2: light-dark(#0f766e, #5eead4);
+  --chart-3: light-dark(#a16207, #facc15);
+  --chart-4: light-dark(#9333ea, #d8b4fe);
+  --chart-5: light-dark(#be123c, #fda4af);
+  --chart-grid: var(--border);
+  --chart-axis: var(--muted-foreground);
+
+  /* Typography (system fonts: no font downloads, nothing fetched at runtime) */
+  --font-sans:
+    ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+
+  /* Shape, depth, motion */
+  --radius: 0.625rem;
+  --shadow-card:
+    0 1px 2px light-dark(#1218260f, #00000066), 0 4px 16px light-dark(#1218260a, #00000040);
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+}
+[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+/* Map tokens to Tailwind utilities (bg-background, text-muted-foreground, …). */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-ring: var(--ring);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-accent: var(--accent);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-info: var(--info);
+  --color-danger-surface: var(--danger-surface);
+  --color-warning-surface: var(--warning-surface);
+  --color-success-surface: var(--success-surface);
+  --color-severity-critical: var(--severity-critical);
+  --color-severity-high: var(--severity-high);
+  --color-severity-medium: var(--severity-medium);
+  --color-severity-low: var(--severity-low);
+  --color-severity-info: var(--severity-info);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --shadow-card: var(--shadow-card);
+  --ease-standard: var(--ease-standard);
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+  html {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    -webkit-text-size-adjust: 100%;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* Long-form documentation rendered from Markdown. */
+@layer components {
+  .prose-doc {
+    line-height: 1.7;
+    max-width: 48rem;
+  }
+  .prose-doc h1 {
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1.2;
+    margin: 0 0 1rem;
+  }
+  .prose-doc h2 {
+    font-size: 1.4rem;
+    font-weight: 650;
+    margin: 2.25rem 0 0.75rem;
+    padding-bottom: 0.25rem;
+    border-bottom: 1px solid var(--border);
+    scroll-margin-top: 5rem;
+  }
+  .prose-doc h3 {
+    font-size: 1.125rem;
+    font-weight: 600;
+    margin: 1.75rem 0 0.5rem;
+    scroll-margin-top: 5rem;
+  }
+  .prose-doc p,
+  .prose-doc ul,
+  .prose-doc ol,
+  .prose-doc table,
+  .prose-doc pre {
+    margin: 0.85rem 0;
+  }
+  .prose-doc ul {
+    list-style: disc;
+    padding-left: 1.4rem;
+  }
+  .prose-doc ol {
+    list-style: decimal;
+    padding-left: 1.4rem;
+  }
+  .prose-doc li + li {
+    margin-top: 0.25rem;
+  }
+  .prose-doc a {
+    color: var(--primary);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .prose-doc code {
+    font-family: var(--font-mono);
+    font-size: 0.875em;
+    background: var(--surface-raised);
+    border-radius: calc(var(--radius) - 4px);
+    padding: 0.1rem 0.3rem;
+  }
+  .prose-doc pre {
+    background: var(--surface-raised);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1rem;
+    overflow-x: auto;
+  }
+  .prose-doc pre code {
+    background: none;
+    padding: 0;
+  }
+  .prose-doc table {
+    display: block;
+    overflow-x: auto;
+    border-collapse: collapse;
+    font-size: 0.925rem;
+  }
+  .prose-doc th,
+  .prose-doc td {
+    border: 1px solid var(--border);
+    padding: 0.4rem 0.6rem;
+    text-align: left;
+    vertical-align: top;
+  }
+  .prose-doc th {
+    background: var(--surface-raised);
+    font-weight: 600;
+  }
+  .prose-doc blockquote {
+    border-left: 3px solid var(--primary);
+    padding-left: 1rem;
+    color: var(--muted-foreground);
+  }
+}

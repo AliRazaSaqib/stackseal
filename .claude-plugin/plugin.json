@@ -1,0 +1,20 @@
+{
+  "name": "stackseal",
+  "description": "Engineering governance for AI-built web apps (React, Next.js, Vue, Nuxt, Angular): evidence-based security, SEO, accessibility, design-token and architecture checks. Build Better. Ship Secure.",
+  "version": "0.1.0",
+  "author": { "name": "Ali Raza", "url": "https://github.com/AliRazaSaqib" },
+  "homepage": "https://github.com/AliRazaSaqib/stackseal",
+  "repository": "https://github.com/AliRazaSaqib/stackseal",
+  "license": "MIT",
+  "keywords": [
+    "security",
+    "seo",
+    "accessibility",
+    "design-system",
+    "nextjs",
+    "react",
+    "vue",
+    "nuxt",
+    "angular"
+  ]
+}

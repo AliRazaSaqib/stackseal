@@ -1,0 +1,12 @@
+{
+  "name": "stackseal",
+  "owner": { "name": "Ali Raza", "url": "https://github.com/AliRazaSaqib" },
+  "metadata": { "description": "StackSeal: Build Better. Ship Secure." },
+  "plugins": [
+    {
+      "name": "stackseal",
+      "source": "./",
+      "description": "Evidence-based engineering governance skill for React, Next.js, Vue, Nuxt and Angular apps."
+    }
+  ]
+}

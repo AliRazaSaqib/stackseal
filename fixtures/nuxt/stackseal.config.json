@@ -1,0 +1,1 @@
+{ "schemaVersion": 1, "routes": { "private": ["/dashboard/**", "/dashboard"] } }

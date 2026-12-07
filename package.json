@@ -1,0 +1,41 @@
+{
+  "name": "stackseal-monorepo",
+  "private": true,
+  "description": "StackSeal: local-first engineering governance for AI-generated web applications. Build Better. Ship Secure.",
+  "license": "MIT",
+  "author": "Ali Raza",
+  "type": "module",
+  "packageManager": "pnpm@11.10.0",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "build": "pnpm --filter @stackseal/contracts schemas && pnpm --filter stackseal build && pnpm --filter @stackseal/web build",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "eslint . --max-warnings 0",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "test:cli": "pnpm build && vitest run --project cli",
+    "check": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm build && node packages/core/scripts/generate-rules-doc.ts --check && pnpm bench:check && pnpm test",
+    "self-audit": "node packages/cli/dist/index.mjs audit --root . --format markdown",
+    "changeset": "changeset",
+    "docs:rules": "node packages/core/scripts/generate-rules-doc.ts",
+    "bench": "node benchmarks/run.ts",
+    "bench:check": "node benchmarks/run.ts --check --runs 1",
+    "build:cli": "pnpm --filter @stackseal/contracts schemas && pnpm --filter stackseal build"
+  },
+  "devDependencies": {
+    "@changesets/cli": "3.1.0",
+    "@eslint/js": "10.0.1",
+    "@next/eslint-plugin-next": "16.5.0",
+    "@types/node": "24.19.4",
+    "eslint": "10.16.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "globals": "17.15.0",
+    "prettier": "3.10.2",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.74.0",
+    "vitest": "5.1.2"
+  }
+}

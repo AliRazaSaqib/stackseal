@@ -1,0 +1,13 @@
+/* The one token source for this app: colours, type, spacing, radius, motion. */
+:root {
+  color-scheme: light dark;
+  --color-bg: light-dark(#ffffff, #0b0e14);
+  --color-fg: light-dark(#121826, #e6e9ef);
+  --color-muted: light-dark(#4a5468, #a3acbd);
+  --color-primary: light-dark(#1d4ed8, #8ab4ff);
+  --color-border: light-dark(#d9dee8, #2a3245);
+  --font-sans: system-ui, sans-serif;
+  --space-2: 0.5rem;
+  --space-4: 1rem;
+  --radius: 0.5rem;
+}

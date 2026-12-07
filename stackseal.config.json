@@ -1,0 +1,32 @@
+{
+  "$schema": "./packages/contracts/schema/config.schema.json",
+  "schemaVersion": 1,
+  "profile": "standard",
+  "exclude": ["fixtures/**", "docs/research/**", "examples/**", "apps/web/**"],
+  "routes": {
+    "publicSite": false
+  },
+  "exceptions": [
+    {
+      "rule": "DSN003",
+      "path": "packages/core/src/rules/design.ts",
+      "reason": "The rule's own description quotes an example class string (bg-[#1e293b]); it is documentation, not UI",
+      "owner": "stackseal-maintainers",
+      "expires": "2027-12-31"
+    },
+    {
+      "rule": "SEC003",
+      "path": "packages/core/test/rules-security.test.ts",
+      "reason": "Deliberate fake credentials and env names used as test payloads for this rule",
+      "owner": "stackseal-maintainers",
+      "expires": "2027-12-31"
+    },
+    {
+      "rule": "SEC005",
+      "path": "packages/core/test/rules-security.test.ts",
+      "reason": "Deliberate fake credentials and env names used as test payloads for this rule",
+      "owner": "stackseal-maintainers",
+      "expires": "2027-12-31"
+    }
+  ]
+}

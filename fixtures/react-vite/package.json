@@ -1,0 +1,6 @@
+{
+  "name": "fixture-react-vite",
+  "private": true,
+  "dependencies": { "react": "^19.3.1", "react-dom": "^19.3.1", "left-pad": "*", "my-fork": "github:someone/fork" },
+  "devDependencies": { "vite": "^8.0.0" }
+}
