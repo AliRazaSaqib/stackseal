@@ -14,7 +14,6 @@ coverage
 # Copied into the CLI package at build time
 packages/cli/schema/
 packages/cli/LICENSE
-packages/cli/README.md
 
 # Web app build output
 apps/web/.next/

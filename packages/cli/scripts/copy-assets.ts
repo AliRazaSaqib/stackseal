@@ -1,5 +1,6 @@
-// Ships the JSON Schemas, license and README with the npm package.
-import { cpSync, readFileSync, writeFileSync } from "node:fs";
+// Ships the JSON Schemas and license with the npm package.
+// packages/cli/README.md is maintained by hand: it is the npm page, with absolute links.
+import { cpSync } from "node:fs";
 
 cpSync(
   new URL("../../contracts/schema/", import.meta.url),
@@ -7,16 +8,9 @@ cpSync(
   { recursive: true },
 );
 cpSync(new URL("../../../LICENSE", import.meta.url), new URL("../LICENSE", import.meta.url));
-// npm renders the README outside the repository, so relative links point at GitHub.
-const REPO = "https://github.com/AliRazaSaqib/stackseal/blob/main/";
-const readme = readFileSync(new URL("../../../README.md", import.meta.url), "utf8").replace(
-  /\]\((?!https?:|#|mailto:)([^)\s]+)\)/g,
-  (_, target: string) => `](${REPO}${target.replace(/^\.\//, "")})`,
-);
-writeFileSync(new URL("../README.md", import.meta.url), readme);
 // The skill manifest lets `stackseal integrity` check a copied skill offline.
 cpSync(
   new URL("../../../skills/stackseal.manifest.json", import.meta.url),
   new URL("../dist/skill-manifest.json", import.meta.url),
 );
-console.log("copied schema/, LICENSE, README.md and the skill manifest");
+console.log("copied schema/, LICENSE and the skill manifest");

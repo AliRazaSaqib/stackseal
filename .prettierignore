@@ -7,7 +7,6 @@ packages/contracts/schema
 docs/rules.md
 skills/stackseal/references/rules.md
 packages/cli/schema
-packages/cli/README.md
 apps/web/.next
 apps/web/out
 apps/web/next-env.d.ts

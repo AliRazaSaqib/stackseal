@@ -30,7 +30,7 @@ Then install the CLI so the skill can run real checks rather than fall back to
 instruction-only mode:
 
 ```sh
-pnpm add -D stackseal   # not yet on npm: build from a clone and run node packages/cli/dist/index.mjs
+pnpm add -D stackseal   # or npm install --save-dev stackseal
 ```
 
 ## Per agent
