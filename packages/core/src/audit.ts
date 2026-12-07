@@ -109,6 +109,7 @@ export async function audit(options: AuditOptions): Promise<Report> {
     );
   }
   const evaluated = new Set(analysis.results.map((r) => r.category));
+  const scores = scoreResults(analysis.results, block.length > 0);
   const report: Report = {
     schemaVersion: REPORT_SCHEMA_VERSION,
     tool: {
@@ -130,8 +131,8 @@ export async function audit(options: AuditOptions): Promise<Report> {
     profile: options.config.profile,
     project: analysis.profile,
     results: analysis.results,
-    scores: scoreResults(analysis.results, block.length > 0),
-    gate: evaluateGate(analysis.results, options.config),
+    scores,
+    gate: evaluateGate(analysis.results, options.config, scores),
     limitations,
   };
   // The contract is enforced on output too: a report that fails its own schema is a bug.

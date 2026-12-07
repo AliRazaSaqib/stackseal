@@ -22,3 +22,11 @@ export { buildDna, saveDna, addDecision, loadDecisions, DNA_FILE, DECISIONS_FILE
 export { parseTarget } from "./verify/http.ts";
 export { CACHE_FILE } from "./cache.ts";
 export type { TargetOptions } from "./audit.ts";
+export { validatePolicy, type PolicyIssue, type PolicyValidation } from "./policy.ts";
+export {
+  propsCompatibility,
+  exportedComponentProps,
+  diffComponentProps,
+  type PropsChange,
+} from "./props.ts";
+export { mergeConfig, MAX_EXTENDS_DEPTH } from "./config/load.ts";

@@ -6,6 +6,11 @@
     "$schema": {
       "type": "string"
     },
+    "extends": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1024
+    },
     "schemaVersion": {
       "default": 1,
       "type": "number",
@@ -136,7 +141,8 @@
     "gate": {
       "default": {
         "requiredChecks": [],
-        "failOnWarnings": false
+        "failOnWarnings": false,
+        "blockCategories": []
       },
       "type": "object",
       "properties": {
@@ -160,8 +166,32 @@
         "failOnWarnings": {
           "default": false,
           "type": "boolean"
+        },
+        "minimumScore": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "blockCategories": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "architecture",
+              "design",
+              "security",
+              "seo",
+              "performance",
+              "accessibility",
+              "dependency",
+              "privacy",
+              "testing"
+            ]
+          }
         }
-      }
+      },
+      "additionalProperties": false
     },
     "exceptions": {
       "default": [],
@@ -246,6 +276,132 @@
           "exclusiveMinimum": 0
         }
       }
+    },
+    "react": {
+      "default": {
+        "componentLength": {
+          "preferredMaxLines": 250,
+          "maxLines": 300,
+          "maxFileLines": 400
+        },
+        "complexity": {
+          "maxCyclomatic": 25,
+          "maxJsxDepth": 10,
+          "maxStateHooks": 8,
+          "maxEffects": 4,
+          "maxProps": 15
+        },
+        "duplication": {
+          "minJsxElements": 12,
+          "similarity": 0.9,
+          "minFunctionTokens": 40
+        }
+      },
+      "type": "object",
+      "properties": {
+        "componentLength": {
+          "default": {
+            "preferredMaxLines": 250,
+            "maxLines": 300,
+            "maxFileLines": 400
+          },
+          "type": "object",
+          "properties": {
+            "preferredMaxLines": {
+              "default": 250,
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 100000
+            },
+            "maxLines": {
+              "default": 300,
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 100000
+            },
+            "maxFileLines": {
+              "default": 400,
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 100000
+            }
+          },
+          "additionalProperties": false
+        },
+        "complexity": {
+          "default": {
+            "maxCyclomatic": 25,
+            "maxJsxDepth": 10,
+            "maxStateHooks": 8,
+            "maxEffects": 4,
+            "maxProps": 15
+          },
+          "type": "object",
+          "properties": {
+            "maxCyclomatic": {
+              "default": 25,
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 1000
+            },
+            "maxJsxDepth": {
+              "default": 10,
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 100
+            },
+            "maxStateHooks": {
+              "default": 8,
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 100
+            },
+            "maxEffects": {
+              "default": 4,
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 100
+            },
+            "maxProps": {
+              "default": 15,
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 200
+            }
+          },
+          "additionalProperties": false
+        },
+        "duplication": {
+          "default": {
+            "minJsxElements": 12,
+            "similarity": 0.9,
+            "minFunctionTokens": 40
+          },
+          "type": "object",
+          "properties": {
+            "minJsxElements": {
+              "default": 12,
+              "type": "integer",
+              "minimum": 4,
+              "maximum": 10000
+            },
+            "similarity": {
+              "default": 0.9,
+              "type": "number",
+              "minimum": 0.5,
+              "maximum": 1
+            },
+            "minFunctionTokens": {
+              "default": 40,
+              "type": "integer",
+              "minimum": 10,
+              "maximum": 100000
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
     }
   },
   "additionalProperties": false

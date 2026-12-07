@@ -2,7 +2,7 @@
 
 Confirm the version first (`stackseal detect`). Notes marked 15+ or 16+ apply only to those majors; on older versions, follow that version's documentation.
 
-- **Rendering:** Server Components by default. Add `"use client"` only to interactive leaves and pass serialisable props down. Never import server-only modules into client components (ARC002); mark data-access modules with `import "server-only"`.
+- **Rendering:** Server Components by default. Add `"use client"` only to interactive leaves and pass serialisable props down. Do not mark whole pages or layouts `"use client"`, and drop the directive from modules that use no client feature (ARC006). Never import server-only modules into client components (ARC002); mark data-access modules with `import "server-only"`.
 - **Data:** fetch in Server Components or route handlers. Mutations go through Server Actions (`"use server"`) that **re-check authentication and authorization inside the action**, because actions are public POST endpoints.
 - **Request APIs (15+):** `cookies()`, `headers()`, `params` and `searchParams` are async; await them.
 - **Caching:** decide per route. `fetch` is not cached by default in 15+. In 16+, Cache Components and the `"use cache"` directive opt specific code into caching. Never cache per-user data in a shared cache.

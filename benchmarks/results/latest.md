@@ -1,6 +1,6 @@
 # StackSeal fixture benchmark
 
-Generated 2026-12-07T18:18:40.553Z · StackSeal 0.1.0 · Node v24.18.0 · darwin-arm64. Regenerate with `node benchmarks/run.ts`.
+Generated 2026-12-07T18:58:54.155Z · StackSeal 0.1.0 · Node v24.18.0 · darwin-arm64. Regenerate with `node benchmarks/run.ts`.
 
 Overall: precision **100.0%** (45 true, 0 false positives), recall **100.0%** on in-scope issues, **95.7%** including 2 known gap(s). 9 trap(s) checked.
 
@@ -27,11 +27,11 @@ None.
 
 | Fixture | Files | Runs | Median ms |
 | --- | --- | --- | --- |
-| react-vite | 9 | 5 | 52 |
-| vue-vite | 5 | 5 | 53 |
-| nuxt | 8 | 5 | 49 |
-| angular | 6 | 5 | 47 |
-| next-clean | 16 | 5 | 53 |
+| react-vite | 9 | 5 | 69 |
+| vue-vite | 5 | 5 | 63 |
+| nuxt | 8 | 5 | 64 |
+| angular | 6 | 5 | 59 |
+| next-clean | 16 | 5 | 62 |
 
 ## Limitations
 

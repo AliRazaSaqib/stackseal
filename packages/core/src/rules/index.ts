@@ -1,6 +1,12 @@
 import type { Rule } from "../engine/types.ts";
 import { clientServerBoundary, importBoundaries, importCycles } from "./architecture.ts";
 import {
+  clientBoundarySize,
+  componentComplexity,
+  componentLength,
+  duplicateImplementations,
+} from "./react.ts";
+import {
   duplicateTokenSources,
   hardcodedComponentColors,
   hardcodedStylesheetColors,
@@ -47,6 +53,10 @@ export const RULES: readonly Rule[] = [
   importCycles,
   clientServerBoundary,
   importBoundaries,
+  componentLength,
+  componentComplexity,
+  clientBoundarySize,
+  duplicateImplementations,
   hardcodedStylesheetColors,
   duplicateTokenSources,
   hardcodedComponentColors,

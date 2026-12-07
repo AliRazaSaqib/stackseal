@@ -3,6 +3,7 @@ import { createContext } from "./engine/run.ts";
 import { isTestFile } from "./rules/helpers.ts";
 import { LOCKFILES } from "./fs/files.ts";
 import { basename } from "./paths.ts";
+import { propsCompatibility, type PropsChange } from "./props.ts";
 
 export interface ImpactResult {
   changed: string[];
@@ -12,6 +13,8 @@ export interface ImpactResult {
   /** True when the impact cannot be bounded: run a full audit. */
   fullAuditRecommended: boolean;
   reasons: string[];
+  /** Exported component props that changed incompatibly against the base (needs `base`). */
+  propsChanges: PropsChange[];
 }
 
 const GLOBAL_FILES =
@@ -21,6 +24,7 @@ export async function computeImpact(
   root: string,
   config: StackSealConfig,
   changed: string[],
+  base?: string,
 ): Promise<ImpactResult> {
   const { ctx } = await createContext(root, config);
   const graph = await ctx.graph();
@@ -54,6 +58,9 @@ export async function computeImpact(
       `${unresolved.length} module(s) have unresolved local imports (aliases not in tsconfig paths?)`,
     );
   const sorted = [...affected].sort();
+  const propsChanges = base
+    ? await propsCompatibility(root, base, changed, (f) => ctx.files.read(f), graph)
+    : [];
   const routes = ctx.profile.routes.filter((r) => affected.has(r.file)).map((r) => r.route);
   return {
     changed,
@@ -62,5 +69,6 @@ export async function computeImpact(
     affectedTests: sorted.filter(isTestFile),
     fullAuditRecommended: reasons.length > 0,
     reasons,
+    propsChanges,
   };
 }

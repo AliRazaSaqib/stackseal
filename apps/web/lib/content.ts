@@ -13,6 +13,7 @@ export const DOC_CONTENT: Record<string, Loader> = {
   security: () => import("../../../skills/stackseal/references/security.md"),
   seo: () => import("../../../skills/stackseal/references/seo.md"),
   "design-system": () => import("../../../skills/stackseal/references/design-system.md"),
+  "react-reuse-first": () => import("../../../skills/stackseal/references/react-reuse-first.md"),
   "accessibility-performance": () =>
     import("../../../skills/stackseal/references/accessibility-performance.md"),
   react: () => import("../../../skills/stackseal/references/framework-react.md"),
@@ -27,6 +28,8 @@ export const DOC_CONTENT: Record<string, Loader> = {
   status: () => import("../../../docs/STATUS.md"),
   deployment: () => import("../../../docs/DEPLOYMENT.md"),
   "website-design-system": () => import("../../../docs/DESIGN_SYSTEM.md"),
+  agents: () => import("../../../docs/agents.md"),
+  roadmap: () => import("../../../docs/roadmap/v0.2-gap-analysis.md"),
 };
 
 export const loadChangelog: Loader = () => import("../../../CHANGELOG.md");

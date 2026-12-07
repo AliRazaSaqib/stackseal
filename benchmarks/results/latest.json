@@ -1,7 +1,7 @@
 {
   "benchmark": "stackseal-fixtures",
   "version": 1,
-  "generatedAt": "2026-12-07T18:18:40.553Z",
+  "generatedAt": "2026-12-07T18:58:54.155Z",
   "environment": {
     "stackseal": "0.1.0",
     "node": "v24.18.0",
@@ -118,31 +118,31 @@
     {
       "fixture": "react-vite",
       "files": 9,
-      "medianMs": 52,
+      "medianMs": 69,
       "runs": 5
     },
     {
       "fixture": "vue-vite",
       "files": 5,
-      "medianMs": 53,
+      "medianMs": 63,
       "runs": 5
     },
     {
       "fixture": "nuxt",
       "files": 8,
-      "medianMs": 49,
+      "medianMs": 64,
       "runs": 5
     },
     {
       "fixture": "angular",
       "files": 6,
-      "medianMs": 47,
+      "medianMs": 59,
       "runs": 5
     },
     {
       "fixture": "next-clean",
       "files": 16,
-      "medianMs": 53,
+      "medianMs": 62,
       "runs": 5
     }
   ],

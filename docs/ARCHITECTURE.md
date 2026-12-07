@@ -16,7 +16,7 @@ flowchart TB
     CTX --> P[Parsers: TS Compiler API, PostCSS, Vue SFC, htmlparser2]
     CTX --> G[Import graph and Tarjan SCC]
     CTX --> D[Detection: frameworks, routes, CI]
-    ENG --> RULES[33 rules]
+    ENG --> RULES[37 rules]
     ENG -.opt-in --url.-> V[Verify: HTTP client, Playwright + axe-core, Lighthouse]
   end
   subgraph Evidence["Evidence and contracts: packages/contracts"]

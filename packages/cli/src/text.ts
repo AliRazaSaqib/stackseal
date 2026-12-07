@@ -113,6 +113,18 @@ export function impactText(i: ImpactResult): string {
     lines.push(pc.yellow("Full audit recommended:"));
     for (const r of i.reasons) lines.push(`  - ${clean(r)}`);
   }
+  if (i.propsChanges.length > 0) {
+    lines.push(pc.yellow(`Component API changes (${i.propsChanges.length}):`));
+    for (const c of i.propsChanges.slice(0, 50)) {
+      lines.push(`  - ${clean(c.file)}:${c.line} ${clean(c.message)}`);
+      if (c.consumers.length > 0)
+        lines.push(
+          pc.dim(
+            `    used by ${c.consumers.length}: ${c.consumers.slice(0, 5).map(clean).join(", ")}${c.consumers.length > 5 ? ", ..." : ""}`,
+          ),
+        );
+    }
+  }
   return lines.join("\n");
 }
 

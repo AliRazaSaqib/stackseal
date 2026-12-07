@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { ArchitectureProfile, RuleId, Severity } from "./primitives.ts";
+import { ArchitectureProfile, Category, RuleId, Severity } from "./primitives.ts";
 import { Exception } from "./finding.ts";
 
 export const CONFIG_SCHEMA_VERSION = 1;
@@ -16,6 +16,57 @@ export const BoundaryRule = z.object({
 });
 export type BoundaryRule = z.infer<typeof BoundaryRule>;
 
+const lines = z.number().int().positive().max(100_000);
+
+/** React and Next.js maintainability thresholds (rules ARC004 to ARC007). */
+export const ReactPolicy = z
+  .object({
+    componentLength: z
+      .object({
+        /** Above this, a component gets a low-severity maintainability warning. */
+        preferredMaxLines: lines.default(250),
+        /** Above this, refactor or record a documented exception. */
+        maxLines: lines.default(300),
+        /** Whole source files that define components. */
+        maxFileLines: lines.default(400),
+      })
+      .strict()
+      .refine((c) => c.preferredMaxLines <= c.maxLines, {
+        message: "preferredMaxLines must not exceed maxLines",
+      })
+      .default({ preferredMaxLines: 250, maxLines: 300, maxFileLines: 400 }),
+    complexity: z
+      .object({
+        /** Branches in the component, nested handlers included. */
+        maxCyclomatic: z.number().int().positive().max(1000).default(25),
+        maxJsxDepth: z.number().int().positive().max(100).default(10),
+        maxStateHooks: z.number().int().positive().max(100).default(8),
+        maxEffects: z.number().int().positive().max(100).default(4),
+        maxProps: z.number().int().positive().max(200).default(15),
+      })
+      .strict()
+      .default({
+        maxCyclomatic: 25,
+        maxJsxDepth: 10,
+        maxStateHooks: 8,
+        maxEffects: 4,
+        maxProps: 15,
+      }),
+    duplication: z
+      .object({
+        /** Components with fewer JSX elements are never compared. */
+        minJsxElements: z.number().int().min(4).max(10_000).default(12),
+        /** Structural similarity (0 to 1) that counts as a potential duplicate. */
+        similarity: z.number().min(0.5).max(1).default(0.9),
+        /** Hooks and utilities shorter than this (in tokens) are never compared. */
+        minFunctionTokens: z.number().int().min(10).max(100_000).default(40),
+      })
+      .strict()
+      .default({ minJsxElements: 12, similarity: 0.9, minFunctionTokens: 40 }),
+  })
+  .strict();
+export type ReactPolicy = z.infer<typeof ReactPolicy>;
+
 /**
  * stackseal.config.json. Data only: it is validated, never executed.
  * Every field is optional so an empty object is a valid config.
@@ -23,6 +74,12 @@ export type BoundaryRule = z.infer<typeof BoundaryRule>;
 export const StackSealConfig = z
   .object({
     $schema: z.string().optional(),
+    /**
+     * A shared policy to start from: a relative path to another JSON config inside
+     * the repository. Objects merge, arrays concatenate, this file wins on conflicts.
+     * Resolved by the loader and removed before validation; never fetched remotely.
+     */
+    extends: z.string().min(1).max(1024).optional(),
     schemaVersion: z.literal(CONFIG_SCHEMA_VERSION).default(CONFIG_SCHEMA_VERSION),
     profile: ArchitectureProfile.default("standard"),
     include: z.array(z.string()).default([]),
@@ -52,8 +109,13 @@ export const StackSealConfig = z
         /** Rule IDs or categories that must produce evidence (not skipped/unavailable). */
         requiredChecks: z.array(z.string()).default([]),
         failOnWarnings: z.boolean().default(false),
+        /** Overall score below this blocks. A high score never overrides a blocking finding. */
+        minimumScore: z.number().min(0).max(100).optional(),
+        /** Any confirmed finding (low or above) in these categories blocks, whatever failOn says. */
+        blockCategories: z.array(Category).default([]),
       })
-      .default({ requiredChecks: [], failOnWarnings: false }),
+      .strict()
+      .default({ requiredChecks: [], failOnWarnings: false, blockCategories: [] }),
     exceptions: z.array(Exception).default([]),
     verify: z
       .object({
@@ -71,6 +133,7 @@ export const StackSealConfig = z
         pageJsKb: z.number().positive().default(300),
       })
       .default({ maxChunkKb: 250, totalJsKb: 1000, pageJsKb: 300 }),
+    react: ReactPolicy.default(ReactPolicy.parse({})),
   })
   .strict();
 export type StackSealConfig = z.infer<typeof StackSealConfig>;

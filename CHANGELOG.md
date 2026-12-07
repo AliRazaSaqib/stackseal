@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- React and Next.js maintainability guards: ARC004 component and file length (meaningful lines, configurable, documented exceptions), ARC005 component complexity (branches, JSX depth, state hooks, effects, props), ARC006 oversized client boundaries in the App Router, ARC007 duplicated components, hooks and utilities. New `react` block in `stackseal.config.json`; all defaults keep existing configs valid.
+- Agent Skill: reuse-first workflow for React and Next.js (`references/react-reuse-first.md`).
+- Website: landing page split into section components and a redundant `"use client"` removed, found by the new guards.
+- Props compatibility: `stackseal impact --base <ref>` reports exported React components whose props changed incompatibly (removed props, newly required props, removed components) and lists the files that use them. Prop types are not compared.
+- Policy as code: `gate.minimumScore` and `gate.blockCategories`; config `extends` for shared policies (relative JSON inside the repository only); `stackseal policy validate` for unknown rules, contradictions and expired or unused exceptions. Unknown keys under `gate` are now rejected.
+- Docs: v0.2 feature gap analysis (`docs/roadmap/v0.2-gap-analysis.md`); using the skill with Codex, Cursor and Copilot (`docs/agents.md`).
+
 ## 0.1.0 (unreleased)
 
 First pre-release, covering Phases 1–5.

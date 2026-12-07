@@ -19,6 +19,10 @@ Confidence: **confirmed** findings are facts and can block the gate; **potential
 | [ARC001](#arc001) | architecture | medium | confirmed | static | No circular imports |
 | [ARC002](#arc002) | architecture | high | confirmed | static | Client components do not import server-only code |
 | [ARC003](#arc003) | architecture | medium | confirmed | static | Configured import boundaries are respected |
+| [ARC004](#arc004) | architecture | medium | confirmed | static | Components and component files stay within length limits |
+| [ARC005](#arc005) | architecture | low | potential | static | Components stay within complexity limits |
+| [ARC006](#arc006) | architecture | low | potential | static | Client boundaries are as small as practical |
+| [ARC007](#arc007) | architecture | low | potential | static | No duplicated components, hooks or utilities |
 | [DSN001](#dsn001) | design | low | potential | static | Stylesheets use design tokens, not colour literals |
 | [DSN002](#dsn002) | design | low | potential | static | One global colour-token source |
 | [DSN003](#dsn003) | design | low | potential | static | Components use design tokens, not colour literals |
@@ -136,6 +140,38 @@ Next.js: a "use client" module that imports `server-only`, a Node built-in, or a
 Enforces `architecture.boundaries` from stackseal.config.json (for example: features may not import each other's internals).
 
 **Fix:** Import through the owning module's public entry point, or move the shared code to a shared layer. If the boundary is wrong, change the config in a reviewed PR.
+
+## ARC004
+
+**Components and component files stay within length limits** · architecture · medium · v1
+
+Measures every module-scope React component and every file that defines components. Limits apply to meaningful lines (blank and comment-only lines are not counted, so documentation never pushes a component over). Defaults: preferred 250, maximum 300 per component, 400 per file; set them in `react.componentLength`. Generated files, tests and stories are skipped. Length is a maintainability signal, not proof of poor code.
+
+**Fix:** Split by responsibility: extract presentational sub-components, move data access and business logic into hooks or services, and move configuration out of the component. Do not compress formatting to pass. If the size is justified, record an exception with a reason, an owner and a review date.
+
+## ARC005
+
+**Components stay within complexity limits** · architecture · low · v1
+
+Line count alone misses short but tangled components. For each React component this counts branches (cyclomatic complexity, nested handlers included), the deepest JSX nesting, useState/useReducer calls, effects and declared props, and compares them with `react.complexity` (defaults 25, 10, 8, 4, 15).
+
+**Fix:** Extract the busiest branch into a sub-component, move effects and state that belong together into a custom hook, derive values during render instead of syncing them with effects, and group related props into an object or use composition (children, slots). Each extraction needs a real responsibility; do not create tiny files only to lower a number.
+
+## ARC006
+
+**Client boundaries are as small as practical** · architecture · low · v1
+
+Next.js App Router: a `"use client"` module ships itself and everything it imports to the browser. Reports modules marked `"use client"` that use no client-only feature (no hooks, event handlers, function props, browser globals, context or class components), and pages, layouts and templates that are entirely client components. Modules that import a third-party package are skipped, because wrapping a library component is a legitimate reason for the directive.
+
+**Fix:** Remove `"use client"` from modules that do not need it so they render on the server. For pages and layouts, keep them as Server Components and move the interactive part into a small client component that receives serialisable props.
+
+## ARC007
+
+**No duplicated components, hooks or utilities** · architecture · low · v1
+
+Compares the normalised JSX structure of components (tags and attribute names, not values or text) and the normalised token stream of module-scope hooks and functions (identifiers renamed, literals erased). Components need at least `react.duplication.minJsxElements` elements and a structural similarity of `react.duplication.similarity`; functions must match exactly after normalisation. Similar structure does not prove the same responsibility: review before merging anything.
+
+**Fix:** If the two implementations serve the same purpose, keep one and extend it with an optional prop or a typed variant, or compose both from a shared piece. If they look alike but represent different business concepts, leave them apart and record an exception.
 
 ## DSN001
 

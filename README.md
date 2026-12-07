@@ -13,7 +13,7 @@ No account, no backend, no telemetry, no LLM API. Your code never leaves your ma
 
 ## What it checks
 
-33 rules in 8 categories (privacy has no rules yet). Full catalogue: [docs/rules.md](docs/rules.md).
+37 rules in 8 categories (privacy has no rules yet). Full catalogue: [docs/rules.md](docs/rules.md).
 
 | Category      | Rules                                                                                                                                                                                                                                                                                |
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |

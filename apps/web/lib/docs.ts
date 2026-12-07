@@ -66,6 +66,14 @@ export const DOCS: readonly DocEntry[] = [
     source: "skills/stackseal/references/design-system.md",
   },
   {
+    slug: "react-reuse-first",
+    title: "Reuse-first React and Next.js",
+    description:
+      "Reuse, configure, extend or compose before creating; component size, complexity and client-boundary limits.",
+    group: "Guides",
+    source: "skills/stackseal/references/react-reuse-first.md",
+  },
+  {
     slug: "accessibility-performance",
     title: "Accessibility and performance",
     description: "WCAG-oriented checks and performance budgets, and how to measure them honestly.",
@@ -150,6 +158,20 @@ export const DOCS: readonly DocEntry[] = [
       "The single token stylesheet behind this site, and how Tailwind, charts and diagrams use it.",
     group: "Project",
     source: "docs/DESIGN_SYSTEM.md",
+  },
+  {
+    slug: "agents",
+    title: "Other coding agents",
+    description: "Installing the StackSeal skill in Codex, Cursor and GitHub Copilot.",
+    group: "Guides",
+    source: "docs/agents.md",
+  },
+  {
+    slug: "roadmap",
+    title: "v0.2 gap analysis",
+    description: "What the v0.2 specification asks for, what exists, and what is still missing.",
+    group: "Project",
+    source: "docs/roadmap/v0.2-gap-analysis.md",
   },
   {
     slug: "status",

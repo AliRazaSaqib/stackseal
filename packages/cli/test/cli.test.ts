@@ -49,6 +49,7 @@ describe("stackseal CLI", () => {
       "rules",
       "dna",
       "decision",
+      "policy",
     ])
       expect(help.stdout).toContain(cmd);
   });
@@ -286,5 +287,23 @@ describe("stackseal CLI", () => {
     expect(impact.affectedRoutes).toEqual(["/", "/dashboard"]);
     expect(impact.affectedTests).toEqual(["test/format.test.ts"]);
     expect(JSON.parse(cli(["rules", "--format", "json"]).stdout).length).toBeGreaterThan(20);
+  });
+
+  it("policy validate exits 2 on errors and 0 on a valid inherited policy", async () => {
+    const root = await project({
+      "package.json": JSON.stringify({ name: "p" }),
+      "policies/base.json": JSON.stringify({ gate: { blockCategories: ["security"] } }),
+      "stackseal.config.json": JSON.stringify({ extends: "policies/base.json" }),
+    });
+    const ok = cli(["policy", "validate", "--root", root, "--format", "json"]);
+    expect(ok.code).toBe(0);
+    expect(JSON.parse(ok.stdout)).toMatchObject({ ok: true, extended: ["policies/base.json"] });
+    await writeFile(
+      path.join(root, "stackseal.config.json"),
+      JSON.stringify({ extends: "policies/base.json", gate: { requiredChecks: ["NOPE001"] } }),
+    );
+    const bad = cli(["policy", "validate", "--root", root]);
+    expect(bad.code).toBe(2);
+    expect(bad.stdout).toContain("Unknown rule or category");
   });
 });

@@ -7,7 +7,9 @@
     "publicSite": true,
     "private": ["/dashboard/**", "/dashboard", "/admin/**", "/admin"]
   },
-  "design": { "tokenFiles": ["app/globals.css"] },
+  "design": {
+    "tokenFiles": ["app/globals.css"]
+  },
   "architecture": {
     "boundaries": [
       {
@@ -17,8 +19,25 @@
       }
     ]
   },
-  "rules": { "DSN001": "medium" },
-  "gate": { "failOn": "high", "requiredChecks": ["security"], "failOnWarnings": false },
+  "rules": {
+    "DSN001": "medium"
+  },
+  "gate": {
+    "failOn": "high",
+    "requiredChecks": ["security"],
+    "failOnWarnings": false
+  },
+  "react": {
+    "componentLength": {
+      "preferredMaxLines": 250,
+      "maxLines": 300,
+      "maxFileLines": 400
+    },
+    "complexity": {
+      "maxCyclomatic": 25,
+      "maxJsxDepth": 10
+    }
+  },
   "exceptions": [
     {
       "rule": "SEC001",
