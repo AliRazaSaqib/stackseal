@@ -31,7 +31,7 @@ export default function ReportView({
   return (
     <div className="flex flex-col gap-8">
       {loaded.demo ? (
-        <p className="rounded-lg border border-info/40 bg-surface-raised p-3 text-sm">
+        <p className="rounded-xl border border-info/30 bg-surface-raised px-4 py-3 text-sm leading-relaxed">
           <Badge tone="info" className="mr-2">
             Demo
           </Badge>
@@ -61,7 +61,7 @@ export default function ReportView({
           </CardHeader>
           <CardContent>
             <p className="text-sm text-muted-foreground">Gate</p>
-            <Badge tone={GATE_TONE[report.gate.status]} className="mt-1 px-2.5 py-1 text-sm">
+            <Badge tone={GATE_TONE[report.gate.status]} className="mt-2 px-3 py-1.5 text-sm">
               {GATE_LABEL[report.gate.status]}
             </Badge>
             <p className="mt-2 text-xs text-muted-foreground">
@@ -75,7 +75,7 @@ export default function ReportView({
               </ul>
             ) : null}
             <p className="mt-4 text-sm text-muted-foreground">Overall score</p>
-            <p className="text-3xl font-semibold">
+            <p className="mt-1 text-5xl font-semibold tracking-tighter tabular-nums">
               {report.scores.overall ?? "n/a"}
               {report.scores.cappedByBlocker ? (
                 <span className="ml-2 text-sm font-normal text-danger">capped by a blocker</span>
@@ -99,34 +99,34 @@ export default function ReportView({
           <a
             key={c}
             href={`#cat-${c}`}
-            className="rounded-md border border-border px-2.5 py-1 hover:bg-surface-raised"
+            className="rounded-lg border border-border bg-surface px-3 py-1.5 text-muted-foreground transition-colors hover:border-border-strong hover:text-foreground"
           >
             {CATEGORY_LABEL[c]}
           </a>
         ))}
         <a
           href="#drift"
-          className="rounded-md border border-border px-2.5 py-1 hover:bg-surface-raised"
+          className="rounded-lg border border-border bg-surface px-3 py-1.5 text-muted-foreground transition-colors hover:border-border-strong hover:text-foreground"
         >
           Drift
         </a>
         <a
           href="#limits"
-          className="rounded-md border border-border px-2.5 py-1 hover:bg-surface-raised"
+          className="rounded-lg border border-border bg-surface px-3 py-1.5 text-muted-foreground transition-colors hover:border-border-strong hover:text-foreground"
         >
           Limitations
         </a>
       </nav>
 
       <section aria-labelledby="findings-h">
-        <h2 id="findings-h" className="mb-4 text-xl font-semibold">
+        <h2 id="findings-h" className="mb-5 text-2xl font-semibold tracking-tight">
           Results by category
         </h2>
         <FindingsByCategory report={report} />
       </section>
 
       <section id="drift" aria-labelledby="drift-h" className="scroll-mt-20">
-        <h2 id="drift-h" className="mb-4 text-xl font-semibold">
+        <h2 id="drift-h" className="mb-5 text-2xl font-semibold tracking-tight">
           Drift: before and after
         </h2>
         {baseline ? (
@@ -148,7 +148,7 @@ export default function ReportView({
       </section>
 
       <section id="limits" aria-labelledby="limits-h" className="scroll-mt-20">
-        <h2 id="limits-h" className="mb-3 text-xl font-semibold">
+        <h2 id="limits-h" className="mb-4 text-2xl font-semibold tracking-tight">
           What this report did not verify
         </h2>
         {noEvidence.length > 0 ? (

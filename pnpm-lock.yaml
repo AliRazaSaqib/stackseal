@@ -65,6 +65,9 @@ importers:
       clsx:
         specifier: 2.1.1
         version: 2.1.1
+      geist:
+        specifier: 1.9.2
+        version: 1.9.2(next@16.5.0(@babel/core@7.29.17)(@types/node@24.19.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
       lucide-react:
         specifier: 1.88.0
         version: 1.88.0(@types/react@19.3.3)(react@19.3.1)
@@ -89,6 +92,9 @@ importers:
       server-only:
         specifier: 0.0.1
         version: 0.0.1
+      simple-icons:
+        specifier: 16.39.0
+        version: 16.39.0
       tailwind-merge:
         specifier: 3.7.3
         version: 3.7.3
@@ -1973,6 +1979,11 @@ packages:
     engines: {node: ^8.16.0 || ^10.6.0 || >=11.0.0}
     os: [darwin]
 
+  geist@1.9.2:
+    resolution: {integrity: sha512-UU1x2q5Khob0+i4csFvXk1Ki4DePdu7xISuXyEcj1tzQMg64oN7Kbuy4e5z5QhcUWbbvOMJNs3ZxYQqpsEMV3w==}
+    peerDependencies:
+      next: '>=13.2.0'
+
   gensync@1.0.0-beta.2:
     resolution: {integrity: sha512-3hN7NaskYvMDLQY55gnW3NQ+mesEAepTqlg+VEbj7zzqEMBVNhzcGYYeqFo/TlYz6eQiFcp1HcsCZO+nGgS8zg==}
     engines: {node: '>=6.9.0'}
@@ -2801,6 +2812,10 @@ packages:
   shell-quote@1.12.0:
     resolution: {integrity: sha512-PcByqNyT/38F2kDNi006HAMRJaULuBzq/FOsw3qdZvX/GA9W/jamDaRskgHjubHiftXK5sIFxLNkvrXUwcof6Q==}
     engines: {node: '>= 0.4'}
+
+  simple-icons@16.39.0:
+    resolution: {integrity: sha512-LHSABBcOUtTnBTclT0cNigYQkcYrJQONMD3E3FTIfkg3i2BOH7y8U8dYJapwxODMLgK5QRNlmKGzLZF1gLE6mQ==}
+    engines: {node: '>=0.12.18'}
 
   sisteransi@2.0.1:
     resolution: {integrity: sha512-Xeg0ma58PRiVJnAZKotI4Re8LKcjRIvle3ynYviPguyb7NVYgMqnhCf0zQxxkKj26vxL0ZPsC9cicDyRDeZbwA==}
@@ -4975,6 +4990,10 @@ snapshots:
   fsevents@2.3.3:
     optional: true
 
+  geist@1.9.2(next@16.5.0(@babel/core@7.29.17)(@types/node@24.19.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)):
+    dependencies:
+      next: 16.5.0(@babel/core@7.29.17)(@types/node@24.19.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+
   gensync@1.0.0-beta.2: {}
 
   get-caller-file@2.0.5: {}
@@ -6136,6 +6155,8 @@ snapshots:
   shebang-regex@3.0.0: {}
 
   shell-quote@1.12.0: {}
+
+  simple-icons@16.39.0: {}
 
   sisteransi@2.0.1: {}
 

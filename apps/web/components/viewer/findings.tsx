@@ -16,12 +16,12 @@ interface Filters {
 function FilterBar({ value, onChange }: { value: Filters; onChange: (f: Filters) => void }) {
   const id = useId();
   return (
-    <div className="flex flex-wrap items-end gap-3 rounded-lg border border-border bg-surface p-3 text-sm">
+    <div className="flex flex-wrap items-end gap-3 rounded-xl border border-border bg-surface p-3 text-sm">
       <label className="flex flex-col gap-1" htmlFor={`${id}-sev`}>
         <span className="text-muted-foreground">Minimum severity</span>
         <select
           id={`${id}-sev`}
-          className="h-9 rounded-md border border-border bg-background px-2"
+          className="h-9 rounded-lg border border-border-strong bg-surface px-2.5 transition-colors hover:border-foreground/30"
           value={value.severity}
           onChange={(e) => onChange({ ...value, severity: e.target.value as Filters["severity"] })}
         >
@@ -37,7 +37,7 @@ function FilterBar({ value, onChange }: { value: Filters; onChange: (f: Filters)
         <span className="text-muted-foreground">Confidence</span>
         <select
           id={`${id}-conf`}
-          className="h-9 rounded-md border border-border bg-background px-2"
+          className="h-9 rounded-lg border border-border-strong bg-surface px-2.5 transition-colors hover:border-foreground/30"
           value={value.confidence}
           onChange={(e) =>
             onChange({ ...value, confidence: e.target.value as Filters["confidence"] })
@@ -53,7 +53,7 @@ function FilterBar({ value, onChange }: { value: Filters; onChange: (f: Filters)
         <input
           id={`${id}-q`}
           type="search"
-          className="h-9 rounded-md border border-border bg-background px-2"
+          className="h-9 rounded-lg border border-border-strong bg-surface px-2.5 transition-colors hover:border-foreground/30"
           value={value.query}
           onChange={(e) => onChange({ ...value, query: e.target.value })}
         />
@@ -114,7 +114,10 @@ export function FindingsByCategory({ report }: { report: Report }) {
                 {results.map((r) => {
                   const shown = r.findings.filter(visible);
                   return (
-                    <li key={r.ruleId} className="rounded-lg border border-border bg-surface p-4">
+                    <li
+                      key={r.ruleId}
+                      className="rounded-xl border border-border bg-surface p-5 shadow-card transition-colors hover:border-border-strong"
+                    >
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="font-mono text-sm font-semibold">{r.ruleId}</span>
                         <span className="font-medium">{r.title}</span>
@@ -157,7 +160,7 @@ export function FindingsByCategory({ report }: { report: Report }) {
                                 <TD>
                                   {f.message}
                                   {f.evidence ? (
-                                    <code className="mt-1 block rounded-sm bg-surface-raised px-1.5 py-1 font-mono text-xs break-all">
+                                    <code className="mt-1 block rounded-md bg-surface-raised px-2 py-1.5 font-mono text-xs break-all">
                                       {f.evidence}
                                     </code>
                                   ) : null}

@@ -45,7 +45,7 @@ export default async function DocPage({ params }: PageProps<"/docs/[slug]">) {
     );
   };
   return (
-    <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 lg:grid-cols-[14rem_1fr]">
+    <div className="mx-auto grid max-w-6xl gap-12 px-4 py-12 sm:px-6 lg:grid-cols-[15rem_1fr]">
       <JsonLd
         data={{
           "@context": "https://schema.org",
@@ -62,23 +62,32 @@ export default async function DocPage({ params }: PageProps<"/docs/[slug]">) {
         }}
       />
       <aside className="hidden lg:block">
-        <div className="sticky top-20 max-h-[calc(100dvh-6rem)] overflow-y-auto pr-2">
+        <div className="sticky top-24 max-h-[calc(100dvh-7rem)] overflow-y-auto pb-8 pr-2">
           <DocsNav current={slug} />
         </div>
       </aside>
       <div className="min-w-0">
-        <nav aria-label="Breadcrumb" className="mb-6 text-sm text-muted-foreground">
-          <Link href="/docs" className="hover:text-foreground">
+        <nav
+          aria-label="Breadcrumb"
+          className="mb-8 flex items-center gap-2 text-sm text-muted-foreground"
+        >
+          <Link href="/docs" className="transition-colors hover:text-foreground">
             Docs
-          </Link>{" "}
-          <span aria-hidden="true">/</span> <span>{doc.group}</span>
+          </Link>
+          <span aria-hidden="true" className="text-border-strong">
+            /
+          </span>
+          <span>{doc.group}</span>
         </nav>
         <article className="prose-doc">
           <Content components={{ a: A }} />
         </article>
-        <p className="mt-12 border-t border-border pt-4 text-sm text-muted-foreground">
-          Source:{" "}
-          <a className="text-primary underline" href={`${site.repo}/blob/main/${doc.source}`}>
+        <p className="mt-16 flex flex-wrap items-center gap-2 border-t border-border pt-6 text-sm text-muted-foreground">
+          Source
+          <a
+            className="rounded-md border border-border bg-surface px-2 py-0.5 font-mono text-xs text-foreground transition-colors hover:border-primary-border hover:text-primary"
+            href={`${site.repo}/blob/main/${doc.source}`}
+          >
             {doc.source}
           </a>
         </p>

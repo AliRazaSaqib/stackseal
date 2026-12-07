@@ -4,6 +4,11 @@
  * Tailwind utilities, components, Recharts and Mermaid read them through var().
  * Each colour is light-dark(light, dark): it follows the OS preference without
  * JavaScript, and [data-theme] (set by the theme toggle) overrides it.
+ *
+ * Direction: cool zinc neutrals, one emerald accent, Geist + Geist Mono
+ * (self-hosted through next/font, nothing fetched from a third party).
+ * Shape rule: controls 8px (rounded-lg), containers 12px (rounded-xl),
+ * chips 6px (rounded-md), feature panels 16px (rounded-2xl).
  */
 @import "tailwindcss";
 
@@ -11,27 +16,40 @@
   color-scheme: light dark;
 
   /* Surfaces and text */
-  --background: light-dark(#fbfbfd, #0b0e14);
-  --foreground: light-dark(#121826, #e6e9ef);
-  --surface: light-dark(#ffffff, #121722);
-  --surface-raised: light-dark(#f2f4f8, #1a2030);
-  --muted-foreground: light-dark(#4a5468, #a3acbd);
-  --border: light-dark(#d9dee8, #2a3245);
-  --ring: light-dark(#1d4ed8, #8ab4ff);
+  --background: light-dark(#fafafa, #09090b);
+  --foreground: light-dark(#18181b, #fafafa);
+  --surface: light-dark(#ffffff, #111113);
+  --surface-raised: light-dark(#f4f4f5, #1c1c1f);
+  --muted-foreground: light-dark(#52525b, #a1a1aa);
+  --border: light-dark(#e4e4e7, #27272a);
+  --border-strong: light-dark(#d4d4d8, #3f3f46);
+  --ring: light-dark(#047857, #34d399);
 
-  /* Brand */
-  --primary: light-dark(#1d4ed8, #8ab4ff);
-  --primary-foreground: light-dark(#ffffff, #0b0e14);
-  --accent: light-dark(#0f766e, #5eead4);
+  /* Brand: one accent, used everywhere an accent appears */
+  --primary: light-dark(#047857, #34d399);
+  --primary-hover: light-dark(#065f46, #6ee7b7);
+  --primary-foreground: light-dark(#ffffff, #022c22);
+  --primary-surface: light-dark(#ecfdf5, #0a1f18);
+  --primary-border: light-dark(#a7f3d0, #14532d);
+  --accent: var(--primary);
+
+  /* Terminal panels stay dark in both themes (they show real CLI output). */
+  --terminal: light-dark(#18181b, #0c0c0e);
+  --terminal-foreground: light-dark(#e4e4e7, #e4e4e7);
+  --terminal-muted: light-dark(#a1a1aa, #a1a1aa);
+  --terminal-border: light-dark(#27272a, #27272a);
+  --terminal-accent: light-dark(#6ee7b7, #6ee7b7);
+  --terminal-warning: light-dark(#fcd34d, #fcd34d);
+  --terminal-danger: light-dark(#fca5a5, #fca5a5);
 
   /* Semantic states (text-safe contrast on --surface in both themes) */
   --success: light-dark(#15803d, #4ade80);
   --warning: light-dark(#a16207, #facc15);
   --danger: light-dark(#b91c1c, #f87171);
   --info: light-dark(#1d4ed8, #93c5fd);
-  --danger-surface: light-dark(#fdecec, #2a1416);
-  --warning-surface: light-dark(#fdf6e3, #2a2310);
-  --success-surface: light-dark(#e9f7ee, #10241a);
+  --danger-surface: light-dark(#fef2f2, #2a1215);
+  --warning-surface: light-dark(#fefce8, #262010);
+  --success-surface: light-dark(#f0fdf4, #0f2418);
 
   /* Severity scale */
   --severity-critical: var(--danger);
@@ -41,26 +59,33 @@
   --severity-info: var(--muted-foreground);
 
   /* Chart palette (categorical, distinguishable in both themes) */
-  --chart-1: light-dark(#1d4ed8, #8ab4ff);
-  --chart-2: light-dark(#0f766e, #5eead4);
-  --chart-3: light-dark(#a16207, #facc15);
-  --chart-4: light-dark(#9333ea, #d8b4fe);
-  --chart-5: light-dark(#be123c, #fda4af);
+  --chart-1: light-dark(#2563eb, #60a5fa);
+  --chart-2: light-dark(#059669, #34d399);
+  --chart-3: light-dark(#d97706, #fbbf24);
+  --chart-4: light-dark(#7c3aed, #c4b5fd);
+  --chart-5: light-dark(#e11d48, #fb7185);
   --chart-grid: var(--border);
   --chart-axis: var(--muted-foreground);
 
-  /* Typography (system fonts: no font downloads, nothing fetched at runtime) */
+  /* Typography (Geist variables are injected by next/font in app/layout.tsx) */
   --font-sans:
-    ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono:
+    var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono",
+    monospace;
 
   /* Shape, depth, motion */
-  --radius: 0.625rem;
+  --radius: 0.5rem;
   --shadow-card:
-    0 1px 2px light-dark(#1218260f, #00000066), 0 4px 16px light-dark(#1218260a, #00000040);
+    0 1px 2px light-dark(#18181b0a, #00000080), 0 8px 24px -12px light-dark(#18181b1f, #00000099);
+  --shadow-lift:
+    0 1px 2px light-dark(#18181b0f, #00000080), 0 16px 40px -16px light-dark(#0478572e, #000000c0);
+  --shadow-inset-highlight: inset 0 1px 0 light-dark(#ffffff33, #ffffff40);
   --duration-fast: 120ms;
   --duration-base: 200ms;
+  --duration-slow: 600ms;
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 [data-theme="light"] {
@@ -78,10 +103,21 @@
   --color-surface-raised: var(--surface-raised);
   --color-muted-foreground: var(--muted-foreground);
   --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
   --color-ring: var(--ring);
   --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
   --color-primary-foreground: var(--primary-foreground);
+  --color-primary-surface: var(--primary-surface);
+  --color-primary-border: var(--primary-border);
   --color-accent: var(--accent);
+  --color-terminal: var(--terminal);
+  --color-terminal-foreground: var(--terminal-foreground);
+  --color-terminal-muted: var(--terminal-muted);
+  --color-terminal-border: var(--terminal-border);
+  --color-terminal-accent: var(--terminal-accent);
+  --color-terminal-warning: var(--terminal-warning);
+  --color-terminal-danger: var(--terminal-danger);
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-danger: var(--danger);
@@ -105,8 +141,11 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
   --shadow-card: var(--shadow-card);
+  --shadow-lift: var(--shadow-lift);
   --ease-standard: var(--ease-standard);
+  --ease-out-expo: var(--ease-out-expo);
 }
 
 @layer base {
@@ -118,6 +157,11 @@
     color: var(--foreground);
     font-family: var(--font-sans);
     -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+  ::selection {
+    background: var(--primary-surface);
+    color: var(--foreground);
   }
   :focus-visible {
     outline: 2px solid var(--ring);
@@ -128,44 +172,152 @@
     *::before,
     *::after {
       animation-duration: 0.01ms !important;
+      animation-delay: 0s !important;
       transition-duration: 0.01ms !important;
       scroll-behavior: auto !important;
     }
   }
 }
 
-/* Long-form documentation rendered from Markdown. */
 @layer components {
+  /* Soft accent wash behind the hero. Background only, no glow on elements. */
+  .hero-wash {
+    background:
+      radial-gradient(60rem 28rem at 75% -10%, var(--primary-surface), transparent 70%),
+      radial-gradient(40rem 20rem at 0% 0%, var(--surface-raised), transparent 70%);
+  }
+
+  /* Dot pattern used on one featured bento tile, masked so it fades out. */
+  .dot-pattern {
+    background-image: radial-gradient(var(--primary-border) 1px, transparent 1px);
+    background-size: 14px 14px;
+    mask-image: linear-gradient(to bottom left, black, transparent 65%);
+  }
+
+  /* Product screenshots: one per theme, switched without JavaScript. */
+  .only-dark {
+    display: none;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .only-dark {
+      display: block;
+    }
+    :root:not([data-theme="light"]) .only-light {
+      display: none;
+    }
+  }
+  :root[data-theme="dark"] .only-dark {
+    display: block;
+  }
+  :root[data-theme="dark"] .only-light {
+    display: none;
+  }
+
+  /*
+   * Hero entrance: text rises out of a clip mask at full colour, so contrast is
+   * never reduced mid-animation (axe can run while it plays). Only images fade.
+   */
+  @keyframes enter {
+    from {
+      clip-path: inset(0 0 100% 0);
+      transform: translateY(14px);
+    }
+    to {
+      clip-path: inset(0 0 -20% 0);
+      transform: none;
+    }
+  }
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+      transform: translateY(20px) scale(0.985);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .animate-enter {
+      animation: enter var(--duration-slow) var(--ease-out-expo) both;
+    }
+    .animate-fade {
+      animation: fade-in 900ms var(--ease-out-expo) both;
+    }
+    .delay-1 {
+      animation-delay: 70ms;
+    }
+    .delay-2 {
+      animation-delay: 140ms;
+    }
+    .delay-3 {
+      animation-delay: 210ms;
+    }
+    .delay-4 {
+      animation-delay: 320ms;
+    }
+  }
+
+  /* Section reveal on scroll (CSS scroll-driven, transform only; static where unsupported). */
+  @keyframes reveal {
+    from {
+      transform: translateY(40px);
+    }
+    to {
+      transform: none;
+    }
+  }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .reveal {
+        animation: reveal linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 50%;
+      }
+    }
+  }
+
+  /* Long-form documentation rendered from Markdown. */
   .prose-doc {
-    line-height: 1.7;
-    max-width: 48rem;
+    line-height: 1.75;
+    max-width: 46rem;
+    font-size: 0.975rem;
+  }
+  .prose-doc > :first-child {
+    margin-top: 0;
   }
   .prose-doc h1 {
-    font-size: 2rem;
-    font-weight: 700;
-    line-height: 1.2;
-    margin: 0 0 1rem;
+    font-size: 2.25rem;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+    margin: 0 0 1.25rem;
   }
   .prose-doc h2 {
-    font-size: 1.4rem;
-    font-weight: 650;
-    margin: 2.25rem 0 0.75rem;
-    padding-bottom: 0.25rem;
-    border-bottom: 1px solid var(--border);
-    scroll-margin-top: 5rem;
+    font-size: 1.375rem;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    margin: 2.75rem 0 0.875rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+    scroll-margin-top: 5.5rem;
   }
   .prose-doc h3 {
-    font-size: 1.125rem;
+    font-size: 1.0625rem;
     font-weight: 600;
-    margin: 1.75rem 0 0.5rem;
-    scroll-margin-top: 5rem;
+    margin: 2rem 0 0.5rem;
+    scroll-margin-top: 5.5rem;
   }
   .prose-doc p,
   .prose-doc ul,
   .prose-doc ol,
   .prose-doc table,
-  .prose-doc pre {
-    margin: 0.85rem 0;
+  .prose-doc pre,
+  .prose-doc blockquote {
+    margin: 1rem 0;
+  }
+  .prose-doc strong {
+    font-weight: 600;
   }
   .prose-doc ul {
     list-style: disc;
@@ -175,52 +327,84 @@
     list-style: decimal;
     padding-left: 1.4rem;
   }
+  .prose-doc li::marker {
+    color: var(--muted-foreground);
+  }
   .prose-doc li + li {
-    margin-top: 0.25rem;
+    margin-top: 0.35rem;
   }
   .prose-doc a {
     color: var(--primary);
+    font-weight: 500;
     text-decoration: underline;
-    text-underline-offset: 2px;
+    text-decoration-color: var(--primary-border);
+    text-underline-offset: 3px;
+    transition: text-decoration-color var(--duration-fast) var(--ease-standard);
+  }
+  .prose-doc a:hover {
+    text-decoration-color: var(--primary);
   }
   .prose-doc code {
     font-family: var(--font-mono);
-    font-size: 0.875em;
-    background: var(--surface-raised);
-    border-radius: calc(var(--radius) - 4px);
-    padding: 0.1rem 0.3rem;
-  }
-  .prose-doc pre {
+    font-size: 0.85em;
     background: var(--surface-raised);
     border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 1rem;
+    border-radius: calc(var(--radius) - 2px);
+    padding: 0.1rem 0.35rem;
+  }
+  .prose-doc pre {
+    background: var(--terminal);
+    color: var(--terminal-foreground);
+    border: 1px solid var(--terminal-border);
+    border-radius: calc(var(--radius) + 4px);
+    padding: 1rem 1.25rem;
     overflow-x: auto;
+    font-size: 0.85rem;
+    line-height: 1.7;
   }
   .prose-doc pre code {
     background: none;
+    border: 0;
     padding: 0;
+    color: inherit;
+    font-size: inherit;
   }
   .prose-doc table {
     display: block;
     overflow-x: auto;
-    border-collapse: collapse;
-    font-size: 0.925rem;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 0.875rem;
+    border: 1px solid var(--border);
+    border-radius: calc(var(--radius) + 4px);
   }
   .prose-doc th,
   .prose-doc td {
-    border: 1px solid var(--border);
-    padding: 0.4rem 0.6rem;
+    border-bottom: 1px solid var(--border);
+    padding: 0.55rem 0.8rem;
     text-align: left;
     vertical-align: top;
+  }
+  .prose-doc tr:last-child td {
+    border-bottom: 0;
   }
   .prose-doc th {
     background: var(--surface-raised);
     font-weight: 600;
+    white-space: nowrap;
   }
   .prose-doc blockquote {
     border-left: 3px solid var(--primary);
-    padding-left: 1rem;
-    color: var(--muted-foreground);
+    background: var(--primary-surface);
+    border-radius: 0 var(--radius) var(--radius) 0;
+    padding: 0.75rem 1rem;
+  }
+  .prose-doc blockquote p {
+    margin: 0;
+  }
+  .prose-doc hr {
+    border: 0;
+    border-top: 1px solid var(--border);
+    margin: 2.5rem 0;
   }
 }

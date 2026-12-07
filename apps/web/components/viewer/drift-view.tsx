@@ -40,7 +40,7 @@ export function DriftView({ baseline, current }: { baseline: Report; current: Re
   const d = compareReports(baseline, current);
   if (!d.compatible) {
     return (
-      <p className="rounded-lg border border-border bg-warning-surface p-4 text-sm">
+      <p className="rounded-xl border border-warning/30 bg-warning-surface p-4 text-sm">
         These reports cannot be compared: {d.incompatibleReason}.
       </p>
     );
@@ -54,27 +54,33 @@ export function DriftView({ baseline, current }: { baseline: Report; current: Re
   return (
     <div className="flex flex-col gap-6">
       {!sameProject ? (
-        <p className="rounded-lg border border-border bg-warning-surface p-3 text-sm">
+        <p className="rounded-xl border border-warning/30 bg-warning-surface p-3 text-sm">
           The reports come from different project folders ({baseline.scope.root} and{" "}
           {current.scope.root}). The comparison may not be meaningful.
         </p>
       ) : null}
       <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-        <div className="rounded-lg border border-border bg-surface p-3">
+        <div className="rounded-xl border border-border bg-surface p-5 shadow-card">
           <dt className="text-sm text-muted-foreground">New findings</dt>
-          <dd className="text-2xl font-semibold">{d.newFindings.length}</dd>
+          <dd className="mt-2 text-3xl font-semibold tracking-tight tabular-nums">
+            {d.newFindings.length}
+          </dd>
         </div>
-        <div className="rounded-lg border border-border bg-surface p-3">
+        <div className="rounded-xl border border-border bg-surface p-5 shadow-card">
           <dt className="text-sm text-muted-foreground">Resolved</dt>
-          <dd className="text-2xl font-semibold">{d.resolvedFindings.length}</dd>
+          <dd className="mt-2 text-3xl font-semibold tracking-tight tabular-nums">
+            {d.resolvedFindings.length}
+          </dd>
         </div>
-        <div className="rounded-lg border border-border bg-surface p-3">
+        <div className="rounded-xl border border-border bg-surface p-5 shadow-card">
           <dt className="text-sm text-muted-foreground">Score changes</dt>
-          <dd className="text-2xl font-semibold">{d.scoreChanges.length}</dd>
+          <dd className="mt-2 text-3xl font-semibold tracking-tight tabular-nums">
+            {d.scoreChanges.length}
+          </dd>
         </div>
-        <div className="rounded-lg border border-border bg-surface p-3">
+        <div className="rounded-xl border border-border bg-surface p-5 shadow-card">
           <dt className="text-sm text-muted-foreground">Not comparable</dt>
-          <dd className="text-2xl font-semibold">
+          <dd className="mt-2 text-3xl font-semibold tracking-tight tabular-nums">
             {d.notComparableCategories.length + d.incomparableRules.length}
           </dd>
         </div>

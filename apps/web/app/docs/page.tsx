@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
+import { PageHeader } from "@/components/page-header";
 import { DOC_GROUPS, DOCS } from "@/lib/docs";
 
 export const metadata: Metadata = {
@@ -11,32 +13,45 @@ export const metadata: Metadata = {
 
 export default function DocsIndex() {
   return (
-    <div className="mx-auto max-w-6xl px-4 py-14">
-      <h1 className="text-3xl font-bold tracking-tight">Documentation</h1>
-      <p className="mt-3 max-w-2xl text-muted-foreground">
-        These pages are rendered from the same Markdown files the Agent Skill loads, so the site,
-        the skill and the repository always say the same thing.
-      </p>
-      {DOC_GROUPS.map((group) => (
-        <section key={group} className="mt-10" aria-labelledby={`g-${group}`}>
-          <h2 id={`g-${group}`} className="text-xl font-semibold">
-            {group}
-          </h2>
-          <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {DOCS.filter((d) => d.group === group).map((d) => (
-              <li key={d.slug}>
-                <Link
-                  href={`/docs/${d.slug}`}
-                  className="block h-full rounded-lg border border-border bg-surface p-4 shadow-card hover:border-primary"
-                >
-                  <span className="font-medium">{d.title}</span>
-                  <span className="mt-1 block text-sm text-muted-foreground">{d.description}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
-    </div>
+    <>
+      <PageHeader title="Documentation">
+        Rendered from the same Markdown files the Agent Skill loads, so the site, the skill and the
+        repository always say the same thing.
+      </PageHeader>
+      <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
+        {DOC_GROUPS.map((group) => (
+          <section
+            key={group}
+            className="grid gap-6 border-t border-border py-10 first:border-t-0 first:pt-0 lg:grid-cols-[14rem_1fr]"
+            aria-labelledby={`g-${group}`}
+          >
+            <h2 id={`g-${group}`} className="text-lg font-semibold tracking-tight">
+              {group}
+            </h2>
+            <ul className="grid gap-3 sm:grid-cols-2">
+              {DOCS.filter((d) => d.group === group).map((d) => (
+                <li key={d.slug}>
+                  <Link
+                    href={`/docs/${d.slug}`}
+                    className="group flex h-full flex-col rounded-xl border border-border bg-surface p-5 shadow-card transition-[transform,box-shadow,border-color] duration-200 ease-standard hover:-translate-y-0.5 hover:border-primary-border hover:shadow-lift"
+                  >
+                    <span className="flex items-start justify-between gap-3 font-medium tracking-tight">
+                      {d.title}
+                      <ArrowUpRight
+                        aria-hidden="true"
+                        className="size-4 shrink-0 text-muted-foreground transition-[transform,color] duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-primary"
+                      />
+                    </span>
+                    <span className="mt-1.5 block text-sm leading-relaxed text-muted-foreground">
+                      {d.description}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
+    </>
   );
 }

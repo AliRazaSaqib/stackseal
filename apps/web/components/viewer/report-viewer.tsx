@@ -45,12 +45,14 @@ function Picker({
         setDragging(false);
         void handle(e.dataTransfer.files[0]);
       }}
-      className={`rounded-lg border-2 border-dashed p-6 text-center transition-colors ${dragging ? "border-primary bg-surface-raised" : "border-border"}`}
+      className={`group relative rounded-xl border border-dashed p-8 text-center transition-colors duration-200 has-[:focus-visible]:border-primary hover:border-primary-border hover:bg-primary-surface/40 ${dragging ? "border-primary bg-primary-surface" : "border-border-strong bg-surface-raised/40"}`}
     >
-      <Upload aria-hidden="true" className="mx-auto size-6 text-muted-foreground" />
+      <span className="mx-auto grid size-11 place-items-center rounded-xl border border-border bg-surface text-muted-foreground shadow-card transition-colors group-hover:text-primary">
+        <Upload aria-hidden="true" className="size-5" />
+      </span>
       <label
         htmlFor={id}
-        className="mt-2 block cursor-pointer font-medium text-primary underline-offset-4 hover:underline"
+        className="mt-4 block cursor-pointer font-medium text-foreground after:absolute after:inset-0 after:content-[''] hover:text-primary"
       >
         {label}
       </label>
@@ -64,7 +66,7 @@ function Picker({
           e.target.value = "";
         }}
       />
-      <p className="mt-1 text-xs text-muted-foreground">
+      <p className="mt-1.5 text-xs text-muted-foreground">
         or drop a file here · JSON only · up to {MAX_REPORT_BYTES / 1024 / 1024} MB
       </p>
     </div>
@@ -108,14 +110,19 @@ export function ReportViewer() {
     <div className="flex flex-col gap-8">
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <FileJson aria-hidden="true" className="size-5 text-primary" /> Open a report
+          <CardTitle className="flex items-center gap-2.5 text-lg">
+            <span className="grid size-8 place-items-center rounded-lg bg-primary-surface text-primary">
+              <FileJson aria-hidden="true" className="size-4" />
+            </span>
+            Open a report
           </CardTitle>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm leading-relaxed text-muted-foreground">
             Create one with{" "}
-            <code className="font-mono">stackseal audit --format json --output report.json</code>.
-            The file is read and validated in this browser tab. Nothing is uploaded, stored or sent
-            anywhere.
+            <code className="rounded-md border border-border bg-surface-raised px-1.5 py-0.5 font-mono text-xs">
+              stackseal audit --format json --output report.json
+            </code>
+            . The file is read and validated in this browser tab. Nothing is uploaded, stored or
+            sent anywhere.
           </p>
         </CardHeader>
         <CardContent className="grid gap-4 md:grid-cols-2">
@@ -136,9 +143,12 @@ export function ReportViewer() {
             onError={fail}
           />
           <div className="flex flex-wrap items-center gap-3 md:col-span-2">
-            <Button variant="outline" onClick={() => void openDemo()}>
-              <FlaskConical aria-hidden="true" /> Load the demo (test fixture)
+            <Button onClick={() => void openDemo()}>
+              <FlaskConical aria-hidden="true" /> Load the demo
             </Button>
+            <span className="text-xs text-muted-foreground">
+              Real reports of a test fixture, before and after a fix.
+            </span>
             {current || baseline ? (
               <Button
                 variant="ghost"
@@ -160,7 +170,7 @@ export function ReportViewer() {
           ref={errorRef}
           tabIndex={-1}
           role="alert"
-          className="rounded-lg border border-danger/40 bg-danger-surface p-4 text-sm"
+          className="rounded-xl border border-danger/30 bg-danger-surface p-5 text-sm"
         >
           <p className="flex items-center gap-2 font-semibold text-danger">
             <ShieldAlert aria-hidden="true" className="size-4" /> {error.error}

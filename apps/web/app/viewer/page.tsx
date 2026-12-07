@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageHeader } from "@/components/page-header";
 import { ReportViewer } from "@/components/viewer/report-viewer";
 
 export const metadata: Metadata = {
@@ -10,22 +11,20 @@ export const metadata: Metadata = {
 
 export default function ViewerPage() {
   return (
-    <div className="mx-auto max-w-6xl px-4 py-14">
-      <h1 className="text-3xl font-bold tracking-tight">Local report viewer</h1>
-      <p className="mt-3 max-w-2xl text-muted-foreground">
+    <>
+      <PageHeader title="Local report viewer">
         Read a StackSeal report without installing anything. The file never leaves this tab: it is
-        checked against the versioned report schema, and every string in it is displayed as plain
-        text.
-      </p>
-      <noscript>
-        <p className="mt-6 rounded-lg border border-border p-4">
-          The viewer needs JavaScript to read local files. Without it, use{" "}
-          <code>stackseal report report.json --format html</code> for a standalone HTML report.
-        </p>
-      </noscript>
-      <div className="mt-10">
+        checked against the versioned report schema, and every string is shown as plain text.
+      </PageHeader>
+      <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+        <noscript>
+          <p className="mb-6 rounded-xl border border-border bg-surface p-4">
+            The viewer needs JavaScript to read local files. Without it, use{" "}
+            <code>stackseal report report.json --format html</code> for a standalone HTML report.
+          </p>
+        </noscript>
         <ReportViewer />
       </div>
-    </div>
+    </>
   );
 }

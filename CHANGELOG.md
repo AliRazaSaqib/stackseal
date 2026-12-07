@@ -14,6 +14,6 @@ First pre-release, covering Phases 1–5.
 - PRF002 v2: per-page up-front JavaScript from exported/prerendered HTML (`budgets.pageJsKb`); lazy chunks are measured but not counted against page budgets.
 - Standalone HTML reports (`--format html`): no JavaScript, CSP allows only inline styles, system colours for light/dark.
 - Nuxt server routes drop Nitro method suffixes (`me.get.ts` → `/api/me`).
-- Website (`apps/web`): Next.js static export with docs rendered from the repository, changelog, benchmarks and a local report viewer (schema-validated, nothing uploaded, drift view). Not deployed.
+- Website (`apps/web`): Next.js static export with docs rendered from the repository, changelog, benchmarks and a local report viewer (schema-validated, nothing uploaded, drift view). Visual design: zinc neutrals with one emerald accent, self-hosted Geist type, real product screenshots and contrast-safe motion. Not deployed.
 - Reproducible fixture benchmark (`benchmarks/`) with labelled expected issues, known gaps and false-positive traps; `pnpm check` fails if accuracy changes.
 - Five example apps (`examples/`), each auditing with zero findings; agent evaluation protocol and harness (`evaluations/`, not yet run).
