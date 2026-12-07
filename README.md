@@ -13,7 +13,7 @@ StackSeal is local-first engineering governance for AI-generated web application
 
 No account, no backend, no telemetry, no LLM API. Your code never leaves your machine.
 
-> **Status: v0.1.0, pre-release.** Not yet published to npm or a skills registry. See [docs/STATUS.md](docs/STATUS.md) for what is implemented, partial and planned.
+> **Status: v0.1.0, the first public release (pre-1.0).** See [docs/STATUS.md](docs/STATUS.md) for what is implemented, partial and planned.
 
 ## What it checks
 
@@ -35,7 +35,7 @@ Every finding is **confirmed** (a fact, such as a live AWS key) or **potential**
 
 ## Install
 
-Needs Node.js 22.12 or later. The npm and `skills` commands work after the first release (see the status note above).
+Needs Node.js 22.12 or later.
 
 **CLI**
 
@@ -146,7 +146,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: { node-version: 24 }
-      - run: npx --yes stackseal@0.1.0 gate --format markdown --output stackseal.md # after npm publication
+      - run: npx --yes stackseal@0.1.0 gate --format markdown --output stackseal.md
 ```
 
 For code-scanning annotations, add `--format sarif --output stackseal.sarif` and upload it with `github/codeql-action/upload-sarif` (that step needs `security-events: write`).

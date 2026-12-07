@@ -10,7 +10,7 @@ import { site } from "@/lib/site";
 export const metadata: Metadata = {
   title: "Install",
   description:
-    "Install the StackSeal CLI from source, add the Agent Skill to Claude Code or another Agent Skills host, and run StackSeal in GitHub Actions.",
+    "Install the StackSeal CLI from npm, add the Agent Skill to Claude Code or another Agent Skills host, and run StackSeal in GitHub Actions.",
   alternates: { canonical: "/install" },
 };
 
@@ -55,22 +55,19 @@ export default function InstallPage() {
   return (
     <>
       <PageHeader title="Install StackSeal" width="max-w-3xl">
-        StackSeal v{site.version} is a pre-release and is not yet published to npm or a skills
-        registry. Until it is, install it from the repository. You need Node.js 22.12 or later and
-        pnpm 11.
+        Install the CLI from npm and the Agent Skill with one command each. You need Node.js 22.12
+        or later.
       </PageHeader>
       <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
         <Step id="cli" icon={Cpu} title="The CLI">
+          <CodeBlock label="npm" copy>{`npx stackseal audit                  # run once, no install
+npm install --save-dev stackseal     # per project (pins the version for CI)
+npm install --global stackseal       # on your machine`}</CodeBlock>
           <CodeBlock label="From source" copy>{`git clone ${site.repo}.git
 cd stackseal
 pnpm install
 pnpm build
 node packages/cli/dist/index.mjs audit --root /path/to/your/app`}</CodeBlock>
-          <p className="text-sm leading-relaxed text-muted-foreground">
-            After publication the same commands become{" "}
-            <code className={code}>npx stackseal audit</code> or{" "}
-            <code className={code}>npm i -D stackseal</code>.
-          </p>
         </Step>
 
         <Step id="rendered" icon={MonitorPlay} title="Rendered checks" optional>
@@ -85,16 +82,17 @@ stackseal audit --url http://localhost:3000 --browser --lighthouse`}</CodeBlock>
 
         <Step id="skill" icon={Bot} title="The Agent Skill">
           <CodeBlock
-            label="Claude Code"
+            label="Claude Code, Cursor, Codex, Copilot"
             copy
-          >{`cp -R skills/stackseal ~/.claude/skills/stackseal   # all your projects
-cp -R skills/stackseal .claude/skills/stackseal     # one project`}</CodeBlock>
+          >{`npx skills add AliRazaSaqib/stackseal            # this project
+npx skills add AliRazaSaqib/stackseal --global   # all your projects`}</CodeBlock>
           <p className="text-sm leading-relaxed text-muted-foreground">
-            The repository is also a Claude Code plugin marketplace. Once it is public, run{" "}
+            The repository is also a Claude Code plugin marketplace: run{" "}
             <code className={code}>/plugin marketplace add AliRazaSaqib/stackseal</code> and then{" "}
-            <code className={code}>/plugin install stackseal@stackseal</code>. To uninstall, delete
-            the folder or run <code className={code}>/plugin uninstall stackseal</code>. Without the
-            CLI, the skill works in a clearly labelled instruction-only mode.
+            <code className={code}>/plugin install stackseal@stackseal</code>. To uninstall, run{" "}
+            <code className={code}>npx skills remove stackseal</code> or{" "}
+            <code className={code}>/plugin uninstall stackseal</code>. Without the CLI, the skill
+            works in a clearly labelled instruction-only mode.
           </p>
         </Step>
 

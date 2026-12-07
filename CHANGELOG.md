@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.1.0
+
+First public release: the CLI on npm, the Agent Skill through `npx skills add` and the Claude Code plugin marketplace.
+
+### Since the first pre-release build
 
 - React and Next.js maintainability guards: ARC004 component and file length (meaningful lines, configurable, documented exceptions), ARC005 component complexity (branches, JSX depth, state hooks, effects, props), ARC006 oversized client boundaries in the App Router, ARC007 duplicated components, hooks and utilities. New `react` block in `stackseal.config.json`; all defaults keep existing configs valid.
 - Agent Skill: reuse-first workflow for React and Next.js (`references/react-reuse-first.md`).
@@ -25,9 +29,7 @@
 - The npm README links to GitHub instead of relative paths.
 - Docs: v0.2 feature gap analysis (`docs/roadmap/v0.2-gap-analysis.md`); using the skill with Codex, Cursor and Copilot (`docs/agents.md`).
 
-## 0.1.0 (unreleased)
-
-First pre-release, covering Phases 1–5.
+### Phases 1–5
 
 - `stackseal` CLI: `init`, `doctor`, `detect`, `analyze`, `audit` (category flags, `--changed`), `impact`, `baseline`, `drift`, `report`, `gate`, `rules`.
 - 26 rules across security, architecture, design, SEO, accessibility, dependency and testing, with React, Next.js, Vue, Nuxt and Angular coverage.
