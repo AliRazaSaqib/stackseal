@@ -37,6 +37,21 @@ describe("DSN001 stylesheet colours", () => {
       [5, "Hard-coded colour #abcdef in `--local`"],
     ]);
   });
+  it("accepts qualified theme roots but not descendant selectors", async () => {
+    const r = await runRule(
+      {
+        "app.css": [
+          '@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#000}}',
+          "html.dark{--bg:#111}",
+          '[data-theme="dark"]{--bg:#222}',
+          ".dark .card{--bg:#333}",
+          ":root .x{--bg:#444}",
+        ].join("\n"),
+      },
+      "DSN001",
+    );
+    expect(r.findings.map((f) => f.location?.line)).toEqual([4, 5]);
+  });
   it("covers Vue <style> blocks and notes unparsed preprocessors", async () => {
     const r = await runRule(
       {

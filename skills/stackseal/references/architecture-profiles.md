@@ -31,6 +31,21 @@ Enforce it with `architecture.boundaries`:
 
 ## Blueprints
 
+`stackseal init --bootstrap --blueprint <id>` starts from these. Requirements (`auth`, `personal-data`, `payments`, `multi-tenant`, `compliance`, `several-teams`) can only raise the starting profile.
+
+| Blueprint                                | Starts at  | Public site | Private routes                                 |
+| ---------------------------------------- | ---------- | ----------- | ---------------------------------------------- |
+| `portfolio`, `marketing`                 | Minimal    | yes         | none                                           |
+| `content`                                | MVP        | yes         | none                                           |
+| `auth`                                   | MVP        | yes         | `/account/**`, `/dashboard/**`                 |
+| `internal-tool`                          | MVP        | no          | everything                                     |
+| `saas`                                   | Standard   | yes         | `/dashboard/**`, `/settings/**`, `/account/**` |
+| `ecommerce`                              | Standard   | yes         | `/account/**`, `/checkout/**`, `/cart/**`      |
+| `customer-portal`                        | Standard   | yes         | `/portal/**`, `/account/**`                    |
+| `ai-app`                                 | Standard   | yes         | `/app/**`, `/settings/**`                      |
+| `admin-dashboard`, `analytics-dashboard` | Standard   | no          | everything                                     |
+| `enterprise`                             | Enterprise | no          | everything                                     |
+
 - **SaaS / customer portal:** auth library, organisation or tenant model, server-side authorization helper used by every route handler or server action, audit log for admin actions, billing webhooks verified by signature and idempotent.
 - **Reporting dashboard / admin:** typed widget registry (`{ id, title, query, chart, empty, error }`), reusable chart components bound to token-based palettes, filters in the URL, server-side pagination, no drag-and-drop unless requested. All routes private (`publicSite: false` if nothing is public).
 - **Ecommerce:** product pages statically rendered or ISR, Product JSON-LD from real data only, canonical URLs per variant strategy, payment provider hosted fields (never handle raw card data).

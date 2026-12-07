@@ -1,0 +1,235 @@
+import { lstat, mkdir, readFile, realpath, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { Option, type Command } from "commander";
+import pc from "picocolors";
+import {
+  BLUEPRINTS,
+  FRAMEWORKS,
+  PROFILES,
+  type ArchitectureProfile,
+  type Blueprint,
+  type Framework,
+} from "@stackseal/contracts";
+import {
+  REQUIREMENTS,
+  StackSealError,
+  createPlan,
+  planBootstrap,
+  type BootstrapPlan,
+  type PlannedFile,
+  type Requirement,
+} from "@stackseal/core";
+import { emit, formatOption, type Format } from "../shared.ts";
+import { clean } from "../text.ts";
+
+const PACKAGE_MANAGERS = ["npm", "pnpm", "yarn", "bun"] as const;
+
+export function parseRequirements(value: string | undefined): Requirement[] {
+  if (!value) return [];
+  const list = value
+    .split(",")
+    .map((v) => v.trim())
+    .filter(Boolean);
+  const bad = list.filter((v) => !(REQUIREMENTS as readonly string[]).includes(v));
+  if (bad.length > 0)
+    throw new StackSealError(
+      "INVALID_ARGUMENT",
+      `Unknown requirement(s): ${bad.join(", ")}. Use: ${REQUIREMENTS.join(", ")}`,
+    );
+  return list as Requirement[];
+}
+
+export const blueprintOption = () =>
+  new Option("-b, --blueprint <blueprint>", "application blueprint")
+    .choices([...BLUEPRINTS])
+    .default("marketing");
+export const requirementsOption = () =>
+  new Option(
+    "--requirements <list>",
+    `comma-separated requirements that can raise the profile: ${REQUIREMENTS.join(", ")}`,
+  );
+
+/** Writes a planned file without ever overwriting, following symlinks or leaving the root. */
+async function writeSafely(
+  root: string,
+  file: PlannedFile,
+): Promise<"written" | "changed" | "exists"> {
+  if (file.path.split("/").includes("..") || path.isAbsolute(file.path))
+    throw new StackSealError(
+      "INVALID_ARGUMENT",
+      `Refusing to write outside the project: ${file.path}`,
+    );
+  const target = path.join(root, file.path);
+  const dir = path.dirname(target);
+  await mkdir(dir, { recursive: true });
+  const [realRoot, realDir] = await Promise.all([realpath(root), realpath(dir)]);
+  if (realDir !== realRoot && !realDir.startsWith(realRoot + path.sep))
+    throw new StackSealError(
+      "INVALID_ARGUMENT",
+      `Refusing to write through a symlink: ${file.path}`,
+    );
+  if (file.action === "update") {
+    const stat = await lstat(target);
+    if (stat.isSymbolicLink())
+      throw new StackSealError(
+        "INVALID_ARGUMENT",
+        `Refusing to write through a symlink: ${file.path}`,
+      );
+    // Only write if the file still matches what the plan was computed from.
+    if ((await readFile(target, "utf8")) !== file.previous) return "changed";
+    await writeFile(target, file.content!, "utf8");
+    return "written";
+  }
+  try {
+    await writeFile(target, file.content!, { encoding: "utf8", flag: "wx" });
+    return "written";
+  } catch (e) {
+    if ((e as NodeJS.ErrnoException).code === "EEXIST") return "exists";
+    throw e;
+  }
+}
+
+const ACTION_COLOUR = { create: pc.green, update: pc.cyan, skip: pc.dim } as const;
+
+function planText(plan: BootstrapPlan, dryRun: boolean, outcomes: Map<string, string>): string {
+  const head = [
+    pc.bold(
+      `StackSeal bootstrap · ${plan.framework}${plan.frameworkMajor ? ` ${plan.frameworkMajor}` : ""} · ${plan.blueprint.title} · ${plan.profile.profile} profile`,
+    ),
+    pc.dim(`  profile: ${plan.profile.reasons.join("; ")}`),
+    pc.dim(`  rendering: ${plan.blueprint.rendering}`),
+    "",
+    pc.bold(dryRun ? "Files (dry run, nothing written)" : "Files"),
+  ];
+  const files = plan.files.map((f) => {
+    const outcome = outcomes.get(f.path);
+    const action = outcome === "exists" || outcome === "changed" ? "skip" : f.action;
+    const reason =
+      outcome === "exists"
+        ? "appeared meanwhile, left alone"
+        : outcome === "changed"
+          ? "changed meanwhile, left alone"
+          : f.reason;
+    return `  ${ACTION_COLOUR[action](action.padEnd(6))} ${clean(f.path)}  ${pc.dim(clean(reason ? `${f.purpose} (${reason})` : f.purpose))}`;
+  });
+  const section = (title: string, items: string[], numbered = false) =>
+    items.length === 0
+      ? []
+      : [
+          "",
+          pc.bold(title),
+          ...items.map(
+            (s, i) => `  ${numbered ? `${i + 1}.` : "-"} ${clean(s).replace(/\n/g, "\n     ")}`,
+          ),
+        ];
+  return [
+    ...head,
+    ...files,
+    ...section("Next steps", plan.nextSteps, true),
+    ...section("Consider only if the app needs it (nothing was installed)", plan.consider),
+    ...section("Notes", plan.notes),
+  ].join("\n");
+}
+
+export async function runBootstrap(
+  root: string,
+  opts: {
+    blueprint: Blueprint;
+    requirements?: string;
+    profile?: ArchitectureProfile;
+    framework?: Framework;
+    agentInstructions?: boolean;
+    dryRun?: boolean;
+    format: Format;
+  },
+): Promise<void> {
+  const plan = await planBootstrap({
+    root,
+    blueprint: opts.blueprint,
+    requirements: parseRequirements(opts.requirements),
+    ...(opts.profile ? { profile: opts.profile } : {}),
+    ...(opts.framework ? { framework: opts.framework } : {}),
+    agentInstructions: Boolean(opts.agentInstructions),
+  });
+  const outcomes = new Map<string, string>();
+  if (!opts.dryRun)
+    for (const f of plan.files)
+      if (f.action !== "skip") outcomes.set(f.path, await writeSafely(root, f));
+  if (opts.format === "json") {
+    const files = plan.files.map(({ content: _c, previous: _p, ...f }) => ({
+      ...f,
+      ...(outcomes.has(f.path) ? { outcome: outcomes.get(f.path) } : {}),
+    }));
+    return emit(
+      JSON.stringify({ ...plan, files, dryRun: Boolean(opts.dryRun) }, null, 2),
+      undefined,
+    );
+  }
+  await emit(planText(plan, Boolean(opts.dryRun), outcomes), undefined);
+}
+
+export function registerCreate(program: Command): void {
+  program
+    .command("create <name>")
+    .description(
+      "print the official command to create a new app, then the StackSeal bootstrap steps (runs nothing)",
+    )
+    .addOption(
+      new Option("--framework <framework>", "framework")
+        .choices([...FRAMEWORKS])
+        .makeOptionMandatory(),
+    )
+    .addOption(blueprintOption())
+    .addOption(requirementsOption())
+    .addOption(
+      new Option(
+        "-p, --profile <profile>",
+        "architecture profile (default: chosen from the blueprint)",
+      ).choices([...PROFILES]),
+    )
+    .addOption(
+      new Option("--package-manager <pm>", "package manager")
+        .choices([...PACKAGE_MANAGERS])
+        .default("npm"),
+    )
+    .option("--agent-instructions", "also add the engineering policy to AGENTS.md / CLAUDE.md")
+    .addOption(formatOption(["text", "json"]))
+    .action(
+      async (
+        name: string,
+        opts: {
+          framework: Framework;
+          blueprint: Blueprint;
+          requirements?: string;
+          profile?: ArchitectureProfile;
+          packageManager: (typeof PACKAGE_MANAGERS)[number];
+          agentInstructions?: boolean;
+          format: Format;
+        },
+      ) => {
+        parseRequirements(opts.requirements);
+        const args = [
+          `--blueprint ${opts.blueprint}`,
+          opts.requirements ? `--requirements ${opts.requirements}` : "",
+          opts.profile ? `--profile ${opts.profile}` : "",
+          opts.agentInstructions ? "--agent-instructions" : "",
+        ]
+          .filter(Boolean)
+          .join(" ");
+        const plan = createPlan(opts.framework, name, opts.packageManager, args);
+        if (opts.format === "json") return emit(JSON.stringify(plan, null, 2), undefined);
+        const lines = [
+          pc.bold(`Create ${clean(name)} (${opts.framework}, ${opts.blueprint} blueprint)`),
+          pc.dim(
+            "StackSeal does not run these: the first one downloads and runs the framework's official scaffolder.",
+          ),
+          "",
+          ...plan.steps.flatMap((s, i) => [
+            `${i + 1}. ${pc.cyan(clean(s.command))}`,
+            pc.dim(`   ${clean(s.why)}`),
+          ]),
+        ];
+        await emit(lines.join("\n"), undefined);
+      },
+    );
+}

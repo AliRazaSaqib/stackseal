@@ -8,6 +8,7 @@ export const DOC_CONTENT: Record<string, Loader> = {
   cli: () => import("../../../skills/stackseal/references/cli.md"),
   configuration: () => import("../../../docs/configuration.md"),
   workflows: () => import("../../../skills/stackseal/references/workflows.md"),
+  bootstrap: () => import("../../../skills/stackseal/references/bootstrap.md"),
   "architecture-profiles": () =>
     import("../../../skills/stackseal/references/architecture-profiles.md"),
   security: () => import("../../../skills/stackseal/references/security.md"),

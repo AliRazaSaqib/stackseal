@@ -37,6 +37,14 @@ export const DOCS: readonly DocEntry[] = [
     source: "skills/stackseal/references/workflows.md",
   },
   {
+    slug: "bootstrap",
+    title: "Bootstrap new and existing apps",
+    description:
+      "Official scaffolders plus StackSeal's foundation: tokens, shared components, boundaries, SEO files and agent instructions.",
+    group: "Guides",
+    source: "skills/stackseal/references/bootstrap.md",
+  },
+  {
     slug: "architecture-profiles",
     title: "Architecture profiles",
     description: "Minimal, MVP, Standard and Enterprise profiles and project blueprints.",

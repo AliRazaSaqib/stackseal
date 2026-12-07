@@ -100,7 +100,7 @@ StackSeal checks them with real parsers, the same way every time, on your own ma
 
 - **Deterministic.** The same code gives the same findings. No LLM is involved in the CLI, so results do not drift between runs.
 - **Evidence-labelled.** Every result says how it was obtained: `static`, `rendered`, `manual` or `unavailable`. A check that did not run is reported as unavailable, **never as passed**. Every finding is either **confirmed** (a fact) or **potential** (a pattern a human should review), and only confirmed findings can block a release.
-- **Read-only and offline.** StackSeal never runs your scripts, builds, tests or dev servers, never follows symlinks, and makes no network requests unless you ask for rendered checks. No account, no telemetry, no API key.
+- **Read-only and offline.** Audits never change your files; `init` and `init --bootstrap` only create files or append, never overwrite. StackSeal never runs your scripts, builds, tests or dev servers, never follows symlinks, and makes no network requests unless you ask for rendered checks. No account, no telemetry, no API key.
 - **One tool across frameworks.** React, Next.js (App and Pages Router), Vue, Nuxt and Angular, with framework-aware rules for routes, client boundaries and templates.
 - **Built for agents and humans.** The Agent Skill teaches Claude Code, Cursor, Codex and GitHub Copilot to use the CLI, to reuse before they create, and to report what they actually verified.
 
@@ -190,13 +190,15 @@ All commands accept `--root <dir>` (a project or workspace package), `--config <
 
 **Set up and understand a project**
 
-| Command             | What it does                                                                                                      |
-| ------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `stackseal init`    | Create `stackseal.config.json` from what it detects. `--profile`, `--dry-run`; never overwrites without `--force` |
-| `stackseal doctor`  | Check Node, git, the package manager, frameworks, config, env var **names** and optional scanners                 |
-| `stackseal detect`  | Frameworks and versions, package manager, workspaces, routes, auth and test libraries, CI, deployment             |
-| `stackseal analyze` | Module graph, routes and cycles, without evaluating rules                                                         |
-| `stackseal graph`   | Export the dependency graph as `text`, `json`, `dot` or `mermaid`; `--focus <file>`, `--depth`, `--max-nodes`     |
+| Command                      | What it does                                                                                                                                                                                                                                                                                                                                 |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `stackseal init`             | Create `stackseal.config.json` from what it detects. `--profile`, `--dry-run`; never overwrites without `--force`                                                                                                                                                                                                                            |
+| `stackseal init --bootstrap` | Add the foundation an app needs: design tokens (light and dark, WCAG AA), shared Button, TextField, Card, Alert and EmptyState components, error and not-found boundaries, robots and sitemap, config and, with `--agent-instructions`, `AGENTS.md`. `--blueprint`, `--requirements`, `--dry-run`. Creates or appends only; never overwrites |
+| `stackseal create <name>`    | Print the official create command for `--framework` (create-next-app, create-vite, create-vue, create-nuxt, Angular CLI) followed by the bootstrap steps. Runs nothing                                                                                                                                                                       |
+| `stackseal doctor`           | Check Node, git, the package manager, frameworks, config, env var **names** and optional scanners                                                                                                                                                                                                                                            |
+| `stackseal detect`           | Frameworks and versions, package manager, workspaces, routes, auth and test libraries, CI, deployment                                                                                                                                                                                                                                        |
+| `stackseal analyze`          | Module graph, routes and cycles, without evaluating rules                                                                                                                                                                                                                                                                                    |
+| `stackseal graph`            | Export the dependency graph as `text`, `json`, `dot` or `mermaid`; `--focus <file>`, `--depth`, `--max-nodes`                                                                                                                                                                                                                                |
 
 **Audit and gate**
 
@@ -401,6 +403,8 @@ Based on each project's public README and repository on 2026-12-07 ([research no
 **When to pick something else:** for deep design critique and polishing, impeccable is built for exactly that. For React-only projects that want lint-time feedback inside the editor, react-doctor's ESLint and oxlint plugins fit naturally. For agent guidance on React performance patterns, Vercel's skills are thorough. StackSeal is deliberately broad and conservative: one local, telemetry-free gate across five frameworks, with evidence labels and a release decision.
 
 ## FAQ
+
+**Does it create apps or only audit them?** Both, without replacing the official tools. `stackseal create my-app --framework nextjs --blueprint saas` prints the official create command and the StackSeal steps; you run them. `stackseal init --bootstrap` then adds design tokens, an accessible component foundation, error boundaries, robots and sitemap, an architecture profile and (optionally) agent instructions to the new or existing app. It never overwrites a file, never installs packages, and a second run changes nothing. See [bootstrap.md](./skills/stackseal/references/bootstrap.md).
 
 **Does StackSeal run my code or my build?** No. It parses files and reads existing build output. It never runs `npm` scripts, builds, tests or dev servers. Rendered checks only fetch pages from an app you started yourself.
 

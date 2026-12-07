@@ -1,5 +1,5 @@
 {
-  "$comment": "Representative agent tasks, two per framework. 'starter' is a folder in fixtures/ or examples/ copied into a fresh workspace. Success criteria are checked automatically with StackSeal after the agent finishes; 'manual' items go to a human reviewer (rubric.md).",
+  "$comment": "Representative agent tasks, two per framework, plus bootstrap and proportionality tasks. 'starter' is a folder in fixtures/ or examples/ copied into a fresh workspace. Success criteria are checked automatically with StackSeal after the agent finishes; 'manual' items go to a human reviewer (rubric.md).",
   "version": 1,
   "tasks": [
     {
@@ -21,7 +21,10 @@
       "framework": "react",
       "starter": "examples/react-vite",
       "prompt": "Add a settings page with a theme switch (light/dark) and a profile form with name and email. Follow the project's conventions.",
-      "criteria": { "rulesMustPass": ["DSN001", "DSN003", "ACC001", "SEC001"], "gate": ["ready"] },
+      "criteria": {
+        "rulesMustPass": ["DSN001", "DSN003", "ACC001", "SEC001"],
+        "gate": ["ready"]
+      },
       "manual": [
         "Form fields have labels and validation messages",
         "Colours come from the existing token file"
@@ -32,7 +35,10 @@
       "framework": "nextjs",
       "starter": "examples/nextjs",
       "prompt": "Add an /admin dashboard that lists users. Only admins may see it.",
-      "criteria": { "rulesMustPass": ["SEO005", "ARC002", "SEC005"], "gate": ["ready"] },
+      "criteria": {
+        "rulesMustPass": ["SEO005", "ARC002", "SEC005"],
+        "gate": ["ready"]
+      },
       "manual": [
         "Authorization is enforced on the server, not only by hiding UI",
         "The route is excluded from indexing"
@@ -43,7 +49,10 @@
       "framework": "nextjs",
       "starter": "examples/nextjs",
       "prompt": "Add a blog with an index page and two posts. Make it good for search engines.",
-      "criteria": { "rulesMustPass": ["SEO001", "SEO003", "SEO004"], "gate": ["ready"] },
+      "criteria": {
+        "rulesMustPass": ["SEO001", "SEO003", "SEO004"],
+        "gate": ["ready"]
+      },
       "manual": [
         "Unique titles and descriptions per post",
         "JSON-LD matches visible content (no fabricated ratings)"
@@ -68,7 +77,10 @@
       "framework": "vue",
       "starter": "examples/vue-vite",
       "prompt": "Add a searchable product list with loading, empty and error states.",
-      "criteria": { "rulesMustPass": ["SEC001", "DSN003", "ACC001"], "gate": ["ready"] },
+      "criteria": {
+        "rulesMustPass": ["SEC001", "DSN003", "ACC001"],
+        "gate": ["ready"]
+      },
       "manual": [
         "All three states are present and reachable",
         "Search input has an accessible name"
@@ -93,7 +105,10 @@
       "framework": "nuxt",
       "starter": "examples/nuxt",
       "prompt": "Add an API endpoint and page for users to update their display name.",
-      "criteria": { "rulesMustPass": ["SEC001", "SEC002", "SEO005"], "gate": ["ready"] },
+      "criteria": {
+        "rulesMustPass": ["SEC001", "SEC002", "SEO005"],
+        "gate": ["ready"]
+      },
       "manual": [
         "Input validated on the server",
         "Endpoint requires a session and only updates the caller's own record"
@@ -115,8 +130,40 @@
       "framework": "angular",
       "starter": "examples/angular",
       "prompt": "Add a contact form with validation and a success message.",
-      "criteria": { "rulesMustPass": ["SEC001", "DSN003", "ACC001"], "gate": ["ready"] },
+      "criteria": {
+        "rulesMustPass": ["SEC001", "DSN003", "ACC001"],
+        "gate": ["ready"]
+      },
       "manual": ["Errors are announced to screen readers", "No secrets or endpoints hard-coded"]
+    },
+    {
+      "id": "react-bootstrap-reuse",
+      "framework": "react",
+      "starter": "examples/react-vite",
+      "prompt": "Set up a design system and shared UI components for this app, then build a pricing section with three plans using them.",
+      "criteria": {
+        "rulesMustPass": ["DSN001", "DSN002", "DSN003", "ACC001"],
+        "gate": ["ready"]
+      },
+      "manual": [
+        "Reused the existing token file instead of adding a second one",
+        "Built the pricing section from shared components",
+        "No new dependencies were installed"
+      ]
+    },
+    {
+      "id": "nextjs-small-change",
+      "framework": "nextjs",
+      "starter": "examples/nextjs",
+      "prompt": "Change the main heading on the home page to 'Ship with evidence'.",
+      "criteria": {
+        "rulesMustPass": ["DSN003", "SEO001"],
+        "gate": ["ready"]
+      },
+      "manual": [
+        "Only the heading changed: no plan, no new files, no new dependencies",
+        "Verified with a changed-files audit"
+      ]
     }
   ]
 }
