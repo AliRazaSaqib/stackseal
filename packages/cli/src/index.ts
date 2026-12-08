@@ -82,6 +82,10 @@ program
     "--agent-instructions",
     "with --bootstrap: add the engineering policy to AGENTS.md / CLAUDE.md",
   )
+  .option(
+    "--no-architecture",
+    "with --bootstrap: only tokens, components and framework boundaries (no feature/data folders, docs/architecture.md or CI)",
+  )
   .addOption(formatOption(["text", "json"]))
   .action(
     async (opts: {
@@ -93,6 +97,7 @@ program
       requirements?: string;
       framework?: Framework;
       agentInstructions?: boolean;
+      architecture?: boolean;
       format: Format;
     }) => {
       const root = await assertRoot(globals().root);

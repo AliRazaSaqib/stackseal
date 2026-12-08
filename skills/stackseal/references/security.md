@@ -22,7 +22,23 @@ For each trust boundary (browser to server, server to database, server to third-
 | Denial of service      | Can one client exhaust resources?               | Rate limits, request size limits, pagination caps, timeouts                                    |
 | Elevation of privilege | Can a user reach admin functions?               | Deny by default, role checks in server code, UI hiding is not authorization                    |
 
-Write down the assets, entry points, mitigations, residual risks and owners. Keep it short and next to the code (`docs/SECURITY_ARCHITECTURE.md`).
+Write down the assets, entry points, mitigations, residual risks and owners. Keep it short and next to the code: the "Security model" section of `docs/architecture.md` (created by the bootstrap), or `docs/SECURITY_ARCHITECTURE.md` in projects without one.
+
+## Security pass for every change
+
+Before writing code that touches one of these, answer the questions; the answers become the code.
+
+| The change touches                               | Answer                                                                                            |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------- |
+| A form, query string, webhook or upload          | Which schema validates it on the server? What are the size and type limits?                       |
+| A page, action or API that reads or changes data | Who may do this to _this_ record? Where is that checked on the server? What does a denial return? |
+| Sign-in, sessions, roles                         | Is it the maintained library's flow? Cookie flags, rotation, rate limits?                         |
+| Personal or payment data                         | Is it needed? Who can read it? Is it kept out of logs, URLs, analytics and client bundles?        |
+| An external call or URL from the user            | Is the host allow-listed? Timeout? What if it fails or returns garbage?                           |
+| A secret or env variable                         | Server-only? Not behind a public prefix? Documented in `.env.example` by name only?               |
+| A new dependency                                 | Is it needed, maintained and widely used? Is the version bounded and in the lockfile?             |
+
+If an answer is "nowhere" or "not sure", fix that first or tell the user it is an open risk.
 
 ## Checklist
 

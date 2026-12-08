@@ -12,15 +12,15 @@
 
 ## Build
 
-1. **Discover.** Ask only the questions that change the architecture: who the users are, which data is sensitive, which routes are public and which are private, auth needs, the expected scale, and the deployment target. Run `stackseal detect` on an existing repo. Do not assume anything about missing information.
+1. **Discover.** Turn the request into requirements ([bootstrap.md](bootstrap.md#from-a-plain-request)). Ask only the business questions whose answers change the architecture and cannot be inferred: who the users are and whether they sign in, which data is personal or financial, who may see or change what, and what must rank in search. Decide the technical rest yourself (framework, rendering, structure, libraries) and state it. Where an answer is missing and matters for security, choose the safer default and say so. Run `stackseal detect` on an existing repo.
 2. **Choose a profile** (Minimal, MVP, Standard, Enterprise) and a blueprint from [architecture-profiles.md](architecture-profiles.md). State your reasoning. Never impose Enterprise structure on a prototype.
-3. **Threat model** using STRIDE over the trust boundaries ([security.md](security.md)). Record the assets, entry points, mitigations and residual risks.
+3. **Threat model** using STRIDE over the trust boundaries ([security.md](security.md)). Record the assets, entry points, mitigations and residual risks in the security model of `docs/architecture.md` (the bootstrap writes a starting version).
 4. **Classify routes** as public (indexable) or private (authenticated, noindex). Put private globs in `stackseal.config.json` → `routes.private`.
 5. **Set up the foundation** before building screens: for a new app, create it with the official tool and run `stackseal init --bootstrap` ([bootstrap.md](bootstrap.md)); otherwise put design tokens in one global stylesheet ([design-system.md](design-system.md)) and reuse the shared components.
 6. **Implement** using framework-native patterns (see the framework guide), typed contracts, runtime validation at trust boundaries, and loading, empty and error states.
-7. **Add tests and CI**, using the GitHub Actions example in the StackSeal repository's docs.
-8. **Verify:** run `stackseal audit`, then manual checks for anything the CLI marks unavailable.
-9. **Deliver** the plan, the implementation, the audit result, the gate status and the remaining risks.
+7. **Add tests and CI.** Test the failure paths too (validation errors, authorization denied, another user's data). The bootstrap adds a CI workflow when there is none.
+8. **Verify:** `stackseal audit`, then the project's lint, typecheck, tests and production build (with the user's approval, rule 3), then `stackseal gate`. Fix what fails and re-run. Do manual checks for what the CLI marks unavailable, and label them `manual`.
+9. **Deliver** in plain language: what was built, the decisions and why, the evidence (each check, its label and result), the gate status, and the remaining risks and unverified items with who should act on them. Tick the items of the before-launch checklist in `docs/architecture.md` only when they were verified.
 
 Write a short implementation plan with acceptance criteria before writing code, and get the user's agreement on it.
 

@@ -13,6 +13,8 @@ Signals that justify moving up a profile: personal or financial data, multi-tena
 
 ## Feature module layout (MVP and above)
 
+`stackseal init --bootstrap` creates this layout in the framework's own locations and writes the folder map to `docs/architecture.md`; follow that file in a bootstrapped project. The generic shape:
+
 ```
 src/features/<feature>/
   index.ts          # public API: the only file other features may import

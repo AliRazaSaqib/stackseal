@@ -5,7 +5,7 @@
   "files": [
     {
       "path": "SKILL.md",
-      "sha256": "f9abc004f9d310428b78d54257f63b6f1e56636699f1c973ce584b831e22d18c"
+      "sha256": "daad5f0b98a15b956e0a85e20d0dd37a71541b8ca9926f09f6b7ca13e3404690"
     },
     {
       "path": "assets/deploy/Dockerfile.node",
@@ -33,7 +33,7 @@
     },
     {
       "path": "references/architecture-profiles.md",
-      "sha256": "3ce564d77d6c9aed0323f018e0db7d1550bf708575631f104b06ce756634be24"
+      "sha256": "f5bad2b86a5ebf272e219437f4cebb9666f80f2088eb5781adfcb536d59c0240"
     },
     {
       "path": "references/backend-database.md",
@@ -41,11 +41,11 @@
     },
     {
       "path": "references/bootstrap.md",
-      "sha256": "4a11ca5947e4bb135bf252a5d25707b5584c0fceb408c23fc64954d52dd034f2"
+      "sha256": "7751b64527c6c3896064c9e262496f1aff4ed8d9ddf4912d2bdf123ab8f6dc4e"
     },
     {
       "path": "references/cli.md",
-      "sha256": "c5bf210bc1aed797be9a7addf05c96813b7ce0804250b01dc8ab38fa60c5ae6b"
+      "sha256": "0389ad0a6ba02daac9ace67373b0a55d99e03f28585054fa456d005364880630"
     },
     {
       "path": "references/deployment.md",
@@ -89,7 +89,7 @@
     },
     {
       "path": "references/security.md",
-      "sha256": "049688be80ed7a65b59a085965aa2ac1f855103fc59f7c124c6e0e01a2aae0ff"
+      "sha256": "192399171d64a8a570f91594cccd2830cb9231bd572f5671684a6b3b8f31530b"
     },
     {
       "path": "references/seo.md",
@@ -97,7 +97,7 @@
     },
     {
       "path": "references/workflows.md",
-      "sha256": "70a86e73b729895688c9a628e9cf54d48b931074ec692b2f9848ff85ff401bb3"
+      "sha256": "badb544efcc09dcb6f5fbea1f400e5e60f215edb5cd9fad9ac3d2b29ccead6e5"
     }
   ]
 }

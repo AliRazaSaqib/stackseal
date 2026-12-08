@@ -99,3 +99,22 @@ async headers() {
     },
   ];
 },`;
+
+/** Route group for signed-in pages: one noindex for all of them (SEO005). */
+export function nextPrivateLayout(privateRoutes: readonly string[]): string {
+  const routes = privateRoutes.map((r) => r.replace(/\/\*\*$/, "")).join(", ");
+  return `import type { Metadata } from "next";
+import type { ReactNode } from "react";
+
+// Signed-in pages (${routes}) live in this route group; the URL does not include "(private)".
+// noindex keeps them out of search results. It is not access control: check the session
+// on the server in every page, Server Action and route handler under this folder.
+export const metadata: Metadata = {
+  robots: { index: false, follow: false },
+};
+
+export default function PrivateLayout({ children }: { children: ReactNode }) {
+  return children;
+}
+`;
+}

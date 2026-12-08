@@ -13,6 +13,12 @@ import { ProjectFiles } from "../fs/files.ts";
 import { SCHEMA_REF } from "../init.ts";
 import { agentInstructions, planInstructionFiles } from "./agent.ts";
 import {
+  architectureRecord,
+  ciWorkflow,
+  planArchitecture,
+  type ArchitectureResult,
+} from "./architecture.ts";
+import {
   BLUEPRINT_SPECS,
   selectProfile,
   type BlueprintSpec,
@@ -28,6 +34,7 @@ import {
   NEXT_SITEMAP,
   nextError,
   nextNotFound,
+  nextPrivateLayout,
   nextRobots,
 } from "./templates-next.ts";
 import { reactComponent, reactIndex, type TemplateFile } from "./templates-react.ts";
@@ -50,6 +57,11 @@ export interface BootstrapOptions {
   framework?: Framework;
   /** Add the engineering policy to AGENTS.md / CLAUDE.md. */
   agentInstructions?: boolean;
+  /**
+   * Add the project foundation around the UI (feature, data, error, env, type,
+   * validation and test folders; docs/architecture.md; CI). Default true.
+   */
+  architecture?: boolean;
 }
 
 export type FileAction = "create" | "update" | "skip";
@@ -73,6 +85,8 @@ export interface BootstrapPlan {
   tokenFile: string;
   componentsDir?: string | undefined;
   files: PlannedFile[];
+  /** Folder map, reused roles and import boundaries, when the architecture was planned. */
+  architecture?: Pick<ArchitectureResult, "folders" | "reused" | "boundaries"> | undefined;
   nextSteps: string[];
   consider: string[];
   notes: string[];
@@ -136,6 +150,12 @@ export async function planBootstrap(options: BootstrapOptions): Promise<Bootstra
   const designSystem = await planTokens(files, layout, plan);
   if (designSystem) await planComponents(files, layout, plan, major, project.typescript);
   await planFrameworkFiles(files, layout, plan);
+  if (options.architecture !== false)
+    planArchitectureFiles(files, layout, plan, options.requirements ?? [], major, {
+      packageManager: project.packageManager,
+      scripts: project.scripts,
+      stackseal: await dependsOn(files, "stackseal"),
+    });
   await planConfig(files, layout, plan);
   if (options.agentInstructions && plan.componentsDir) await planAgentFiles(files, framework, plan);
   await checkTsconfig(files, framework, plan);
@@ -312,9 +332,19 @@ async function planFrameworkFiles(
       plan.nextSteps.push(
         `Add security headers to ${config ?? "next.config.ts"} (StackSeal does not edit it):\n${NEXT_HEADERS_SNIPPET}`,
       );
-    if (blueprint.privateRoutes.length > 0 || !blueprint.publicSite)
+    if (blueprint.publicSite && blueprint.privateRoutes.length > 0) {
+      add(
+        `${dir}/(private)/layout.tsx`,
+        "Private route group: noindex for signed-in pages (SEO005)",
+        nextPrivateLayout(blueprint.privateRoutes),
+        ["tsx", "jsx", "js", "ts"].some((ext) => files.has(`${dir}/(private)/layout.${ext}`)),
+      );
       plan.nextSteps.push(
-        "Mark private layouts noindex: export const metadata = { robots: { index: false, follow: false } } (SEO005).",
+        `Put signed-in pages (${blueprint.privateRoutes.map((r) => r.replace(/\/\*\*$/, "")).join(", ")}) under ${dir}/(private)/ so they inherit noindex, and check the session on the server in each of them.`,
+      );
+    } else if (!blueprint.publicSite)
+      plan.nextSteps.push(
+        `Nothing in this app is public: add robots: { index: false, follow: false } to the metadata in ${dir}/layout.tsx (SEO005).`,
       );
   }
 
@@ -345,6 +375,9 @@ async function planConfig(files: ProjectFiles, layout: FrameworkLayout, plan: Bo
     exclude: [],
     routes: { publicSite: blueprint.publicSite, private: blueprint.privateRoutes },
     design: { tokenFiles: [layout.tokenFile] },
+    ...(plan.architecture?.boundaries.length
+      ? { architecture: { boundaries: plan.architecture.boundaries } }
+      : {}),
     gate: { requiredChecks: [], failOnWarnings: false },
     exceptions: [],
     bootstrap: {
@@ -358,7 +391,7 @@ async function planConfig(files: ProjectFiles, layout: FrameworkLayout, plan: Bo
   if (files.has(CONFIG_FILE)) {
     plan.files.push({ path: CONFIG_FILE, action: "skip", purpose, reason: "already exists" });
     plan.nextSteps.push(
-      `${CONFIG_FILE} exists and was not changed. To record the bootstrap, add:\n${JSON.stringify({ bootstrap: config.bootstrap, design: config.design }, null, 2)}`,
+      `${CONFIG_FILE} exists and was not changed. To record the bootstrap, add:\n${JSON.stringify({ bootstrap: config.bootstrap, design: config.design, ...(config.architecture ? { architecture: config.architecture } : {}) }, null, 2)}`,
     );
   } else {
     plan.files.push({
@@ -370,11 +403,97 @@ async function planConfig(files: ProjectFiles, layout: FrameworkLayout, plan: Bo
   }
 }
 
+function planArchitectureFiles(
+  files: ProjectFiles,
+  layout: FrameworkLayout,
+  plan: BootstrapPlan,
+  requirements: readonly Requirement[],
+  major: number | undefined,
+  project: { packageManager: string; scripts: readonly string[]; stackseal: boolean },
+) {
+  const { framework } = layout;
+  const result = planArchitecture(
+    files,
+    layout,
+    plan.blueprint,
+    requirements,
+    plan.profile.profile,
+    plan.componentsDir,
+    major,
+  );
+  const existing = new Set(plan.files.map((f) => f.path));
+  for (const f of result.files) {
+    if (existing.has(f.path)) continue;
+    plan.files.push(
+      files.has(f.path)
+        ? { path: f.path, action: "skip", purpose: f.purpose, reason: "already exists" }
+        : { path: f.path, action: "create", purpose: f.purpose, content: f.content },
+    );
+  }
+  for (const r of result.reused)
+    plan.notes.push(`Reusing ${r.path}/ for ${r.role}: no second ${r.role} folder was added.`);
+  plan.architecture = {
+    folders: result.folders,
+    reused: result.reused,
+    boundaries: result.boundaries,
+  };
+
+  const hasWorkflows = files.match(".github/workflows/*.{yml,yaml}").length > 0;
+  const ci = hasWorkflows
+    ? undefined
+    : ciWorkflow(framework, project.packageManager, project.scripts, project.stackseal);
+  if (hasWorkflows)
+    plan.notes.push(
+      "CI workflows already exist: no ci.yml was added. Add `stackseal gate` to one of them.",
+    );
+  else if (ci)
+    plan.files.push({
+      path: ".github/workflows/ci.yml",
+      action: "create",
+      purpose: "CI: lockfile install, lint, test, build and the StackSeal gate",
+      content: ci,
+    });
+  else
+    plan.notes.push(
+      `No CI workflow was generated for the ${project.packageManager} package manager. Add one that runs lint, tests, build and \`stackseal gate\`.`,
+    );
+  if (ci && !project.stackseal)
+    plan.nextSteps.push(
+      "Install the CLI as a dev dependency (npm i -D stackseal) so CI can run it, then add the `stackseal gate` step where .github/workflows/ci.yml marks it.",
+    );
+
+  const record = "docs/architecture.md";
+  plan.files.push(
+    files.has(record)
+      ? { path: record, action: "skip", purpose: "Architecture record", reason: "already exists" }
+      : {
+          path: record,
+          action: "create",
+          purpose: "Architecture record: decisions, security model, folder map and rules",
+          content: architectureRecord({
+            framework,
+            blueprint: plan.blueprint,
+            profile: plan.profile.profile,
+            reasons: plan.profile.reasons,
+            requirements,
+            ci: Boolean(ci),
+            tokenFile: plan.tokenFile,
+            componentsDir: plan.componentsDir,
+            architecture: result,
+          }),
+        },
+  );
+  plan.nextSteps.push(...result.nextSteps);
+}
+
 async function planAgentFiles(files: ProjectFiles, framework: Framework, plan: BootstrapPlan) {
   const block = agentInstructions({
     framework,
     tokenFile: plan.tokenFile,
     componentsDir: plan.componentsDir!,
+    architectureDoc:
+      files.has("docs/architecture.md") ||
+      plan.files.some((f) => f.path === "docs/architecture.md" && f.action === "create"),
   });
   const existing = {
     claude: files.has("CLAUDE.md") ? await files.read("CLAUDE.md") : undefined,
@@ -429,6 +548,19 @@ async function checkStarterLeftovers(
       plan.nextSteps.push(
         `Describe the site: add <meta name="description" content="…"> and a real <title> to ${html} (SEO001).`,
       );
+  }
+}
+
+/** Whether package.json declares the dependency (any section). */
+async function dependsOn(files: ProjectFiles, name: string): Promise<boolean> {
+  try {
+    const pkg = JSON.parse((await files.read("package.json")) ?? "{}") as Record<
+      string,
+      Record<string, string> | undefined
+    >;
+    return ["dependencies", "devDependencies"].some((k) => Boolean(pkg[k]?.[name]));
+  } catch {
+    return false;
   }
 }
 

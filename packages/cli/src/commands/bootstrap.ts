@@ -13,7 +13,9 @@ import {
 import {
   REQUIREMENTS,
   StackSealError,
+  addDecision,
   createPlan,
+  loadDecisions,
   planBootstrap,
   type BootstrapPlan,
   type PlannedFile,
@@ -131,6 +133,27 @@ function planText(plan: BootstrapPlan, dryRun: boolean, outcomes: Map<string, st
   ].join("\n");
 }
 
+/**
+ * Records the foundation as a *proposed* decision in .stackseal/decisions.json, so
+ * later changes follow it. A person accepts it (StackSeal never accepts on its own).
+ */
+async function recordDecision(root: string, plan: BootstrapPlan): Promise<void> {
+  const title = `Application foundation: ${plan.blueprint.title.toLowerCase()} on ${plan.framework}`;
+  const { decisions } = await loadDecisions(root);
+  if (decisions.some((d) => d.title === title)) return;
+  const folders = plan.architecture?.folders.map((f) => f.path).join(", ") ?? "";
+  const recorded = await addDecision(root, {
+    title,
+    status: "proposed",
+    today: new Date().toISOString().slice(0, 10),
+    decision: `${plan.profile.profile} profile. Design tokens in ${plan.tokenFile}${plan.componentsDir ? `, shared UI in ${plan.componentsDir}` : ""}${folders ? `; folders: ${folders}` : ""}. Rationale, security model and rules: docs/architecture.md.`,
+    context: plan.profile.reasons.join("; "),
+  });
+  plan.notes.push(
+    `Recorded as proposed decision ${recorded.id} in .stackseal/decisions.json. After reviewing docs/architecture.md, accept it with: stackseal decision add --title "${title}" --decision "…" --supersedes ${recorded.id}`,
+  );
+}
+
 export async function runBootstrap(
   root: string,
   opts: {
@@ -139,6 +162,7 @@ export async function runBootstrap(
     profile?: ArchitectureProfile;
     framework?: Framework;
     agentInstructions?: boolean;
+    architecture?: boolean;
     dryRun?: boolean;
     format: Format;
   },
@@ -150,11 +174,13 @@ export async function runBootstrap(
     ...(opts.profile ? { profile: opts.profile } : {}),
     ...(opts.framework ? { framework: opts.framework } : {}),
     agentInstructions: Boolean(opts.agentInstructions),
+    architecture: opts.architecture !== false,
   });
   const outcomes = new Map<string, string>();
   if (!opts.dryRun)
     for (const f of plan.files)
       if (f.action !== "skip") outcomes.set(f.path, await writeSafely(root, f));
+  if (outcomes.get("docs/architecture.md") === "written") await recordDecision(root, plan);
   if (opts.format === "json") {
     const files = plan.files.map(({ content: _c, previous: _p, ...f }) => ({
       ...f,

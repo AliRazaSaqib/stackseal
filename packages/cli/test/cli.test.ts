@@ -199,6 +199,15 @@ describe("stackseal CLI", () => {
     );
     expect(await readFile(path.join(root, "CLAUDE.md"), "utf8")).toBe("@AGENTS.md\n");
     expect(await readFile(path.join(root, "app/page.tsx"), "utf8")).toContain("<main>Hi</main>");
+    expect(await readFile(path.join(root, "docs/architecture.md"), "utf8")).toMatch(
+      /## Security model/,
+    );
+    const decisions = JSON.parse(
+      await readFile(path.join(root, ".stackseal/decisions.json"), "utf8"),
+    ) as { decisions: Array<{ status: string; title: string }> };
+    expect(decisions.decisions).toEqual([
+      expect.objectContaining({ status: "proposed", title: expect.stringMatching(/foundation/) }),
+    ]);
 
     const again = JSON.parse(
       cli([
@@ -214,7 +223,36 @@ describe("stackseal CLI", () => {
       ]).stdout,
     ) as { files: Array<{ action: string }> };
     expect(again.files.every((f) => f.action === "skip")).toBe(true);
+    // A second run records no second decision.
+    expect(
+      JSON.parse(await readFile(path.join(root, ".stackseal/decisions.json"), "utf8")).decisions,
+    ).toHaveLength(1);
     expect(cli(["audit", "--root", root, "--category", "design"]).stdout).not.toMatch(/DSN00[12]/);
+  });
+
+  it("init --bootstrap --no-architecture keeps to tokens, components and boundaries", async () => {
+    const root = await project({
+      "package.json": JSON.stringify({ dependencies: { next: "16", react: "19" } }),
+      "tsconfig.json": '{ "compilerOptions": { "strict": true } }',
+      "app/globals.css": "",
+    });
+    const run = cli([
+      "init",
+      "--root",
+      root,
+      "--bootstrap",
+      "--no-architecture",
+      "--format",
+      "json",
+    ]);
+    expect(run.code).toBe(0);
+    const files = (JSON.parse(run.stdout) as { files: Array<{ path: string }> }).files.map(
+      (f) => f.path,
+    );
+    expect(files).toContain("components/ui/Button.tsx");
+    expect(files).not.toContain("docs/architecture.md");
+    expect(files.some((f) => f.startsWith("features/"))).toBe(false);
+    await expect(readFile(path.join(root, ".stackseal/decisions.json"))).rejects.toThrow();
   });
 
   it("create prints the official command and runs nothing", async () => {

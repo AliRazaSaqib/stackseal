@@ -1,0 +1,5 @@
+---
+"stackseal": minor
+---
+
+Bootstrap now sets up the application architecture, not only the UI foundation: feature modules, an auth foundation when the app has sign-ins, hooks or composables, one API client with typed errors and an env module, types, validation schemas, constants, a redacting logger (Standard and above) and tests, in each framework's native locations and scaled to the profile. Folders that already fill a role are reused. It writes `docs/architecture.md` (decisions, a security model with trust boundaries, controls, a before-launch checklist and residual risk, the folder map and rules), import boundaries in `architecture.boundaries`, a pinned least-privilege CI workflow when the repository has none, and a Next.js `(private)` noindex layout for signed-in routes. The decision is recorded as proposed. `--no-architecture` keeps the previous behaviour. The agent instructions and the Agent Skill now translate plain-language requests into requirements, run a security pass on every change, verify with lint, tests and build, and report remaining risks.
