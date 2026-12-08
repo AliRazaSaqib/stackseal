@@ -57,6 +57,24 @@ export const PROFILES = ["minimal", "mvp", "standard", "enterprise"] as const;
 export const ArchitectureProfile = z.enum(PROFILES);
 export type ArchitectureProfile = z.infer<typeof ArchitectureProfile>;
 
+/** Application blueprints used by `stackseal init --bootstrap` and the Build workflow. */
+export const BLUEPRINTS = [
+  "portfolio",
+  "marketing",
+  "content",
+  "saas",
+  "auth",
+  "admin-dashboard",
+  "analytics-dashboard",
+  "ecommerce",
+  "customer-portal",
+  "internal-tool",
+  "ai-app",
+  "enterprise",
+] as const;
+export const Blueprint = z.enum(BLUEPRINTS);
+export type Blueprint = z.infer<typeof Blueprint>;
+
 export const RuleId = z.string().regex(/^[A-Z]{2,5}\d{3}$/, "Rule IDs look like SEC001");
 
 /** Project-relative, forward-slash path. Never absolute, never escaping the root. */

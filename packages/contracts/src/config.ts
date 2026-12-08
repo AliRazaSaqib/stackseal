@@ -1,5 +1,12 @@
 import { z } from "zod";
-import { ArchitectureProfile, Category, RuleId, Severity } from "./primitives.ts";
+import {
+  ArchitectureProfile,
+  Blueprint,
+  Category,
+  Framework,
+  RuleId,
+  Severity,
+} from "./primitives.ts";
 import { Exception } from "./finding.ts";
 
 export const CONFIG_SCHEMA_VERSION = 1;
@@ -134,6 +141,21 @@ export const StackSealConfig = z
       })
       .default({ maxChunkKb: 250, totalJsKb: 1000, pageJsKb: 300 }),
     react: ReactPolicy.default(ReactPolicy.parse({})),
+    /**
+     * What `stackseal init --bootstrap` set up. Recorded so agents and `stackseal dna`
+     * know the intended blueprint; the CLI never re-runs the bootstrap on its own.
+     */
+    bootstrap: z
+      .object({
+        blueprint: Blueprint.optional(),
+        framework: Framework.optional(),
+        /** The single global stylesheet that owns the design tokens. */
+        tokenFile: z.string().min(1).max(1024).optional(),
+        /** Shared UI components created by the bootstrap (project-relative directory). */
+        componentsDir: z.string().min(1).max(1024).optional(),
+      })
+      .strict()
+      .optional(),
   })
   .strict();
 export type StackSealConfig = z.infer<typeof StackSealConfig>;

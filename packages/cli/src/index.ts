@@ -2,7 +2,13 @@
 import path from "node:path";
 import { CommanderError, Option } from "commander";
 import pc from "picocolors";
-import { CATEGORIES, PROFILES } from "@stackseal/contracts";
+import {
+  CATEGORIES,
+  FRAMEWORKS,
+  PROFILES,
+  type Blueprint,
+  type Framework,
+} from "@stackseal/contracts";
 import {
   CONFIG_FILE,
   RULES,
@@ -48,23 +54,52 @@ import {
   type TargetFlags,
 } from "./shared.ts";
 import { registerV2Commands } from "./commands/index.ts";
+import { blueprintOption, requirementsOption, runBootstrap } from "./commands/bootstrap.ts";
 
 program
   .command("init")
-  .description(`create ${CONFIG_FILE} from what is detected (never overwrites without --force)`)
-  .addOption(
-    new Option("-p, --profile <profile>", "architecture profile")
-      .choices([...PROFILES])
-      .default("standard"),
+  .description(
+    `create ${CONFIG_FILE} from what is detected; with --bootstrap, also add design tokens, shared components and framework boundaries (never overwrites)`,
   )
-  .option("--force", "overwrite an existing config")
-  .option("--dry-run", "print the config instead of writing it")
+  .addOption(
+    new Option(
+      "-p, --profile <profile>",
+      "architecture profile (default: standard; with --bootstrap, chosen from the blueprint)",
+    ).choices([...PROFILES]),
+  )
+  .option(
+    "--force",
+    "overwrite an existing config (plain init only; the bootstrap never overwrites)",
+  )
+  .option("--dry-run", "print what would be written instead of writing it")
+  .option("--bootstrap", "set up the engineering foundation for this app (see stackseal create)")
+  .addOption(blueprintOption())
+  .addOption(requirementsOption())
+  .addOption(
+    new Option("--framework <framework>", "framework (default: detected)").choices([...FRAMEWORKS]),
+  )
+  .option(
+    "--agent-instructions",
+    "with --bootstrap: add the engineering policy to AGENTS.md / CLAUDE.md",
+  )
+  .addOption(formatOption(["text", "json"]))
   .action(
-    async (opts: { profile: (typeof PROFILES)[number]; force?: boolean; dryRun?: boolean }) => {
+    async (opts: {
+      profile?: (typeof PROFILES)[number];
+      force?: boolean;
+      dryRun?: boolean;
+      bootstrap?: boolean;
+      blueprint: Blueprint;
+      requirements?: string;
+      framework?: Framework;
+      agentInstructions?: boolean;
+      format: Format;
+    }) => {
       const root = await assertRoot(globals().root);
+      if (opts.bootstrap) return runBootstrap(root, opts);
       const r = await initConfig({
         root,
-        profile: opts.profile,
+        profile: opts.profile ?? "standard",
         force: Boolean(opts.force),
         dryRun: Boolean(opts.dryRun),
       });

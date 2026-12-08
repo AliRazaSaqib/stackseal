@@ -163,6 +163,72 @@ describe("stackseal CLI", () => {
     expect(cli(["audit", "--root", root]).code).toBe(0);
   });
 
+  it("init --bootstrap writes only new or merged files, then is a no-op", async () => {
+    const root = await project({
+      "package.json": JSON.stringify({ dependencies: { next: "16", react: "19" } }),
+      "tsconfig.json": '{ "compilerOptions": { "strict": true } }',
+      "app/page.tsx": "export default function P() { return <main>Hi</main>; }",
+      "app/globals.css": ":root {\n  --background: #fafafa;\n}\n",
+      "AGENTS.md": "# House rules\n",
+    });
+    expect(cli(["init", "--root", root, "--bootstrap", "--dry-run"]).stdout).toContain("dry run");
+    await expect(readFile(path.join(root, "stackseal.config.json"))).rejects.toThrow();
+
+    const run = cli([
+      "init",
+      "--root",
+      root,
+      "--bootstrap",
+      "--blueprint",
+      "saas",
+      "--agent-instructions",
+      "--format",
+      "json",
+    ]);
+    expect(run.code).toBe(0);
+    const plan = JSON.parse(run.stdout) as {
+      files: Array<{ path: string; action: string; outcome?: string }>;
+    };
+    expect(
+      plan.files.filter((f) => f.action !== "skip").every((f) => f.outcome === "written"),
+    ).toBe(true);
+    const css = await readFile(path.join(root, "app/globals.css"), "utf8");
+    expect(css).toMatch(/^:root \{\n {2}--background: #fafafa;/);
+    expect(await readFile(path.join(root, "AGENTS.md"), "utf8")).toMatch(
+      /^# House rules\n\n<!-- stackseal:start -->/,
+    );
+    expect(await readFile(path.join(root, "CLAUDE.md"), "utf8")).toBe("@AGENTS.md\n");
+    expect(await readFile(path.join(root, "app/page.tsx"), "utf8")).toContain("<main>Hi</main>");
+
+    const again = JSON.parse(
+      cli([
+        "init",
+        "--root",
+        root,
+        "--bootstrap",
+        "--blueprint",
+        "saas",
+        "--agent-instructions",
+        "--format",
+        "json",
+      ]).stdout,
+    ) as { files: Array<{ action: string }> };
+    expect(again.files.every((f) => f.action === "skip")).toBe(true);
+    expect(cli(["audit", "--root", root, "--category", "design"]).stdout).not.toMatch(/DSN00[12]/);
+  });
+
+  it("create prints the official command and runs nothing", async () => {
+    const cwd = await project({});
+    const r = cli(["create", "shop", "--framework", "nextjs", "--blueprint", "ecommerce"], cwd);
+    expect(r.code).toBe(0);
+    expect(r.stdout).toContain("npx create-next-app@latest shop");
+    await expect(readFile(path.join(cwd, "shop", "package.json"))).rejects.toThrow();
+    expect(cli(["create", "../evil", "--framework", "vue"], cwd).code).toBe(2);
+    expect(cli(["create", "app", "--framework", "vue", "--requirements", "bogus"], cwd).code).toBe(
+      2,
+    );
+  });
+
   it("baseline + drift detect a newly introduced finding (exit 13 with --fail-on-new)", async () => {
     const root = await project({
       "package.json": JSON.stringify({ dependencies: { react: "19" } }),

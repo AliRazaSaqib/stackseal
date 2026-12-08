@@ -1,5 +1,6 @@
 import type { Command } from "commander";
 import { registerAdr } from "./adr.ts";
+import { registerCreate } from "./bootstrap.ts";
 import { registerGraph } from "./graph.ts";
 import { registerIntegrity } from "./integrity.ts";
 import { registerMemory } from "./memory.ts";
@@ -14,4 +15,5 @@ export function registerV2Commands(program: Command): void {
   registerReview(program);
   registerAdr(program);
   registerIntegrity(program);
+  registerCreate(program);
 }

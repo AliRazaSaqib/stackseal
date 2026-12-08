@@ -1,10 +1,10 @@
 ---
 name: stackseal
-description: Engineering governance for AI-built web apps (React, Next.js, Vue, Nuxt, Angular). Use when building, auditing, reviewing, securing, refactoring or preparing to ship a frontend or full-stack JavaScript/TypeScript app, or when the user asks about security, SEO, accessibility, design tokens, architecture boundaries or release readiness. Runs the deterministic StackSeal CLI when installed and reports evidence (static, rendered, manual, unavailable) instead of guesses.
+description: Engineering governance for AI-built web apps (React, Next.js, Vue, Nuxt, Angular). Use for everyday frontend and full-stack JavaScript/TypeScript work - adding or changing components, pages, forms, API routes and styles - and when creating a new app, bootstrapping design tokens and a reusable component foundation, auditing, reviewing, securing, refactoring or preparing to ship. Also use when the user asks about security, SEO, accessibility, design tokens, architecture boundaries or release readiness. Scales the process to the request, reuses existing code before creating new code, runs the deterministic StackSeal CLI when installed and reports evidence (static, rendered, manual, unavailable) instead of guesses.
 license: MIT
 compatibility: Works in any agent that loads Agent Skills. Deterministic checks need Node.js >= 22.12 and the `stackseal` CLI; without it the skill runs in instruction-only mode and labels results unverified.
 metadata:
-  version: "0.1.1"
+  version: "0.2.0"
   homepage: "https://github.com/AliRazaSaqib/stackseal"
 ---
 
@@ -20,6 +20,23 @@ Build Better. Ship Secure. Help the user build and ship web apps that are secure
 4. **No silent changes.** Propose fixes with a diff and get approval before editing, deleting, installing packages, changing config or committing. Never weaken tests, rules or the gate to make a check pass.
 5. **Never expose secrets.** Do not print, paste or send secret values. Refer to variables by name. If a real credential is found, tell the user to rotate it first.
 
+## Default engineering behaviour
+
+Apply this to every coding request, scaled to its size. Do not announce the steps; just do them.
+
+1. **Understand** the request and what "done" means. Ask only questions whose answer changes the work.
+2. **Discover** what exists: framework and version (`stackseal detect`), the token file, the shared UI folder, similar components, hooks and utilities. Search before you write.
+3. **Decide** the smallest change that fits the existing structure: reuse, configure, extend or compose before creating. Never add a dependency the user did not ask for.
+4. **Implement** with design tokens (never colour literals in components), accessible markup, typed boundaries and loading, empty and error states.
+5. **Verify** with the narrowest check that proves the change: `stackseal audit --changed`, or the category flag. Report what ran and what did not.
+6. **Learn**: if the user approves a convention or exception, record it (`stackseal decision add`) so the next change follows it.
+
+| Request size                                         | Process                                                                                   |
+| ---------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| **Small** (copy, a style tweak, one prop, a bug fix) | Discover the file, change it, `stackseal audit --changed`. No plan, no questions.         |
+| **Medium** (a component, page, form or endpoint)     | Discover and reuse first, short plan in one or two lines, implement, audit the category.  |
+| **Large** (a new app, feature area or refactor)      | The Build or Bootstrap workflow: plan with acceptance criteria, agree it, then implement. |
+
 ## Step 1: Find the CLI (once per session)
 
 Run `stackseal --version`. If that fails, try `npx --no-install stackseal --version` (`--no-install` prevents a silent download).
@@ -33,6 +50,7 @@ These are workflows you follow, not slash commands. Load only the reference(s) t
 
 | User intent                                             | Workflow                 | Run                                                              | Load                                                                                                   |
 | ------------------------------------------------------- | ------------------------ | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| "create a new app / set up tokens and components"       | **Bootstrap**            | `stackseal create`, then `stackseal init --bootstrap --dry-run`  | [bootstrap](references/bootstrap.md), [profiles](references/architecture-profiles.md)                  |
 | "build me an app / feature"                             | **Build**                | `stackseal detect`, then audit at the end                        | [workflows](references/workflows.md), [profiles](references/architecture-profiles.md), framework guide |
 | "add / change a component, page, hook" (React, Next.js) | **Reuse first**          | `stackseal impact <file>`, then `stackseal audit --architecture` | [react-reuse-first](references/react-reuse-first.md)                                                   |
 | "what is this project?"                                 | **Analyze / Explain**    | `stackseal detect`, `stackseal analyze`                          | framework guide                                                                                        |

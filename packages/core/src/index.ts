@@ -67,3 +67,4 @@ export {
   type IntegrityResult,
 } from "./integrity.ts";
 export { debug, debugEnabled, setDebugSink, timed, type DebugEvent } from "./debug.ts";
+export * from "./bootstrap/index.ts";

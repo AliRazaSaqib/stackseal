@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
   "skill": "stackseal",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "files": [
     {
       "path": "SKILL.md",
-      "sha256": "231bcc82483fcd461ef1568e4b02719a0b2a5a9467f6eb75e68df030a95e413c"
+      "sha256": "f9abc004f9d310428b78d54257f63b6f1e56636699f1c973ce584b831e22d18c"
     },
     {
       "path": "assets/deploy/Dockerfile.node",
@@ -33,15 +33,19 @@
     },
     {
       "path": "references/architecture-profiles.md",
-      "sha256": "82888596ebfc6a72394e7701413882a4c0df122d083c882b0bee4576576ff2f2"
+      "sha256": "3ce564d77d6c9aed0323f018e0db7d1550bf708575631f104b06ce756634be24"
     },
     {
       "path": "references/backend-database.md",
       "sha256": "db2145f04eb0d6e8f04b23041c4029016aaf50c9ad5373dca5088478a3c967ca"
     },
     {
+      "path": "references/bootstrap.md",
+      "sha256": "4a11ca5947e4bb135bf252a5d25707b5584c0fceb408c23fc64954d52dd034f2"
+    },
+    {
       "path": "references/cli.md",
-      "sha256": "9c0b212f1c3350c3035d63e87599810f17b472b3a41d0060846d70ccad205035"
+      "sha256": "c5bf210bc1aed797be9a7addf05c96813b7ce0804250b01dc8ab38fa60c5ae6b"
     },
     {
       "path": "references/deployment.md",
@@ -93,7 +97,7 @@
     },
     {
       "path": "references/workflows.md",
-      "sha256": "a1e523e2da557e1e16fc908b2377c944cb5ca2b86034447778b39b48b023f60c"
+      "sha256": "70a86e73b729895688c9a628e9cf54d48b931074ec692b2f9848ff85ff401bb3"
     }
   ]
 }

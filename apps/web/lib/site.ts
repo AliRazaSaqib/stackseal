@@ -20,7 +20,7 @@ export const site = {
     "Local-first engineering governance for AI-built web apps. A deterministic CLI and an Agent Skill that check security, SEO, accessibility, design tokens and architecture in React, Next.js, Vue, Nuxt and Angular projects, with evidence instead of guesses.",
   url: siteUrl(),
   repo: "https://github.com/AliRazaSaqib/stackseal",
-  version: "0.1.1",
+  version: "0.2.0",
   license: "MIT",
   author: "Ali Raza",
 } as const;

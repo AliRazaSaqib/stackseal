@@ -11,8 +11,16 @@ import { position, propertyName, staticString, walk } from "../parsers/typescrip
 import { excerpt } from "../redact.ts";
 import { htmlTemplates, isTestFile, scripts, vueElements, vueTemplates } from "./helpers.ts";
 
-const TOKEN_SELECTOR =
-  /(^|,)\s*(:root|html|:host|\[data-theme[^\]]*\]|\.dark|\.light|\[data-mode[^\]]*\]|\.theme-[\w-]+)\s*(?=,|$)/;
+/** A theme qualifier: `[data-theme=…]`, `[data-mode=…]`, `.dark`, `.light`, `.theme-x`. */
+const THEME_QUALIFIER = String.raw`(?:\[data-(?:theme|mode)[^\]]*\]|\.dark|\.light|\.theme-[\w-]+)`;
+/**
+ * A theme root: `:root`, `html`, `:host` or a theme qualifier, optionally refined
+ * with further qualifiers or `:not(<qualifier>)`, e.g. `:root:not([data-theme="light"])`
+ * or `html.dark`. Matches when any selector in a comma-separated list is a theme root.
+ */
+const TOKEN_SELECTOR = new RegExp(
+  String.raw`(^|,)\s*(?:(?::root|html|:host)|${THEME_QUALIFIER})(?:${THEME_QUALIFIER}|:not\(\s*${THEME_QUALIFIER}\s*\))*\s*(?=,|$)`,
+);
 
 interface Stylesheet {
   file: string;

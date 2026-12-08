@@ -3,6 +3,7 @@
 ## Contents
 
 - Build (new app or feature)
+- Bootstrap: see [bootstrap.md](bootstrap.md)
 - Audit and Ship
 - Review (PR or change set)
 - Refactor and Modernize
@@ -15,7 +16,7 @@
 2. **Choose a profile** (Minimal, MVP, Standard, Enterprise) and a blueprint from [architecture-profiles.md](architecture-profiles.md). State your reasoning. Never impose Enterprise structure on a prototype.
 3. **Threat model** using STRIDE over the trust boundaries ([security.md](security.md)). Record the assets, entry points, mitigations and residual risks.
 4. **Classify routes** as public (indexable) or private (authenticated, noindex). Put private globs in `stackseal.config.json` → `routes.private`.
-5. **Set up design tokens** in one global stylesheet ([design-system.md](design-system.md)) before building components.
+5. **Set up the foundation** before building screens: for a new app, create it with the official tool and run `stackseal init --bootstrap` ([bootstrap.md](bootstrap.md)); otherwise put design tokens in one global stylesheet ([design-system.md](design-system.md)) and reuse the shared components.
 6. **Implement** using framework-native patterns (see the framework guide), typed contracts, runtime validation at trust boundaries, and loading, empty and error states.
 7. **Add tests and CI**, using the GitHub Actions example in the StackSeal repository's docs.
 8. **Verify:** run `stackseal audit`, then manual checks for anything the CLI marks unavailable.

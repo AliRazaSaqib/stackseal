@@ -402,6 +402,49 @@
         }
       },
       "additionalProperties": false
+    },
+    "bootstrap": {
+      "type": "object",
+      "properties": {
+        "blueprint": {
+          "type": "string",
+          "enum": [
+            "portfolio",
+            "marketing",
+            "content",
+            "saas",
+            "auth",
+            "admin-dashboard",
+            "analytics-dashboard",
+            "ecommerce",
+            "customer-portal",
+            "internal-tool",
+            "ai-app",
+            "enterprise"
+          ]
+        },
+        "framework": {
+          "type": "string",
+          "enum": [
+            "nextjs",
+            "nuxt",
+            "angular",
+            "vue",
+            "react"
+          ]
+        },
+        "tokenFile": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024
+        },
+        "componentsDir": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024
+        }
+      },
+      "additionalProperties": false
     }
   },
   "additionalProperties": false
