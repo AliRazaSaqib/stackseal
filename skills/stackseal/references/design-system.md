@@ -38,7 +38,8 @@ Every colour, font, spacing step, radius, shadow, motion duration, breakpoint an
 ```
 
 - **Tailwind v4:** map the tokens in `@theme`, then use `bg-primary`, not `bg-[#2563eb]` (DSN003).
-- **shadcn/ui:** its CSS variables _are_ the token layer. Keep them in the same file.
+- **shadcn/ui:** its CSS variables _are_ the token layer. Keep them in the same file. When StackSeal's tokens are merged into a shadcn project it also writes shadcn's names (`--card`, `--popover`, `--destructive`, `--sidebar-*`, `--radius`) as aliases of its own, so shadcn components and StackSeal tokens share one palette. shadcn's `--accent` is a subtle hover background, not a brand colour.
+- **A UI kit** (MUI, Chakra, Ant Design, Mantine, Vuetify, PrimeVue, Angular Material, PrimeNG, Nuxt UI…): its theme is the token layer. Theme it in one place; do not add a second token file or hand-built components beside it.
 - **Charts (Recharts, Chart.js, ECharts):** pass `var(--chart-1)` or read the tokens once with `getComputedStyle`; never hard-code series colours.
 - **Vue / Nuxt:** a global `assets/css/main.css` registered in `nuxt.config` `css: []`. **Angular:** `src/styles.css` in `angular.json`.
 

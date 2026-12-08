@@ -1,4 +1,3 @@
-import path from "node:path";
 import {
   CONFIG_SCHEMA_VERSION,
   type ArchitectureProfile,
@@ -12,7 +11,9 @@ import { StackSealError } from "../errors.ts";
 import { ProjectFiles } from "../fs/files.ts";
 import { SCHEMA_REF } from "../init.ts";
 import { agentInstructions, planInstructionFiles } from "./agent.ts";
+import { planArchitecture, type ArchitectureResult } from "./architecture.ts";
 import {
+  renderingFor,
   BLUEPRINT_SPECS,
   selectProfile,
   type BlueprintSpec,
@@ -20,20 +21,27 @@ import {
   type ProfileChoice,
   type Requirement,
 } from "./blueprints.ts";
-import { existingComponent, layoutFor, type FrameworkLayout } from "./layout.ts";
-import { angularComponent, MIN_ANGULAR_MAJOR } from "./templates-angular.ts";
+import { checkStarterLeftovers, checkTsconfig } from "./checks.ts";
+import { ciWorkflow } from "./ci.ts";
+import { planComponentFiles } from "./components.ts";
+import { planFrameworkFiles } from "./framework-files.ts";
+import { layoutFor, type FrameworkLayout } from "./layout.ts";
+import { architectureRecord } from "./record.ts";
 import {
-  NEXT_HEADERS_SNIPPET,
-  NEXT_LOADING,
-  NEXT_SITEMAP,
-  nextError,
-  nextNotFound,
-  nextRobots,
-} from "./templates-next.ts";
-import { reactComponent, reactIndex, type TemplateFile } from "./templates-react.ts";
-import { NUXT_ERROR, vueComponent } from "./templates-vue.ts";
+  componentNaming,
+  existingRoleFolder,
+  librariesByRole,
+  readDependencies,
+  readScripts,
+  shadcnSetup,
+  type Libraries,
+  type Naming,
+  type ShadcnSetup,
+} from "./stack.ts";
+import { MIN_ANGULAR_MAJOR } from "./templates-angular.ts";
+import { uiReadme } from "./templates-architecture.ts";
 import {
-  customProperties,
+  colourTokenCount,
   declaredProperties,
   mergeTokens,
   tokenStylesheet,
@@ -50,6 +58,16 @@ export interface BootstrapOptions {
   framework?: Framework;
   /** Add the engineering policy to AGENTS.md / CLAUDE.md. */
   agentInstructions?: boolean;
+  /**
+   * Add the project foundation around the UI (feature, data, error, env, type,
+   * validation and test folders; docs/architecture.md; CI). Default true.
+   */
+  architecture?: boolean;
+  /**
+   * Shared components to create now. Default none: components are added when a
+   * feature needs them (`stackseal add`), so the library grows with the app.
+   */
+  components?: readonly ComponentId[];
 }
 
 export type FileAction = "create" | "update" | "skip";
@@ -65,14 +83,26 @@ export interface PlannedFile {
   reason?: string;
 }
 
+/** What the project already uses; new code follows it. */
+export interface StackFacts {
+  libraries: Libraries;
+  shadcn?: ShadcnSetup | undefined;
+  componentNaming?: Naming | undefined;
+}
+
 export interface BootstrapPlan {
   framework: Framework;
   frameworkMajor?: number | undefined;
   blueprint: BlueprintSpec;
+  /** The blueprint's rendering advice for this framework. */
+  rendering: string;
   profile: ProfileChoice;
   tokenFile: string;
   componentsDir?: string | undefined;
+  stack: StackFacts;
   files: PlannedFile[];
+  /** Folder map, reused roles and import boundaries, when the architecture was planned. */
+  architecture?: Pick<ArchitectureResult, "folders" | "reused" | "boundaries"> | undefined;
   nextSteps: string[];
   consider: string[];
   notes: string[];
@@ -80,33 +110,6 @@ export interface BootstrapPlan {
 
 /** A stylesheet with this many colour custom properties already is a design system. */
 const DESIGN_SYSTEM_THRESHOLD = 12;
-
-const COLOUR_VALUE = /^(?:#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(|oklch\(|oklab\(|lab\(|lch\()/i;
-
-/** Distinct colour custom properties (a light and a dark value count once). */
-function colourTokenCount(css: string): number {
-  const names = customProperties(css)
-    .filter((p) => COLOUR_VALUE.test(p.value))
-    .map((p) => p.name.toLowerCase());
-  return new Set(names).size;
-}
-
-function componentFiles(
-  framework: Framework,
-  id: ComponentId,
-  major: number | undefined,
-): TemplateFile[] {
-  if (framework === "vue" || framework === "nuxt") return vueComponent(id);
-  if (framework === "angular") return angularComponent(id, major ?? MIN_ANGULAR_MAJOR);
-  return reactComponent(id);
-}
-
-const ROBOTS_TXT = (privateRoutes: readonly string[]) =>
-  [
-    "User-agent: *",
-    "Allow: /",
-    ...privateRoutes.map((g) => `Disallow: ${g.replace(/\*\*$/, "")}`),
-  ].join("\n") + "\n";
 
 export async function planBootstrap(options: BootstrapOptions): Promise<BootstrapPlan> {
   const files = await ProjectFiles.scan(options.root);
@@ -121,31 +124,74 @@ export async function planBootstrap(options: BootstrapOptions): Promise<Bootstra
   const blueprint = BLUEPRINT_SPECS[options.blueprint];
   const profile = selectProfile(options.blueprint, options.requirements ?? [], options.profile);
   const layout = layoutFor(framework, files);
+  const deps = await readDependencies(files);
+  const stack: StackFacts = {
+    libraries: librariesByRole(deps),
+    shadcn: await shadcnSetup(files),
+    componentNaming: componentNaming(files),
+  };
   const plan: BootstrapPlan = {
     framework,
     frameworkMajor: major,
     blueprint,
+    rendering: renderingFor(framework, blueprint),
     profile,
     tokenFile: layout.tokenFile,
+    stack,
     files: [],
     nextSteps: [],
     consider: blueprint.consider,
     notes: [...layout.notes],
   };
 
-  const designSystem = await planTokens(files, layout, plan);
-  if (designSystem) await planComponents(files, layout, plan, major, project.typescript);
-  await planFrameworkFiles(files, layout, plan);
+  const tokens = await planTokens(files, layout, plan);
+  await planComponents(files, layout, plan, {
+    tokens: tokens.ours,
+    typescript: project.typescript,
+    major,
+    ids: options.components ?? [],
+  });
+  await planFrameworkFiles(files, layout, plan, {
+    typescript: project.typescript,
+    tokens: tokens.ours,
+    tokenFileCreated: tokens.created,
+  });
+  if (options.architecture !== false)
+    await planArchitectureFiles(files, layout, plan, {
+      requirements: options.requirements ?? [],
+      major,
+      typescript: project.typescript,
+      packageManager: project.packageManager,
+      lockfile: project.lockfileLocation !== "none",
+      stackseal: "stackseal" in deps,
+    });
   await planConfig(files, layout, plan);
-  if (options.agentInstructions && plan.componentsDir) await planAgentFiles(files, framework, plan);
+  if (options.agentInstructions) await planAgentFiles(files, framework, plan);
   await checkTsconfig(files, framework, plan);
   await checkStarterLeftovers(files, framework, plan);
   return plan;
 }
 
-/** Returns false when an existing design system means StackSeal should not add a second one. */
+/**
+ * Adds or merges StackSeal's tokens, unless the project already has a design
+ * system (a component kit, shadcn/ui, or a stylesheet full of colour tokens).
+ * `ours`: StackSeal's token names are available to generated files.
+ */
 async function planTokens(files: ProjectFiles, layout: FrameworkLayout, plan: BootstrapPlan) {
   const purpose = "Design tokens: the single source of colours, type, spacing, radii and motion";
+  const kit = plan.stack.libraries["ui-kit"]?.[0];
+  if (kit) {
+    plan.files.push({
+      path: layout.tokenFile,
+      action: "skip",
+      purpose,
+      reason: `${kit} is the design system: theme it in one place instead of adding a second token set`,
+    });
+    plan.notes.push(
+      `${kit} is installed: new UI uses its components and its theme. StackSeal adds no tokens or components that would compete with it.`,
+    );
+    return { ours: false, created: false };
+  }
   if (!layout.tokenFileExists) {
     plan.files.push({
       path: layout.tokenFile,
@@ -153,8 +199,9 @@ async function planTokens(files: ProjectFiles, layout: FrameworkLayout, plan: Bo
       purpose,
       content: tokenStylesheet(),
     });
-    plan.nextSteps.push(`Load the token file: ${layout.tokenImportHint}.`);
-    return true;
+    if (layout.framework !== "nuxt")
+      plan.nextSteps.push(`Load the token file: ${layout.tokenImportHint}.`);
+    return { ours: true, created: true };
   }
   const css = (await files.read(layout.tokenFile)) ?? "";
   const ours = declaredProperties(css).has("--primary-foreground");
@@ -166,9 +213,11 @@ async function planTokens(files: ProjectFiles, layout: FrameworkLayout, plan: Bo
       reason: `already defines ${colourTokenCount(css)} colour tokens: keeping your design system and not adding a second one`,
     });
     plan.notes.push(
-      "An existing design system was found, so the component foundation was not generated (its styles expect StackSeal's token names). Reuse your own components.",
+      plan.stack.shadcn
+        ? "shadcn/ui's variables are the design system: new components come from `npx shadcn@latest add` and use them."
+        : "An existing design system was found: StackSeal adds no tokens or token-styled files. Reuse your own components and variables.",
     );
-    return false;
+    return { ours: false, created: false };
   }
   const merged = mergeTokens(css);
   plan.files.push(
@@ -182,158 +231,176 @@ async function planTokens(files: ProjectFiles, layout: FrameworkLayout, plan: Bo
         }
       : { path: layout.tokenFile, action: "skip", purpose, reason: "all tokens already defined" },
   );
-  return true;
+  return { ours: true, created: false };
 }
 
+/**
+ * The shared UI folder and its README. Components themselves are created only
+ * when asked for (options.components or `stackseal add`), so the library grows
+ * with real requirements.
+ */
 async function planComponents(
   files: ProjectFiles,
   layout: FrameworkLayout,
   plan: BootstrapPlan,
-  major: number | undefined,
-  typescript: boolean,
+  opts: {
+    tokens: boolean;
+    typescript: boolean;
+    major: number | undefined;
+    ids: readonly ComponentId[];
+  },
 ) {
   const { framework } = layout;
-  if (framework === "angular" && major !== undefined && major < MIN_ANGULAR_MAJOR) {
+  const kit = plan.stack.libraries["ui-kit"]?.[0];
+  if (kit) return;
+  const { shadcn } = plan.stack;
+  const existing =
+    opts.tokens || shadcn
+      ? undefined
+      : existingRoleFolder(files, ["components"], [".claude/", "docs/"]);
+  plan.componentsDir = shadcn?.uiDir ?? existing ?? layout.componentsDir;
+  const readme = `${plan.componentsDir}/README.md`;
+  if (!files.has(readme))
+    plan.files.push({
+      path: readme,
+      action: "create",
+      purpose: "Shared UI conventions (components are added when a feature needs them)",
+      content: uiReadme(framework, plan.tokenFile, Boolean(shadcn)),
+    });
+  if (opts.ids.length === 0) return;
+  if (shadcn) {
     plan.notes.push(
-      `Angular ${major} detected: the component foundation needs Angular ${MIN_ANGULAR_MAJOR}+ (signal inputs, built-in control flow) and was skipped.`,
+      `shadcn/ui manages ${shadcn.uiDir}: add components with \`npx shadcn@latest add ${opts.ids.join(" ")}\`.`,
     );
     return;
   }
-  if ((framework === "react" || framework === "nextjs" || framework === "vue") && !typescript) {
+  if (!opts.tokens) {
     plan.notes.push(
-      "No tsconfig.json: StackSeal's component foundation is strict TypeScript and was skipped. Add TypeScript, then run the bootstrap again.",
+      "Starter components were not created: they use StackSeal's token names, which this project does not define.",
     );
     return;
   }
-  plan.componentsDir = layout.componentsDir;
-  const created: ComponentId[] = [];
-  for (const id of plan.blueprint.components) {
-    const existing = existingComponent(files, id);
-    const templates = componentFiles(framework, id, major);
-    if (existing) {
-      plan.files.push({
-        path: path.posix.join(layout.componentsDir, templates[0]!.path),
-        action: "skip",
-        purpose: `Shared ${id} component`,
-        reason: `reuse the existing ${existing}`,
-      });
-      continue;
-    }
-    created.push(id);
-    for (const t of templates) {
-      const target = path.posix.join(layout.componentsDir, t.path);
-      plan.files.push(
-        files.has(target)
-          ? {
-              path: target,
-              action: "skip",
-              purpose: `Shared ${id} component`,
-              reason: "file exists",
-            }
-          : {
-              path: target,
-              action: "create",
-              purpose: `Shared ${id} component`,
-              content: t.content,
-            },
-      );
-    }
+  if (framework === "angular" && opts.major !== undefined && opts.major < MIN_ANGULAR_MAJOR) {
+    plan.notes.push(
+      `Angular ${opts.major} detected: starter components need Angular ${MIN_ANGULAR_MAJOR}+ (signal inputs, built-in control flow) and were skipped.`,
+    );
+    return;
   }
-  if ((framework === "react" || framework === "nextjs") && created.length > 0) {
-    const index = reactIndex(created);
-    const target = path.posix.join(layout.componentsDir, index.path);
-    if (!files.has(target))
-      plan.files.push({
-        path: target,
-        action: "create",
-        purpose: "Component barrel",
-        content: index.content,
-      });
+  if (!opts.typescript && framework !== "nuxt") {
+    plan.notes.push(
+      "No TypeScript: the starter components are strict TypeScript and were skipped.",
+    );
+    return;
   }
+  const planned = await planComponentFiles({
+    files,
+    framework,
+    componentsDir: plan.componentsDir,
+    ids: opts.ids,
+    major: opts.major,
+  });
+  plan.files.push(...planned.files);
 }
 
-async function planFrameworkFiles(
+async function planArchitectureFiles(
   files: ProjectFiles,
   layout: FrameworkLayout,
   plan: BootstrapPlan,
+  opts: {
+    requirements: readonly Requirement[];
+    major: number | undefined;
+    typescript: boolean;
+    packageManager: string;
+    lockfile: boolean;
+    stackseal: boolean;
+  },
 ) {
-  const add = (target: string, purpose: string, content: string, exists: boolean) =>
+  const { framework } = layout;
+  const result = planArchitecture({
+    files,
+    layout,
+    blueprint: plan.blueprint,
+    requirements: opts.requirements,
+    profile: plan.profile.profile,
+    componentsDir: plan.componentsDir,
+    major: opts.major,
+    typescript: opts.typescript,
+    libraries: plan.stack.libraries,
+  });
+  const planned = new Set(plan.files.map((f) => f.path));
+  for (const f of result.files) {
+    if (planned.has(f.path)) continue;
     plan.files.push(
-      exists
-        ? { path: target, action: "skip", purpose, reason: "already exists" }
-        : { path: target, action: "create", purpose, content },
-    );
-  const { blueprint } = plan;
-  const anyOf = (globs: string[]) => globs.some((g) => files.match(g).length > 0);
-
-  if (layout.framework === "nextjs" && layout.appDir && plan.componentsDir) {
-    const dir = layout.appDir;
-    const ui = path.posix.relative(dir, plan.componentsDir);
-    add(
-      `${dir}/error.tsx`,
-      "Error boundary (ARC008)",
-      nextError(ui),
-      anyOf([`${dir}/error.{tsx,jsx,js,ts}`]),
-    );
-    add(
-      `${dir}/not-found.tsx`,
-      "Not-found page",
-      nextNotFound(ui),
-      anyOf([`${dir}/not-found.{tsx,jsx,js,ts}`]),
-    );
-    if (blueprint.loadingBoundary)
-      add(
-        `${dir}/loading.tsx`,
-        "Loading boundary",
-        NEXT_LOADING,
-        anyOf([`${dir}/loading.{tsx,jsx,js,ts}`]),
-      );
-    if (blueprint.publicSite) {
-      const robotsExists = anyOf([`${dir}/robots.{ts,js}`, "public/robots.txt"]);
-      add(
-        `${dir}/robots.ts`,
-        "robots.txt (SEO002)",
-        nextRobots(blueprint.privateRoutes),
-        robotsExists,
-      );
-      add(
-        `${dir}/sitemap.ts`,
-        "sitemap.xml (SEO003)",
-        NEXT_SITEMAP,
-        anyOf([`${dir}/sitemap.{ts,js}`, "public/sitemap*.xml"]),
-      );
-      plan.nextSteps.push(
-        "Set SITE_URL to the production origin (used by robots.ts and sitemap.ts).",
-      );
-    }
-    const config = files.first(["next.config.ts", "next.config.mjs", "next.config.js"]);
-    const text = config ? ((await files.read(config)) ?? "") : "";
-    if (!/headers\s*\(/.test(text))
-      plan.nextSteps.push(
-        `Add security headers to ${config ?? "next.config.ts"} (StackSeal does not edit it):\n${NEXT_HEADERS_SNIPPET}`,
-      );
-    if (blueprint.privateRoutes.length > 0 || !blueprint.publicSite)
-      plan.nextSteps.push(
-        "Mark private layouts noindex: export const metadata = { robots: { index: false, follow: false } } (SEO005).",
-      );
-  }
-
-  if (layout.framework === "nuxt" && plan.componentsDir) {
-    const target = layout.appDir ? `${layout.appDir}/error.vue` : "error.vue";
-    add(target, "Error page", NUXT_ERROR, files.has(target));
-    plan.nextSteps.push(
-      "Add security headers with the nuxt-security module or routeRules headers (SEC006).",
+      files.has(f.path)
+        ? { path: f.path, action: "skip", purpose: f.purpose, reason: "already exists" }
+        : { path: f.path, action: "create", purpose: f.purpose, content: f.content },
     );
   }
-
-  if (layout.publicDir && blueprint.publicSite && layout.framework !== "nextjs") {
-    const target = `${layout.publicDir}/robots.txt`;
-    add(target, "robots.txt (SEO002)", ROBOTS_TXT(blueprint.privateRoutes), files.has(target));
-  }
-  if (!blueprint.publicSite)
+  for (const r of result.reused)
     plan.notes.push(
-      `${blueprint.title}: nothing is public, so the config sets routes.publicSite to false.`,
+      r.library
+        ? `${r.library} already handles ${r.role}: nothing was added for it; new code uses ${r.library}.`
+        : `Reusing ${r.path}/ for ${r.role}: no second ${r.role} folder was added.`,
     );
+  plan.architecture = {
+    folders: result.folders,
+    reused: result.reused,
+    boundaries: result.boundaries,
+  };
+
+  const hasWorkflows = files.match(".github/workflows/*.{yml,yaml}").length > 0;
+  // No lockfile yet (dependencies not installed): npm is the default; CI needs the lockfile committed.
+  const pm = opts.packageManager === "unknown" ? "npm" : opts.packageManager;
+  const ci = hasWorkflows
+    ? undefined
+    : ciWorkflow(framework, pm, await readScripts(files), opts.stackseal);
+  if (hasWorkflows)
+    plan.notes.push(
+      "CI workflows already exist: no ci.yml was added. Add `stackseal gate` to one of them.",
+    );
+  else if (ci) {
+    plan.files.push({
+      path: ".github/workflows/ci.yml",
+      action: files.has(".github/workflows/ci.yml") ? "skip" : "create",
+      purpose: "CI: lockfile install, lint, test, build and the StackSeal gate",
+      content: ci,
+    });
+    if (!opts.lockfile)
+      plan.nextSteps.push(
+        `Install dependencies once (${pm} install) and commit the lockfile: CI installs from it (DEP001).`,
+      );
+  } else
+    plan.notes.push(
+      `No CI workflow was generated for the ${pm} package manager. Add one that runs lint, tests, build and \`stackseal gate\`.`,
+    );
+  if (ci && !opts.stackseal)
+    plan.nextSteps.push(
+      "Install the CLI as a dev dependency (npm i -D stackseal) so CI can run it, then add the `stackseal gate` step where .github/workflows/ci.yml marks it.",
+    );
+
+  const record = "docs/architecture.md";
+  plan.files.push(
+    files.has(record)
+      ? { path: record, action: "skip", purpose: "Architecture record", reason: "already exists" }
+      : {
+          path: record,
+          action: "create",
+          purpose:
+            "Architecture record: stack decisions, security model, deployment, folder map and rules",
+          content: architectureRecord({
+            framework,
+            blueprint: plan.blueprint,
+            profile: plan.profile.profile,
+            reasons: plan.profile.reasons,
+            requirements: opts.requirements,
+            ci: Boolean(ci),
+            tokenFile: plan.tokenFile,
+            componentsDir: plan.componentsDir,
+            architecture: result,
+          }),
+        },
+  );
+  plan.nextSteps.push(...result.nextSteps);
 }
 
 async function planConfig(files: ProjectFiles, layout: FrameworkLayout, plan: BootstrapPlan) {
@@ -345,6 +412,9 @@ async function planConfig(files: ProjectFiles, layout: FrameworkLayout, plan: Bo
     exclude: [],
     routes: { publicSite: blueprint.publicSite, private: blueprint.privateRoutes },
     design: { tokenFiles: [layout.tokenFile] },
+    ...(plan.architecture?.boundaries.length
+      ? { architecture: { boundaries: plan.architecture.boundaries } }
+      : {}),
     gate: { requiredChecks: [], failOnWarnings: false },
     exceptions: [],
     bootstrap: {
@@ -358,7 +428,7 @@ async function planConfig(files: ProjectFiles, layout: FrameworkLayout, plan: Bo
   if (files.has(CONFIG_FILE)) {
     plan.files.push({ path: CONFIG_FILE, action: "skip", purpose, reason: "already exists" });
     plan.nextSteps.push(
-      `${CONFIG_FILE} exists and was not changed. To record the bootstrap, add:\n${JSON.stringify({ bootstrap: config.bootstrap, design: config.design }, null, 2)}`,
+      `${CONFIG_FILE} exists and was not changed. To record the bootstrap, add:\n${JSON.stringify({ bootstrap: config.bootstrap, design: config.design, ...(config.architecture ? { architecture: config.architecture } : {}) }, null, 2)}`,
     );
   } else {
     plan.files.push({
@@ -374,7 +444,11 @@ async function planAgentFiles(files: ProjectFiles, framework: Framework, plan: B
   const block = agentInstructions({
     framework,
     tokenFile: plan.tokenFile,
-    componentsDir: plan.componentsDir!,
+    componentsDir: plan.componentsDir,
+    stack: plan.stack,
+    architectureDoc:
+      files.has("docs/architecture.md") ||
+      plan.files.some((f) => f.path === "docs/architecture.md" && f.action === "create"),
   });
   const existing = {
     claude: files.has("CLAUDE.md") ? await files.read("CLAUDE.md") : undefined,
@@ -396,68 +470,4 @@ async function planAgentFiles(files: ProjectFiles, framework: Framework, plan: B
             : existing.agents
           : undefined,
     });
-}
-
-/**
- * Starter content the bootstrap does not rewrite (it is the developer's to decide):
- * a second colour palette and a missing page description. Reported as next steps.
- */
-async function checkStarterLeftovers(
-  files: ProjectFiles,
-  framework: Framework,
-  plan: BootstrapPlan,
-) {
-  const others: string[] = [];
-  for (const css of files.withExtensions([".css"])) {
-    if (css === plan.tokenFile) continue;
-    if (colourTokenCount((await files.read(css)) ?? "") > 0) others.push(css);
-  }
-  if (others.length > 0)
-    plan.nextSteps.push(
-      `${others.join(", ")} also define${others.length === 1 ? "s" : ""} colour tokens (often the starter's demo palette). Move what you keep into ${plan.tokenFile} and delete the rest, so there is one token source (DSN002).`,
-    );
-  if (framework === "nuxt") {
-    const app = files.first(["app/app.vue", "app.vue"]);
-    const text = app ? ((await files.read(app)) ?? "") : "";
-    if (!/useSeoMeta|useHead/.test(text))
-      plan.nextSteps.push(
-        `Describe the site: add useSeoMeta({ title, description }) in ${app ?? "app.vue"} (SEO001).`,
-      );
-  } else if (framework !== "nextjs") {
-    const html = files.first(["index.html", "src/index.html"]);
-    if (html && !/<meta[^>]+name=["']description["']/i.test((await files.read(html)) ?? ""))
-      plan.nextSteps.push(
-        `Describe the site: add <meta name="description" content="…"> and a real <title> to ${html} (SEO001).`,
-      );
-  }
-}
-
-/** Major version of the declared typescript dependency; 5 when unknown. */
-async function typescriptMajor(files: ProjectFiles): Promise<number> {
-  try {
-    const pkg = JSON.parse((await files.read("package.json")) ?? "{}") as {
-      dependencies?: Record<string, string>;
-      devDependencies?: Record<string, string>;
-    };
-    const range = pkg.devDependencies?.typescript ?? pkg.dependencies?.typescript ?? "";
-    const major = /^\D*(\d+)/.exec(range)?.[1];
-    return major ? Number(major) : 5;
-  } catch {
-    return 5;
-  }
-}
-
-async function checkTsconfig(files: ProjectFiles, framework: Framework, plan: BootstrapPlan) {
-  if (framework === "nuxt") return; // Nuxt generates its own strict tsconfig.
-  const target = files.first(["tsconfig.app.json", "tsconfig.json"]);
-  if (!target) return;
-  const text = (await files.read(target)) ?? "";
-  // Shared bases (@vue/tsconfig, @tsconfig/strictest...) set strict through "extends",
-  // and TypeScript 6+ turns strict on by default, so only a missing flag on 5.x counts.
-  const off = /"strict"\s*:\s*false/.test(text);
-  const missing =
-    !/"strict"\s*:\s*true/.test(text) &&
-    !/"extends"/.test(text) &&
-    (await typescriptMajor(files)) < 6;
-  if (off || missing) plan.nextSteps.push(`Turn on "strict": true in ${target} (compilerOptions).`);
 }

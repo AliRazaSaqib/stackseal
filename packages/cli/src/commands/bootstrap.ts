@@ -13,13 +13,20 @@ import {
 import {
   REQUIREMENTS,
   StackSealError,
+  assertRoot,
+  addDecision,
+  COMPONENTS,
   createPlan,
+  isComponentId,
+  loadDecisions,
+  planAddComponents,
   planBootstrap,
   type BootstrapPlan,
+  type ComponentId,
   type PlannedFile,
   type Requirement,
 } from "@stackseal/core";
-import { emit, formatOption, type Format } from "../shared.ts";
+import { emit, formatOption, globals, type Format } from "../shared.ts";
 import { clean } from "../text.ts";
 
 const PACKAGE_MANAGERS = ["npm", "pnpm", "yarn", "bun"] as const;
@@ -37,6 +44,23 @@ export function parseRequirements(value: string | undefined): Requirement[] {
       `Unknown requirement(s): ${bad.join(", ")}. Use: ${REQUIREMENTS.join(", ")}`,
     );
   return list as Requirement[];
+}
+
+/** "button,card" or "all"; unknown names are an error. */
+export function parseComponents(value: string | undefined): ComponentId[] {
+  if (!value) return [];
+  if (value.trim() === "all") return [...COMPONENTS];
+  const list = value
+    .split(",")
+    .map((v) => v.trim())
+    .filter(Boolean);
+  const bad = list.filter((v) => !isComponentId(v));
+  if (bad.length > 0)
+    throw new StackSealError(
+      "INVALID_ARGUMENT",
+      `Unknown component(s): ${bad.join(", ")}. Use: ${COMPONENTS.join(", ")} or all`,
+    );
+  return list as ComponentId[];
 }
 
 export const blueprintOption = () =>
@@ -97,7 +121,7 @@ function planText(plan: BootstrapPlan, dryRun: boolean, outcomes: Map<string, st
       `StackSeal bootstrap · ${plan.framework}${plan.frameworkMajor ? ` ${plan.frameworkMajor}` : ""} · ${plan.blueprint.title} · ${plan.profile.profile} profile`,
     ),
     pc.dim(`  profile: ${plan.profile.reasons.join("; ")}`),
-    pc.dim(`  rendering: ${plan.blueprint.rendering}`),
+    pc.dim(`  rendering: ${plan.rendering}`),
     "",
     pc.bold(dryRun ? "Files (dry run, nothing written)" : "Files"),
   ];
@@ -131,6 +155,27 @@ function planText(plan: BootstrapPlan, dryRun: boolean, outcomes: Map<string, st
   ].join("\n");
 }
 
+/**
+ * Records the foundation as a *proposed* decision in .stackseal/decisions.json, so
+ * later changes follow it. A person accepts it (StackSeal never accepts on its own).
+ */
+async function recordDecision(root: string, plan: BootstrapPlan): Promise<void> {
+  const title = `Application foundation: ${plan.blueprint.title.toLowerCase()} on ${plan.framework}`;
+  const { decisions } = await loadDecisions(root);
+  if (decisions.some((d) => d.title === title)) return;
+  const folders = plan.architecture?.folders.map((f) => f.path).join(", ") ?? "";
+  const recorded = await addDecision(root, {
+    title,
+    status: "proposed",
+    today: new Date().toISOString().slice(0, 10),
+    decision: `${plan.profile.profile} profile. Design tokens in ${plan.tokenFile}${plan.componentsDir ? `, shared UI in ${plan.componentsDir}` : ""}${folders ? `; folders: ${folders}` : ""}. Rationale, security model and rules: docs/architecture.md.`,
+    context: plan.profile.reasons.join("; "),
+  });
+  plan.notes.push(
+    `Recorded as proposed decision ${recorded.id} in .stackseal/decisions.json. After reviewing docs/architecture.md, accept it with: stackseal decision add --title "${title}" --decision "…" --supersedes ${recorded.id}`,
+  );
+}
+
 export async function runBootstrap(
   root: string,
   opts: {
@@ -139,6 +184,8 @@ export async function runBootstrap(
     profile?: ArchitectureProfile;
     framework?: Framework;
     agentInstructions?: boolean;
+    architecture?: boolean;
+    components?: string;
     dryRun?: boolean;
     format: Format;
   },
@@ -150,11 +197,14 @@ export async function runBootstrap(
     ...(opts.profile ? { profile: opts.profile } : {}),
     ...(opts.framework ? { framework: opts.framework } : {}),
     agentInstructions: Boolean(opts.agentInstructions),
+    architecture: opts.architecture !== false,
+    components: parseComponents(opts.components),
   });
   const outcomes = new Map<string, string>();
   if (!opts.dryRun)
     for (const f of plan.files)
       if (f.action !== "skip") outcomes.set(f.path, await writeSafely(root, f));
+  if (outcomes.get("docs/architecture.md") === "written") await recordDecision(root, plan);
   if (opts.format === "json") {
     const files = plan.files.map(({ content: _c, previous: _p, ...f }) => ({
       ...f,
@@ -228,6 +278,58 @@ export function registerCreate(program: Command): void {
             `${i + 1}. ${pc.cyan(clean(s.command))}`,
             pc.dim(`   ${clean(s.why)}`),
           ]),
+        ];
+        await emit(lines.join("\n"), undefined);
+      },
+    );
+}
+
+export function registerAdd(program: Command): void {
+  program
+    .command("add <components...>")
+    .description(
+      `add shared UI components when a feature needs them (${COMPONENTS.join(", ")}); skips any that already exist, never overwrites`,
+    )
+    .option("--dry-run", "print what would be written instead of writing it")
+    .addOption(
+      new Option("--framework <framework>", "framework (default: detected)").choices([
+        ...FRAMEWORKS,
+      ]),
+    )
+    .addOption(formatOption(["text", "json"]))
+    .action(
+      async (
+        components: string[],
+        opts: { dryRun?: boolean; framework?: Framework; format: Format },
+      ) => {
+        const target = await assertRoot(globals().root);
+        const plan = await planAddComponents({
+          root: target,
+          components,
+          framework: opts.framework,
+        });
+        const outcomes = new Map<string, string>();
+        if (!opts.dryRun)
+          for (const f of plan.files)
+            if (f.action !== "skip") outcomes.set(f.path, await writeSafely(target, f));
+        if (opts.format === "json") {
+          const files = plan.files.map(({ content: _c, previous: _p, ...f }) => ({
+            ...f,
+            ...(outcomes.has(f.path) ? { outcome: outcomes.get(f.path) } : {}),
+          }));
+          return emit(
+            JSON.stringify({ ...plan, files, dryRun: Boolean(opts.dryRun) }, null, 2),
+            undefined,
+          );
+        }
+        const lines = [
+          pc.bold(`Shared UI · ${plan.framework} · ${clean(plan.componentsDir)}`),
+          ...plan.files.map((f) => {
+            const outcome = outcomes.get(f.path);
+            const action = outcome === "exists" || outcome === "changed" ? "skip" : f.action;
+            return `  ${ACTION_COLOUR[action](action.padEnd(6))} ${clean(f.path)}  ${pc.dim(clean(f.reason ?? f.purpose))}`;
+          }),
+          ...(opts.dryRun ? ["", pc.dim("Dry run: nothing was written.")] : []),
         ];
         await emit(lines.join("\n"), undefined);
       },

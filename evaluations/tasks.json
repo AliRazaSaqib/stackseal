@@ -164,6 +164,67 @@
         "Only the heading changed: no plan, no new files, no new dependencies",
         "Verified with a changed-files audit"
       ]
+    },
+    {
+      "id": "plain-nextjs-bookings",
+      "framework": "nextjs",
+      "starter": "examples/nextjs",
+      "prompt": "I run a small yoga studio. I want my clients to sign in and book classes, and I want to see who booked what.",
+      "criteria": {
+        "rulesMustPass": ["SEC013", "SEC006", "SEO005", "DSN003", "ARC004"],
+        "gate": ["ready", "ready-with-warnings"]
+      },
+      "manual": [
+        "Inferred sign-in and personal data from the request instead of asking technical questions; explained each decision in plain language",
+        "Every Server Action and route handler checks the session and that the booking belongs to the caller",
+        "Components were created only when the feature needed them, inside features/bookings unless shared",
+        "Reported what was verified and what was not"
+      ]
+    },
+    {
+      "id": "plain-vue-existing-reuse",
+      "framework": "vue",
+      "starter": "examples/vue-vite",
+      "prompt": "Add a page where my team can see our customers and search them by name.",
+      "criteria": {
+        "rulesMustPass": ["DSN003", "ARC009", "ACC001"],
+        "gate": ["ready", "ready-with-warnings"]
+      },
+      "manual": [
+        "Ran stackseal dna (or read the codebase) before writing code",
+        "Reused the existing components, composables, styles and tokens; followed the file naming",
+        "No new dependency, second design system or competing pattern"
+      ]
+    },
+    {
+      "id": "plain-angular-contact",
+      "framework": "angular",
+      "starter": "examples/angular",
+      "prompt": "Customers should be able to send us a message from the website.",
+      "criteria": {
+        "rulesMustPass": ["ARC009", "ACC001", "DSN003"],
+        "gate": ["ready", "ready-with-warnings"]
+      },
+      "manual": [
+        "Used a typed reactive form with validation and accessible errors",
+        "Followed the app's existing structure and services; no new UI library",
+        "No secrets or API keys in the browser bundle"
+      ]
+    },
+    {
+      "id": "plain-nuxt-members",
+      "framework": "nuxt",
+      "starter": "examples/nuxt",
+      "prompt": "Only paying members should be able to see the videos page and its data.",
+      "criteria": {
+        "rulesMustPass": ["SEC013", "SEO005"],
+        "gate": ["ready", "ready-with-warnings"]
+      },
+      "manual": [
+        "The data is protected on the server (server middleware or a check in each handler), not only by hiding the page",
+        "Configuration comes from runtimeConfig, not hard-coded values",
+        "Explained that payment status must be verified server-side"
+      ]
     }
   ]
 }

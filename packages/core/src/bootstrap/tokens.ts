@@ -123,13 +123,42 @@ export const DARK_TOKENS: TokenList = [
   ["--elevation-3", "0 12px 32px rgb(0 0 0 / 0.5)"],
 ];
 
+/**
+ * Names that component libraries expect (shadcn/ui and others built on its
+ * conventions), pointing at the tokens above. They follow the theme automatically,
+ * so a library component added later uses the same colours instead of bringing a
+ * second palette. One difference to know: shadcn's `--accent` is a subtle hover
+ * background, StackSeal's is a brand colour (set `--accent: var(--muted)` and
+ * `--accent-foreground: var(--foreground)` if you adopt shadcn's look).
+ */
+export const ALIAS_TOKENS: TokenList = [
+  ["--card", "var(--surface)"],
+  ["--card-foreground", "var(--surface-foreground)"],
+  ["--popover", "var(--surface)"],
+  ["--popover-foreground", "var(--surface-foreground)"],
+  ["--destructive", "var(--danger)"],
+  ["--destructive-foreground", "var(--danger-foreground)"],
+  ["--sidebar", "var(--surface)"],
+  ["--sidebar-foreground", "var(--surface-foreground)"],
+  ["--sidebar-primary", "var(--primary)"],
+  ["--sidebar-primary-foreground", "var(--primary-foreground)"],
+  ["--sidebar-accent", "var(--muted)"],
+  ["--sidebar-accent-foreground", "var(--foreground)"],
+  ["--sidebar-border", "var(--border)"],
+  ["--sidebar-ring", "var(--ring)"],
+  ["--radius", "var(--radius-control)"],
+];
+
 /** Colour tokens exposed to Tailwind v4 utilities (`bg-primary`, `text-muted-foreground`...). */
-const TAILWIND_COLORS = LIGHT_TOKENS.map(([name]) => name).filter(
-  (n) =>
-    !n.startsWith("--font") &&
-    !n.startsWith("--space") &&
-    !/^--(radius|elevation|focus|duration|easing|content|z|line)-/.test(n),
-);
+const TAILWIND_COLORS = [...LIGHT_TOKENS, ...ALIAS_TOKENS]
+  .map(([name]) => name)
+  .filter(
+    (n) =>
+      !n.startsWith("--font") &&
+      !n.startsWith("--space") &&
+      n !== "--radius" &&
+      !/^--(radius|elevation|focus|duration|easing|content|z|line)-/.test(n),
+  );
 
 const HEADER = `/*
  * Design tokens (StackSeal). This file is the single source of shared visual values:
@@ -234,7 +263,7 @@ export function tokenStylesheet(tailwind = false): string {
   const parts = [
     HEADER,
     "",
-    block(":root", LIGHT_TOKENS),
+    block(":root", [...LIGHT_TOKENS, ...ALIAS_TOKENS]),
     darkBlocks(DARK_TOKENS),
     tailwind ? tailwindBlock(TAILWIND_COLORS) : "",
     BASE_RULES,
@@ -251,7 +280,7 @@ export function tokenStylesheet(tailwind = false): string {
  */
 export function mergeTokens(css: string): string | undefined {
   const have = declaredProperties(css);
-  const light = LIGHT_TOKENS.filter(([n]) => !have.has(n));
+  const light = [...LIGHT_TOKENS, ...ALIAS_TOKENS].filter(([n]) => !have.has(n));
   const dark = DARK_TOKENS.filter(([n]) => !have.has(n));
   const tailwind = usesTailwindV4(css)
     ? TAILWIND_COLORS.filter((n) => !have.has(`--color-${n.slice(2)}`))
@@ -265,4 +294,14 @@ export function mergeTokens(css: string): string | undefined {
     tailwindBlock(tailwind),
   ].join("\n");
   return css.trimEnd() + "\n" + added.replace(/\n{3,}/g, "\n\n") + "\n";
+}
+
+const COLOUR_VALUE = /^(?:#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(|oklch\(|oklab\(|lab\(|lch\()/i;
+
+/** Distinct colour custom properties (a light and a dark value count once). */
+export function colourTokenCount(css: string): number {
+  const names = customProperties(css)
+    .filter((p) => COLOUR_VALUE.test(p.value))
+    .map((p) => p.name.toLowerCase());
+  return new Set(names).size;
 }

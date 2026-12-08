@@ -102,30 +102,61 @@ export function vueComponent(id: ComponentId): TemplateFile[] {
   return [{ path: `${VUE_NAMES[id]}.vue`, content }];
 }
 
-/** Nuxt's error page (error.vue next to app.vue). Uses BaseButton and BaseEmptyState. */
+/** Nuxt's error page (error.vue next to app.vue). Standalone: styled with tokens, no shared components. */
 export const NUXT_ERROR = `<script setup lang="ts">
 import type { NuxtError } from "#app";
 
+/** Never render error.message or the stack: they can leak internals. */
 const props = defineProps<{ error: NuxtError }>();
 const notFound = computed(() => props.error.statusCode === 404);
 const handleError = () => clearError({ redirect: "/" });
 </script>
 
 <template>
-  <main>
-    <BaseEmptyState
-      :heading-level="1"
-      :title="notFound ? 'Page not found' : 'Something went wrong'"
-      :description="
-        notFound
-          ? 'The page you are looking for does not exist or has moved.'
-          : 'Please try again. If the problem continues, contact support.'
-      "
-    >
-      <template #action>
-        <BaseButton @click="handleError">Go to the home page</BaseButton>
-      </template>
-    </BaseEmptyState>
+  <main class="page">
+    <div>
+      <h1 class="title">{{ notFound ? "Page not found" : "Something went wrong" }}</h1>
+      <p class="text">
+        {{
+          notFound
+            ? "The page you are looking for does not exist or has moved."
+            : "Please try again. If the problem continues, contact support."
+        }}
+      </p>
+      <button type="button" class="action" @click="handleError">Go to the home page</button>
+    </div>
   </main>
 </template>
+
+<style scoped>
+.page {
+  display: grid;
+  place-items: center;
+  min-height: 60vh;
+  padding: var(--space-8) var(--space-4);
+  text-align: center;
+}
+
+.title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-semibold);
+}
+
+.text {
+  margin: 0 0 var(--space-6);
+  color: var(--muted-foreground);
+}
+
+.action {
+  min-height: 2.75rem;
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font: inherit;
+  cursor: pointer;
+}
+</style>
 `;

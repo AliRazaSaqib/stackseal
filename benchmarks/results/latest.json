@@ -1,9 +1,9 @@
 {
   "benchmark": "stackseal-fixtures",
   "version": 1,
-  "generatedAt": "2026-12-07T19:28:23.244Z",
+  "generatedAt": "2026-12-08T12:18:07.168Z",
   "environment": {
-    "stackseal": "0.1.0",
+    "stackseal": "0.2.0",
     "node": "v24.18.0",
     "platform": "darwin-arm64",
     "cpu": "Apple M1 Pro"
@@ -17,14 +17,14 @@
     "node-api"
   ],
   "accuracy": {
-    "tp": 54,
+    "tp": 55,
     "fp": 0,
     "fn": 0,
-    "gaps": 2,
+    "gaps": 1,
     "trapsChecked": 13,
     "precision": 1,
     "recall": 1,
-    "recallIncludingGaps": 0.964,
+    "recallIncludingGaps": 0.982,
     "byCategory": [
       {
         "category": "accessibility",
@@ -88,13 +88,13 @@
       },
       {
         "category": "security",
-        "tp": 14,
+        "tp": 15,
         "fp": 0,
         "fn": 0,
-        "gaps": 1,
+        "gaps": 0,
         "precision": 1,
         "recall": 1,
-        "recallIncludingGaps": 0.933
+        "recallIncludingGaps": 1
       },
       {
         "category": "seo",
@@ -126,50 +126,43 @@
       "file": "src/App.vue",
       "why": "SCSS block defines $x: red; SCSS is reported as not analysed",
       "kind": "gap"
-    },
-    {
-      "fixture": "nuxt",
-      "category": "security",
-      "file": "server/api/stats.ts",
-      "why": "API behind a private dashboard has no authorization check (authorization logic is not analysed)",
-      "kind": "gap"
     }
   ],
   "timings": [
     {
       "fixture": "react-vite",
       "files": 9,
-      "medianMs": 50,
+      "medianMs": 53,
       "runs": 5
     },
     {
       "fixture": "vue-vite",
       "files": 5,
-      "medianMs": 46,
+      "medianMs": 50,
       "runs": 5
     },
     {
       "fixture": "nuxt",
       "files": 8,
-      "medianMs": 46,
+      "medianMs": 52,
       "runs": 5
     },
     {
       "fixture": "angular",
       "files": 6,
-      "medianMs": 44,
+      "medianMs": 50,
       "runs": 5
     },
     {
       "fixture": "next-clean",
       "files": 17,
-      "medianMs": 48,
+      "medianMs": 52,
       "runs": 5
     },
     {
       "fixture": "node-api",
       "files": 8,
-      "medianMs": 46,
+      "medianMs": 52,
       "runs": 5
     }
   ],

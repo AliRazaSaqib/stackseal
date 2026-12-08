@@ -22,7 +22,23 @@ For each trust boundary (browser to server, server to database, server to third-
 | Denial of service      | Can one client exhaust resources?               | Rate limits, request size limits, pagination caps, timeouts                                    |
 | Elevation of privilege | Can a user reach admin functions?               | Deny by default, role checks in server code, UI hiding is not authorization                    |
 
-Write down the assets, entry points, mitigations, residual risks and owners. Keep it short and next to the code (`docs/SECURITY_ARCHITECTURE.md`).
+Write down the assets, entry points, mitigations, residual risks and owners. Keep it short and next to the code: the "Security model" section of `docs/architecture.md` (created by the bootstrap), or `docs/SECURITY_ARCHITECTURE.md` in projects without one.
+
+## Security pass for every change
+
+Before writing code that touches one of these, answer the questions; the answers become the code.
+
+| The change touches                               | Answer                                                                                            |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------- |
+| A form, query string, webhook or upload          | Which schema validates it on the server? What are the size and type limits?                       |
+| A page, action or API that reads or changes data | Who may do this to _this_ record? Where is that checked on the server? What does a denial return? |
+| Sign-in, sessions, roles                         | Is it the maintained library's flow? Cookie flags, rotation, rate limits?                         |
+| Personal or payment data                         | Is it needed? Who can read it? Is it kept out of logs, URLs, analytics and client bundles?        |
+| An external call or URL from the user            | Is the host allow-listed? Timeout? What if it fails or returns garbage?                           |
+| A secret or env variable                         | Server-only? Not behind a public prefix? Documented in `.env.example` by name only?               |
+| A new dependency                                 | Is it needed, maintained and widely used? Is the version bounded and in the lockfile?             |
+
+If an answer is "nowhere" or "not sure", fix that first or tell the user it is an open risk.
 
 ## Checklist
 
@@ -83,6 +99,6 @@ Write down the assets, entry points, mitigations, residual risks and owners. Kee
 
 ## What StackSeal checks automatically
 
-SEC001 raw HTML sinks · SEC002 dynamic code execution · SEC003 hard-coded secrets · SEC004 committed env files · SEC005 secrets behind public env prefixes · SEC006 security-header configuration · ARC002 client components importing server-only code · EXT001–003 external scanners (reported as unavailable when they are not installed).
+SEC001 raw HTML sinks · SEC002 dynamic code execution · SEC003 hard-coded secrets · SEC004 committed env files · SEC005 secrets behind public env prefixes · SEC006 security-header configuration · SEC013 Server Actions, route handlers and Nuxt server handlers with no authentication check (potential; writes medium, reads low) · ARC002 client components importing server-only code · EXT001–003 external scanners (reported as unavailable when they are not installed).
 
-The CLI does **not** verify authorization logic, session configuration, CSRF, rate limits or business logic. These need manual review, and you must label them `manual`.
+SEC013 only sees whether a session check is **present** in the handler (or a Nuxt server middleware); it cannot tell whether the check is right or whether the user may touch that specific record. The CLI does **not** verify authorization logic, session configuration, CSRF, rate limits or business logic. These need manual review, and you must label them `manual`.

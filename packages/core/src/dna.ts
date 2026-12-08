@@ -6,6 +6,14 @@ import {
   Dna,
   type StackSealConfig,
 } from "@stackseal/contracts";
+import type * as TS from "typescript";
+import {
+  ROLE_FOLDERS,
+  componentNaming,
+  existingRoleFolder,
+  librariesByRole,
+  shadcnSetup,
+} from "./bootstrap/stack.ts";
 import { createContext } from "./engine/run.ts";
 import { StackSealError } from "./errors.ts";
 import { isGenerated } from "./parsers/react.ts";
@@ -93,13 +101,36 @@ export async function buildDna(
   const { ctx } = await createContext(root, config);
   const profile = ctx.profile;
   const { decisions } = await loadDecisions(root);
-  const components = ctx.hasFramework("react") ? await componentInventory(ctx) : undefined;
+  const components = ctx.hasFramework("react", "vue", "nuxt", "angular")
+    ? await componentInventory(ctx)
+    : undefined;
+  const shadcn = await shadcnSetup(ctx.files);
+  const ignore = [
+    ".claude/",
+    "docs/",
+    ".github/",
+    "pages/api/",
+    "src/pages/api/",
+    "app/api/",
+    "src/app/api/",
+  ];
+  const folders = Object.entries(ROLE_FOLDERS).flatMap(([role, names]) => {
+    const found = existingRoleFolder(ctx.files, names, ignore);
+    return found ? [{ role, path: found }] : [];
+  });
+  const naming = componentNaming(ctx.files);
   return Dna.parse({
     schemaVersion: DNA_SCHEMA_VERSION,
     generatedAt: now.toISOString(),
     toolVersion: VERSION,
     detected: profile,
     ...(components ? { components } : {}),
+    conventions: {
+      libraries: librariesByRole(ctx.deps),
+      ...(shadcn ? { shadcn: { uiDir: shadcn.uiDir } } : {}),
+      ...(naming ? { componentNaming: naming } : {}),
+      folders,
+    },
     approved: {
       ...(configSource ? { source: configSource } : {}),
       profile: config.profile,
@@ -123,6 +154,36 @@ async function componentInventory(ctx: Ctx): Promise<ComponentEntry[]> {
   const ts = await ctx.parsers.ts();
   const graph = await ctx.graph();
   const out: ComponentEntry[] = [];
+  const add = (entry: ComponentEntry) => out.length < 1000 && out.push(entry);
+  for (const file of ctx.files.withExtensions([".vue"])) {
+    if (isTestFile(file) || /\.stories\./.test(file)) continue;
+    const scripts = await ctx.parsers.scriptsOf(file);
+    add({
+      name: file
+        .split("/")
+        .pop()!
+        .replace(/\.vue$/, ""),
+      file,
+      line: 1,
+      props: scripts.length
+        ? vueProps(
+            ts,
+            scripts.map((x) => x.sf),
+          )
+        : [],
+      importedBy: graph.dependents.get(file)?.size ?? 0,
+    });
+  }
+  if (ctx.hasFramework("angular"))
+    for (const file of ctx.files.withExtensions([".ts"])) {
+      if (file.endsWith(".d.ts") || isTestFile(file)) continue;
+      const text = await ctx.files.read(file);
+      if (!text?.includes("@Component(")) continue;
+      const sf = (await ctx.parsers.scriptsOf(file))[0]?.sf;
+      if (!sf) continue;
+      for (const c of angularComponents(ts, sf))
+        add({ ...c, file, importedBy: graph.dependents.get(file)?.size ?? 0 });
+    }
   for (const file of ctx.files.withExtensions([".tsx", ".jsx"])) {
     if (file.endsWith(".d.ts") || isTestFile(file) || /\.stories\.[jt]sx$/.test(file)) continue;
     const text = await ctx.files.read(file);
@@ -141,4 +202,64 @@ async function componentInventory(ctx: Ctx): Promise<ComponentEntry[]> {
     }
   }
   return out.sort((a, b) => b.importedBy - a.importedBy || a.file.localeCompare(b.file));
+}
+
+/** Prop names from `defineProps<{...}>()`, `defineProps({...})` or `defineProps([...])`; null when not literal. */
+function vueProps(ts: typeof TS, sources: TS.SourceFile[]): string[] | null {
+  let props: string[] | null = [];
+  for (const sf of sources) {
+    const visit = (n: TS.Node): void => {
+      if (
+        ts.isCallExpression(n) &&
+        ts.isIdentifier(n.expression) &&
+        n.expression.text === "defineProps"
+      ) {
+        const type = n.typeArguments?.[0];
+        const arg = n.arguments[0];
+        if (type && ts.isTypeLiteralNode(type))
+          props = type.members.flatMap((m) =>
+            m.name && ts.isIdentifier(m.name) ? [m.name.text] : [],
+          );
+        else if (arg && ts.isObjectLiteralExpression(arg))
+          props = arg.properties.flatMap((p) =>
+            p.name && ts.isIdentifier(p.name) ? [p.name.text] : [],
+          );
+        else if (arg && ts.isArrayLiteralExpression(arg))
+          props = arg.elements.flatMap((e) => (ts.isStringLiteral(e) ? [e.text] : []));
+        else props = null;
+        return;
+      }
+      ts.forEachChild(n, visit);
+    };
+    visit(sf);
+  }
+  return props;
+}
+
+/** `@Component` classes and their inputs (`input()`, `input.required()`, `model()`, `@Input()`). */
+function angularComponents(
+  ts: typeof TS,
+  sf: TS.SourceFile,
+): Array<{ name: string; line: number; props: string[] }> {
+  const out: Array<{ name: string; line: number; props: string[] }> = [];
+  for (const stmt of sf.statements) {
+    if (!ts.isClassDeclaration(stmt) || !stmt.name) continue;
+    const decorators = ts.canHaveDecorators(stmt) ? (ts.getDecorators(stmt) ?? []) : [];
+    if (!decorators.some((d) => d.expression.getText(sf).startsWith("Component("))) continue;
+    const props: string[] = [];
+    for (const m of stmt.members) {
+      if (!ts.isPropertyDeclaration(m) || !ts.isIdentifier(m.name)) continue;
+      const init = m.initializer?.getText(sf) ?? "";
+      const decorated = (ts.canHaveDecorators(m) ? (ts.getDecorators(m) ?? []) : []).some((d) =>
+        d.expression.getText(sf).startsWith("Input("),
+      );
+      if (decorated || /^(input|input\.required|model)\s*[<(]/.test(init)) props.push(m.name.text);
+    }
+    out.push({
+      name: stmt.name.text,
+      line: sf.getLineAndCharacterOfPosition(stmt.getStart(sf)).line + 1,
+      props,
+    });
+  }
+  return out;
 }

@@ -5,7 +5,7 @@
   "files": [
     {
       "path": "SKILL.md",
-      "sha256": "f9abc004f9d310428b78d54257f63b6f1e56636699f1c973ce584b831e22d18c"
+      "sha256": "e418f30cb07b514e22f5aac15c0f1244011c62fee47d10ffb7c9e83bc16fba03"
     },
     {
       "path": "assets/deploy/Dockerfile.node",
@@ -33,7 +33,7 @@
     },
     {
       "path": "references/architecture-profiles.md",
-      "sha256": "3ce564d77d6c9aed0323f018e0db7d1550bf708575631f104b06ce756634be24"
+      "sha256": "f5bad2b86a5ebf272e219437f4cebb9666f80f2088eb5781adfcb536d59c0240"
     },
     {
       "path": "references/backend-database.md",
@@ -41,11 +41,11 @@
     },
     {
       "path": "references/bootstrap.md",
-      "sha256": "4a11ca5947e4bb135bf252a5d25707b5584c0fceb408c23fc64954d52dd034f2"
+      "sha256": "764c151733fc21ed1eaa4378677f8370a3662bf8ca4517203603e157e230e40e"
     },
     {
       "path": "references/cli.md",
-      "sha256": "c5bf210bc1aed797be9a7addf05c96813b7ce0804250b01dc8ab38fa60c5ae6b"
+      "sha256": "cc14f2f7fc429199055130cb6eed9f031794aed2305e9c509719b4ae2e2b646c"
     },
     {
       "path": "references/deployment.md",
@@ -53,7 +53,7 @@
     },
     {
       "path": "references/design-system.md",
-      "sha256": "3c79d48b9a26556c79363441595206b063477402515c45f2b357e7be31363687"
+      "sha256": "f31e533ffeae579badd9cac2e2f8032e54788c6dcc4a74b2904efd9354674366"
     },
     {
       "path": "references/framework-angular.md",
@@ -81,15 +81,15 @@
     },
     {
       "path": "references/react-reuse-first.md",
-      "sha256": "e8b93564ebe22b8f2465598112892f25df7bd70dc43cb8c743aaaf8ab5bf0850"
+      "sha256": "c9087b8a13fc27e6ecae5b721c966bfdc7b656b0c30079264cd5890d5d86174c"
     },
     {
       "path": "references/rules.md",
-      "sha256": "7bd785709724941809fb723fe10549a2a05aeeb1a0c4f3ad9b4268d329db10d7"
+      "sha256": "cb283b0450cd7e845c264a85a6100cd9d97ba37f9cf5598e9d68b3d88788c51e"
     },
     {
       "path": "references/security.md",
-      "sha256": "049688be80ed7a65b59a085965aa2ac1f855103fc59f7c124c6e0e01a2aae0ff"
+      "sha256": "6c00d99e798ecc004a294e394125ef6cee2402b193781ef0d2cd6690dda1c7b4"
     },
     {
       "path": "references/seo.md",
@@ -97,7 +97,7 @@
     },
     {
       "path": "references/workflows.md",
-      "sha256": "70a86e73b729895688c9a628e9cf54d48b931074ec692b2f9848ff85ff401bb3"
+      "sha256": "16e550f7157633711a6ec76c26714f632b2c7f7a3505175f323029381c399f4a"
     }
   ]
 }

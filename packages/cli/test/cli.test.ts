@@ -199,6 +199,15 @@ describe("stackseal CLI", () => {
     );
     expect(await readFile(path.join(root, "CLAUDE.md"), "utf8")).toBe("@AGENTS.md\n");
     expect(await readFile(path.join(root, "app/page.tsx"), "utf8")).toContain("<main>Hi</main>");
+    expect(await readFile(path.join(root, "docs/architecture.md"), "utf8")).toMatch(
+      /## Security model/,
+    );
+    const decisions = JSON.parse(
+      await readFile(path.join(root, ".stackseal/decisions.json"), "utf8"),
+    ) as { decisions: Array<{ status: string; title: string }> };
+    expect(decisions.decisions).toEqual([
+      expect.objectContaining({ status: "proposed", title: expect.stringMatching(/foundation/) }),
+    ]);
 
     const again = JSON.parse(
       cli([
@@ -214,7 +223,59 @@ describe("stackseal CLI", () => {
       ]).stdout,
     ) as { files: Array<{ action: string }> };
     expect(again.files.every((f) => f.action === "skip")).toBe(true);
+    // A second run records no second decision.
+    expect(
+      JSON.parse(await readFile(path.join(root, ".stackseal/decisions.json"), "utf8")).decisions,
+    ).toHaveLength(1);
     expect(cli(["audit", "--root", root, "--category", "design"]).stdout).not.toMatch(/DSN00[12]/);
+  });
+
+  it("init --bootstrap --no-architecture keeps to tokens, components and boundaries", async () => {
+    const root = await project({
+      "package.json": JSON.stringify({ dependencies: { next: "16", react: "19" } }),
+      "tsconfig.json": '{ "compilerOptions": { "strict": true } }',
+      "app/globals.css": "",
+    });
+    const run = cli([
+      "init",
+      "--root",
+      root,
+      "--bootstrap",
+      "--no-architecture",
+      "--format",
+      "json",
+    ]);
+    expect(run.code).toBe(0);
+    const files = (JSON.parse(run.stdout) as { files: Array<{ path: string }> }).files.map(
+      (f) => f.path,
+    );
+    expect(files).toContain("components/ui/README.md");
+    expect(files).not.toContain("components/ui/Button.tsx");
+    expect(files).not.toContain("docs/architecture.md");
+    expect(files.some((f) => f.startsWith("features/"))).toBe(false);
+    await expect(readFile(path.join(root, ".stackseal/decisions.json"))).rejects.toThrow();
+  });
+
+  it("add writes a component when a feature needs it, once", async () => {
+    const root = await project({
+      "package.json": JSON.stringify({ dependencies: { next: "16", react: "19" } }),
+      "tsconfig.json": '{ "compilerOptions": { "strict": true } }',
+      "app/globals.css": "",
+    });
+    expect(cli(["init", "--root", root, "--bootstrap", "--components", "card"]).code).toBe(0);
+    await readFile(path.join(root, "components/ui/Card.tsx"));
+    expect(cli(["add", "button", "--root", root, "--dry-run"]).stdout).toMatch(/dry run/i);
+    await expect(readFile(path.join(root, "components/ui/Button.tsx"))).rejects.toThrow();
+    const run = cli(["add", "button", "card", "--root", root, "--format", "json"]);
+    expect(run.code).toBe(0);
+    const plan = JSON.parse(run.stdout) as { files: Array<{ path: string; action: string }> };
+    expect(plan.files.find((f) => f.path === "components/ui/Card.tsx")?.action).toBe("skip");
+    expect(await readFile(path.join(root, "components/ui/index.ts"), "utf8")).toBe(
+      'export * from "./Card";\nexport * from "./Button";\n',
+    );
+    const bad = cli(["add", "carousel", "--root", root]);
+    expect(bad.code).not.toBe(0);
+    expect(bad.stderr).toMatch(/Unknown component/);
   });
 
   it("create prints the official command and runs nothing", async () => {

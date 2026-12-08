@@ -82,6 +82,14 @@ program
     "--agent-instructions",
     "with --bootstrap: add the engineering policy to AGENTS.md / CLAUDE.md",
   )
+  .option(
+    "--components <list>",
+    "with --bootstrap: shared components to create now (button,text-field,card,alert,empty-state or all); default none, add them later with stackseal add",
+  )
+  .option(
+    "--no-architecture",
+    "with --bootstrap: only tokens, components and framework boundaries (no feature/data folders, docs/architecture.md or CI)",
+  )
   .addOption(formatOption(["text", "json"]))
   .action(
     async (opts: {
@@ -93,6 +101,8 @@ program
       requirements?: string;
       framework?: Framework;
       agentInstructions?: boolean;
+      architecture?: boolean;
+      components?: string;
       format: Format;
     }) => {
       const root = await assertRoot(globals().root);
@@ -397,7 +407,7 @@ program
         `  ci/deploy    ${clean(d.ci.join(", ") || "none")} / ${clean(d.deployment.join(", ") || "none")}`,
         ...(dna.components
           ? [
-              `  components   ${dna.components.length} exported${
+              `  components   ${dna.components.length} found${
                 dna.components.length > 0
                   ? pc.dim(
                       ` (most imported: ${dna.components
@@ -407,6 +417,26 @@ program
                     )
                   : ""
               }`,
+            ]
+          : []),
+        ...(dna.conventions
+          ? [
+              "",
+              pc.bold("Conventions (follow these in new code)"),
+              ...Object.entries(dna.conventions.libraries).map(
+                ([role, libs]) => `  ${role.padEnd(12)} ${clean(libs.join(", "))}`,
+              ),
+              ...(dna.conventions.shadcn
+                ? [`  shadcn/ui    ${clean(dna.conventions.shadcn.uiDir)}`]
+                : []),
+              ...(dna.conventions.componentNaming
+                ? [`  naming       ${dna.conventions.componentNaming} component files`]
+                : []),
+              ...(dna.conventions.folders.length
+                ? [
+                    `  folders      ${clean(dna.conventions.folders.map((f) => `${f.role} ${f.path}`).join(", "))}`,
+                  ]
+                : []),
             ]
           : []),
         "",

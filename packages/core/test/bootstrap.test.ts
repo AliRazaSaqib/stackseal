@@ -129,7 +129,7 @@ describe("planBootstrap", () => {
     );
   });
 
-  it("Next.js: merges tokens into globals.css and adds components, boundaries and SEO files", async () => {
+  it("Next.js: merges tokens into globals.css and adds boundaries, SEO files and the UI conventions", async () => {
     const root = await makeProject({
       "package.json": NEXT_PKG,
       "tsconfig.json": '{ "compilerOptions": { "strict": true } }',
@@ -141,9 +141,8 @@ describe("planBootstrap", () => {
     expect(paths(plan, "update")).toEqual(["app/globals.css"]);
     expect(paths(plan)).toEqual(
       expect.arrayContaining([
-        "components/ui/Button.tsx",
-        "components/ui/Button.module.css",
-        "components/ui/index.ts",
+        "components/ui/README.md",
+        "app/boundary.module.css",
         "app/error.tsx",
         "app/not-found.tsx",
         "app/robots.ts",
@@ -161,7 +160,33 @@ describe("planBootstrap", () => {
       design: { tokenFiles: ["app/globals.css"] },
       bootstrap: { blueprint: "saas", framework: "nextjs" },
     });
-    expect(plan.nextSteps.join("\n")).toMatch(/SEC006/);
+    // Security headers (SEC006) are written into a new next.config.ts, not left as a next step.
+    expect(plan.files.find((f) => f.path === "next.config.ts")?.content).toMatch(
+      /async headers\(\)/,
+    );
+    // Components are created when a feature needs them, not in advance.
+    expect(paths(plan).filter((p) => p.startsWith("components/ui/"))).toEqual([
+      "components/ui/README.md",
+    ]);
+    // Error pages stand alone: they render even if a shared component is later removed.
+    expect(plan.files.find((f) => f.path === "app/error.tsx")!.content).not.toMatch(
+      /components\/ui/,
+    );
+  });
+
+  it("creates only the starter components that were asked for", async () => {
+    const root = await makeProject({
+      "package.json": NEXT_PKG,
+      "tsconfig.json": "{}",
+      "app/globals.css": "",
+    });
+    const plan = await planBootstrap({ root, blueprint: "saas", components: ["button"] });
+    expect(paths(plan).filter((p) => p.startsWith("components/ui/"))).toEqual([
+      "components/ui/README.md",
+      "components/ui/Button.tsx",
+      "components/ui/Button.module.css",
+      "components/ui/index.ts",
+    ]);
   });
 
   it("generated files raise no design findings", async () => {
@@ -193,7 +218,11 @@ describe("planBootstrap", () => {
       "src/index.css": "",
       "src/components/ui/Button.tsx": "export function Button() { return null; }",
     });
-    const plan = await planBootstrap({ root, blueprint: "internal-tool" });
+    const plan = await planBootstrap({
+      root,
+      blueprint: "internal-tool",
+      components: ["button", "card"],
+    });
     const button = plan.files.find((f) => f.path === "src/components/ui/Button.tsx");
     expect(button?.action).toBe("skip");
     expect(paths(plan)).toContain("src/components/ui/Card.tsx");
@@ -209,9 +238,12 @@ describe("planBootstrap", () => {
       "tsconfig.json": "{}",
       "src/index.css": `:root {\n${palette.join("\n")}\n}\n`,
     });
-    const plan = await planBootstrap({ root, blueprint: "saas" });
+    const plan = await planBootstrap({ root, blueprint: "saas", components: ["button"] });
     expect(plan.files.find((f) => f.path === "src/index.css")?.action).toBe("skip");
-    expect(plan.files.some((f) => f.path.includes("components/ui/"))).toBe(false);
+    expect(paths(plan).filter((p) => p.includes("components/"))).toEqual([
+      "src/components/ui/README.md",
+    ]);
+    expect(plan.notes.join("\n")).toMatch(/token names/);
   });
 
   it("counts a light and dark value of one token once (a starter palette is not a design system)", async () => {
@@ -247,7 +279,7 @@ describe("planBootstrap", () => {
     ],
   ])("lays files out per framework", async (pkg, extra, tokenFile, button) => {
     const root = await makeProject({ "package.json": pkg, "tsconfig.json": "{}", ...extra });
-    const plan = await planBootstrap({ root, blueprint: "content" });
+    const plan = await planBootstrap({ root, blueprint: "content", components: ["button"] });
     expect(plan.tokenFile).toBe(tokenFile);
     expect(paths(plan)).toContain(button);
   });
@@ -258,7 +290,7 @@ describe("planBootstrap", () => {
       "tsconfig.json": "{}",
       "src/styles.css": "",
     });
-    const plan = await planBootstrap({ root, blueprint: "content" });
+    const plan = await planBootstrap({ root, blueprint: "content", components: ["button"] });
     expect(paths(plan)).toContain("src/app/shared/ui/button/button.component.ts");
   });
 

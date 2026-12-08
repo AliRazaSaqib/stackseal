@@ -113,6 +113,7 @@ describe("fixtures (expected rule hits)", () => {
   it("nuxt", async () => {
     expect(await fired("nuxt")).toEqual([
       "SEC006",
+      "SEC013",
       "SEO002",
       "SEO003",
       "SEO004",
