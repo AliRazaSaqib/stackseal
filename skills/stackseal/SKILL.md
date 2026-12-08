@@ -4,7 +4,7 @@ description: Engineering governance for AI-built web apps (React, Next.js, Vue, 
 license: MIT
 compatibility: Works in any agent that loads Agent Skills. Deterministic checks need Node.js >= 22.12 and the `stackseal` CLI; without it the skill runs in instruction-only mode and labels results unverified.
 metadata:
-  version: "0.1.1"
+  version: "0.2.0"
   homepage: "https://github.com/AliRazaSaqib/stackseal"
 ---
 

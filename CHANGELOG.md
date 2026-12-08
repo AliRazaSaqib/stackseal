@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.2.0
+
+- `stackseal init --bootstrap` adds a foundation to a new or existing React, Next.js, Vue, Nuxt or Angular app: light and dark design tokens (text pairs meet WCAG AA) merged into the global stylesheet, shared Button, TextField, Card, Alert and EmptyState components in each framework's idiom, error and not-found boundaries, robots and sitemap, `stackseal.config.json` with a profile chosen from a blueprint (`--blueprint`) and stated requirements (`--requirements`), and optional `AGENTS.md` instructions (`--agent-instructions`). It reuses existing components and design systems, creates or appends only (never overwrites), and a second run changes nothing. `--dry-run` shows the plan.
+- `stackseal create <name> --framework <f>` prints the official scaffolder command (create-next-app, create-vite, create-vue, create-nuxt, Angular CLI) and the bootstrap steps. It runs nothing.
+- Config: optional `bootstrap` section (`blueprint`, `framework`, `tokenFile`, `componentsDir`).
+- DSN001 accepts tokens in qualified theme roots such as `:root:not([data-theme="light"])` and `html.dark`.
+- Agent Skill: proportional default workflow for everyday requests (understand, discover, decide, implement, verify, learn), a bootstrap reference with an optional, never auto-installed hook example, and a blueprint table.
+
+## 0.1.1
+
+- Dedicated npm README for the CLI with images of the live website and absolute links that work on npmjs.com; corrected `extends` example.
+- The release version is now synced to the core, the plugin manifest, the skill and the website by `pnpm version-packages`.
+
 ## 0.1.0
 
 First public release: the CLI on npm, the Agent Skill through `npx skills add` and the Claude Code plugin marketplace.
