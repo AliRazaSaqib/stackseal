@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
   "skill": "stackseal",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "files": [
     {
       "path": "SKILL.md",
-      "sha256": "e418f30cb07b514e22f5aac15c0f1244011c62fee47d10ffb7c9e83bc16fba03"
+      "sha256": "9d07350a903291715c1aab536b92f94688957d968fc15c2215b35fe4859bc8c1"
     },
     {
       "path": "assets/deploy/Dockerfile.node",
