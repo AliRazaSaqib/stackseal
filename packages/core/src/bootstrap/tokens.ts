@@ -189,11 +189,40 @@ function tailwindBlock(names: string[]): string {
   return `\n@theme inline {\n${body}\n}`;
 }
 
+/** Removes /* comments *\/ with a linear scan (no backtracking on unclosed comments). */
+function stripComments(css: string): string {
+  let out = "";
+  let at = 0;
+  for (;;) {
+    const start = css.indexOf("/*", at);
+    if (start === -1) return out + css.slice(at);
+    out += css.slice(at, start);
+    const end = css.indexOf("*/", start + 2);
+    if (end === -1) return out;
+    at = end + 2;
+  }
+}
+
+const PROPERTY_NAME = /^--[\w-]+$/;
+
+/**
+ * Custom property declarations in a stylesheet, in order. A linear scan: the
+ * input is the project's own CSS, so no pattern may backtrack on it.
+ */
+export function customProperties(css: string): Array<{ name: string; value: string }> {
+  const out: Array<{ name: string; value: string }> = [];
+  for (const segment of stripComments(css).split(/[;{}]/)) {
+    const colon = segment.indexOf(":");
+    if (colon === -1) continue;
+    const name = segment.slice(0, colon).trim();
+    if (PROPERTY_NAME.test(name)) out.push({ name, value: segment.slice(colon + 1).trim() });
+  }
+  return out;
+}
+
 /** Custom property names already declared anywhere in a stylesheet. */
 export function declaredProperties(css: string): Set<string> {
-  const names = new Set<string>();
-  for (const m of css.matchAll(/(--[A-Za-z0-9_-]+)\s*:/g)) names.add(m[1]!);
-  return names;
+  return new Set(customProperties(css).map((p) => p.name));
 }
 
 export function usesTailwindV4(css: string): boolean {
@@ -235,5 +264,5 @@ export function mergeTokens(css: string): string | undefined {
     darkBlocks(dark),
     tailwindBlock(tailwind),
   ].join("\n");
-  return css.replace(/\s*$/, "\n") + added.replace(/\n{3,}/g, "\n\n") + "\n";
+  return css.trimEnd() + "\n" + added.replace(/\n{3,}/g, "\n\n") + "\n";
 }

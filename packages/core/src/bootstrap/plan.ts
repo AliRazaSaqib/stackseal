@@ -32,7 +32,13 @@ import {
 } from "./templates-next.ts";
 import { reactComponent, reactIndex, type TemplateFile } from "./templates-react.ts";
 import { NUXT_ERROR, vueComponent } from "./templates-vue.ts";
-import { declaredProperties, mergeTokens, tokenStylesheet, usesTailwindV4 } from "./tokens.ts";
+import {
+  customProperties,
+  declaredProperties,
+  mergeTokens,
+  tokenStylesheet,
+  usesTailwindV4,
+} from "./tokens.ts";
 
 export interface BootstrapOptions {
   root: string;
@@ -75,12 +81,14 @@ export interface BootstrapPlan {
 /** A stylesheet with this many colour custom properties already is a design system. */
 const DESIGN_SYSTEM_THRESHOLD = 12;
 
+const COLOUR_VALUE = /^(?:#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(|oklch\(|oklab\(|lab\(|lch\()/i;
+
 /** Distinct colour custom properties (a light and a dark value count once). */
 function colourTokenCount(css: string): number {
-  const names = css.matchAll(
-    /(--[\w-]+)\s*:\s*(?:#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(|oklch\(|oklab\(|lab\(|lch\()/gi,
-  );
-  return new Set([...names].map((m) => m[1]!.toLowerCase())).size;
+  const names = customProperties(css)
+    .filter((p) => COLOUR_VALUE.test(p.value))
+    .map((p) => p.name.toLowerCase());
+  return new Set(names).size;
 }
 
 function componentFiles(

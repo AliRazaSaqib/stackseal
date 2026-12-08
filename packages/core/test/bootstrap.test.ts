@@ -15,6 +15,7 @@ import {
   type BootstrapPlan,
 } from "../src/index.ts";
 import { planInstructionFiles } from "../src/bootstrap/agent.ts";
+import { declaredProperties } from "../src/bootstrap/tokens.ts";
 import {
   ANGULAR_PKG,
   NEXT_PKG,
@@ -88,6 +89,23 @@ describe("design tokens", () => {
     expect(merged).not.toMatch(/--background:\s*#ffffff/);
     expect(merged).toContain("--primary-foreground:");
     expect(mergeTokens(merged)).toBeUndefined();
+  });
+});
+
+describe("stylesheet scanning", () => {
+  it("reads custom properties, skipping comments and non-declarations", () => {
+    const css =
+      "/* --fake: #000; */\n:root{--a:#fff;color:red}\na:hover{--b : 1px}\n@media (x: y){}";
+    expect([...declaredProperties(css)]).toEqual(["--a", "--b"]);
+  });
+  it("stays linear on hostile input", () => {
+    const hostile = ["-".repeat(200_000), " ".repeat(200_000) + "x", "/*".repeat(100_000)];
+    const started = performance.now();
+    for (const css of hostile) {
+      declaredProperties(css);
+      mergeTokens(css);
+    }
+    expect(performance.now() - started).toBeLessThan(1000);
   });
 });
 

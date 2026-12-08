@@ -146,7 +146,7 @@ export function angularComponent(id: ComponentId, major: number): TemplateFile[]
   const n = angularNames(id, major);
   const b = BODY[id];
   const css = id === "button" ? hostify(COMPONENT_CSS[id]) : COMPONENT_CSS[id];
-  const esc = (s: string) => s.replace(/`/g, "\\`").replace(/\$\{/g, "\\${");
+  const esc = (s: string) => s.replace(/\\/g, "\\\\").replace(/`/g, "\\`").replace(/\$\{/g, "\\${");
   const lines: Array<string | null> = [
     `import { ChangeDetectionStrategy, Component, input${b.imports} } from "@angular/core";`,
     "",

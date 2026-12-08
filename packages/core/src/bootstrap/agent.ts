@@ -67,7 +67,7 @@ export function planInstructionFiles(
 ): InstructionFile[] {
   const out: InstructionFile[] = [];
   const has = (text?: string) => text?.includes(AGENT_START) ?? false;
-  const append = (text: string) => text.replace(/\s*$/, "\n\n") + block;
+  const append = (text: string) => text.trimEnd() + "\n\n" + block;
 
   if (existing.agents === undefined)
     out.push({ path: "AGENTS.md", content: block, action: "create" });
