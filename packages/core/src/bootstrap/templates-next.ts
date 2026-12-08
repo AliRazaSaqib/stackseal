@@ -1,47 +1,82 @@
 /**
- * Next.js App Router boundaries. They reuse the component foundation (Button,
- * EmptyState) instead of adding new markup, and keep "use client" to the one file
- * Next.js requires it in (error.tsx).
+ * Next.js App Router boundaries. They are self-contained (semantic markup and one
+ * token-based CSS module) so they work before any shared component exists, and
+ * keep "use client" to the one file Next.js requires it in (error.tsx).
  */
-export function nextError(ui: string): string {
-  return `"use client";
+export const NEXT_BOUNDARY_CSS = `/* Error and not-found pages. Design tokens only, so they follow the theme. */
+.page {
+  display: grid;
+  place-items: center;
+  min-height: 60vh;
+  padding: var(--space-8) var(--space-4);
+  text-align: center;
+}
 
-import { Button, EmptyState } from "${ui}";
+.title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-tight);
+}
+
+.text {
+  margin: 0 0 var(--space-6);
+  color: var(--muted-foreground);
+}
+
+.action {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font: inherit;
+  font-weight: var(--font-weight-medium);
+  text-decoration: none;
+  cursor: pointer;
+}
+`;
 
 /** Shown when a route segment throws. Never render error.message: it can leak internals. */
+export const NEXT_ERROR = `"use client";
+
+import styles from "./boundary.module.css";
+
 export default function Error({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
   return (
-    <main>
-      <EmptyState
-        headingLevel={1}
-        title="Something went wrong"
-        description="Please try again. If the problem continues, contact support."
-        action={<Button onClick={() => reset()}>Try again</Button>}
-      />
+    <main className={styles.page}>
+      <div>
+        <h1 className={styles.title}>Something went wrong</h1>
+        <p className={styles.text}>Please try again. If the problem continues, contact support.</p>
+        <button type="button" className={styles.action} onClick={() => reset()}>
+          Try again
+        </button>
+      </div>
     </main>
   );
 }
 `;
-}
 
-export function nextNotFound(ui: string): string {
-  return `import Link from "next/link";
-import { EmptyState } from "${ui}";
+export const NEXT_NOT_FOUND = `import Link from "next/link";
+import styles from "./boundary.module.css";
 
 export default function NotFound() {
   return (
-    <main>
-      <EmptyState
-        headingLevel={1}
-        title="Page not found"
-        description="The page you are looking for does not exist or has moved."
-        action={<Link href="/">Go to the home page</Link>}
-      />
+    <main className={styles.page}>
+      <div>
+        <h1 className={styles.title}>Page not found</h1>
+        <p className={styles.text}>The page you are looking for does not exist or has moved.</p>
+        <Link className={styles.action} href="/">
+          Go to the home page
+        </Link>
+      </div>
     </main>
   );
 }
 `;
-}
 
 export const NEXT_LOADING = `/** Streams while a route segment loads; announced to screen readers. */
 export default function Loading() {
@@ -81,7 +116,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 }
 `;
 
-/** Printed, not written: next.config is the user's file and StackSeal never edits it. */
+/** Printed when next.config does not have the scaffolder's shape and cannot be edited safely. */
 export const NEXT_HEADERS_SNIPPET = `// next.config.ts: add security headers (checked by SEC006).
 // The CSP starts in report-only mode so it cannot break the app. Next.js uses inline
 // scripts: enforce it with nonces (see the Next.js CSP guide) once violations are fixed.

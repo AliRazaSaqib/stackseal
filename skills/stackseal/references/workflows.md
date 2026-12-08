@@ -3,6 +3,7 @@
 ## Contents
 
 - Build (new app or feature)
+- Existing codebase
 - Bootstrap: see [bootstrap.md](bootstrap.md)
 - Audit and Ship
 - Review (PR or change set)
@@ -23,6 +24,16 @@
 9. **Deliver** in plain language: what was built, the decisions and why, the evidence (each check, its label and result), the gate status, and the remaining risks and unverified items with who should act on them. Tick the items of the before-launch checklist in `docs/architecture.md` only when they were verified.
 
 Write a short implementation plan with acceptance criteria before writing code, and get the user's agreement on it.
+
+## Existing codebase
+
+Work the way the codebase already works; a non-technical user should never have to explain its conventions.
+
+1. **Learn it** before the first change: `stackseal dna` (libraries by role, UI kit or shadcn/ui, component naming, role folders, components with their props and how often they are used), `stackseal detect`, `docs/architecture.md` and `.stackseal/decisions.json` if they exist, then read the files nearest the change: similar components, hooks or composables, services, schemas, the state and API patterns, error handling and tests.
+2. **Map the request** onto what exists: which feature folder owns it, which components, hooks and services it reuses or extends, which contracts (props, API shapes, routes) it touches. `stackseal impact <file>` lists the consumers of anything you change.
+3. **Implement consistently**: same libraries, folder layout, naming, CSS approach and tokens, state and data-fetching patterns, error handling and test style. Never introduce a second library, design system or pattern for a job that is already done, or a dependency the change does not need. Keep public contracts backward compatible.
+4. **Improve, do not replicate, weaknesses** within the change's scope: validate the input you touch, add the missing authorization check, replace a colour literal with a token. Mention larger problems you saw (with `stackseal audit` evidence) instead of fixing them unasked.
+5. **Verify** with `stackseal audit --changed`, then the project's own lint, typecheck, tests and build (with approval, rule 3). Record conventions the user confirms with `stackseal decision add`.
 
 ## Audit and Ship
 

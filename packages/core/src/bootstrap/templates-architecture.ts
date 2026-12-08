@@ -17,7 +17,8 @@ export type ReadmeId =
   | "constants"
   | "pages"
   | "layouts"
-  | "tests";
+  | "tests"
+  | "utilities";
 
 const FEATURE_TREE: Record<Framework, string> = {
   react: `features/<feature>/
@@ -161,6 +162,15 @@ const TEXT: Record<ReadmeId, (f: Framework) => string[]> = {
     "",
     "Shells shared by several pages: header, navigation, footer. A private layout wraps the signed-in screens and redirects signed-out visitors (the API still authorizes every request).",
   ],
+  utilities: (f) => [
+    "# lib",
+    "",
+    "Framework-level code shared by the whole app: the API client, error types, the logger and small pure utilities (formatting, dates, class names).",
+    "",
+    "- Utilities are pure functions with tests, named for what they do (`formatCurrency`, not `helpers`).",
+    `- Nothing here imports features or ${f === "nuxt" ? "components" : "`components/`"}: dependencies point inward.`,
+    "- Before adding a utility, search for one; prefer the platform (`Intl`, `URL`, `structuredClone`) over a new dependency.",
+  ],
   tests: (f) => [
     "# Tests",
     "",
@@ -177,6 +187,42 @@ const TEXT: Record<ReadmeId, (f: Framework) => string[]> = {
 
 export function readme(id: ReadmeId, framework: Framework): string {
   return TEXT[id](framework).join("\n") + "\n";
+}
+
+const UI_NAMING: Record<Framework, string> = {
+  react: "`Button.tsx` with `Button.module.css`, exported from `index.ts`",
+  nextjs:
+    "`Button.tsx` with `Button.module.css`, exported from `index.ts`; Server Components unless the component needs state or events",
+  vue: '`BaseButton.vue` (`<script setup lang="ts">`, scoped styles)',
+  nuxt: "`BaseButton.vue`, auto-imported by Nuxt (`<BaseButton>`)",
+  angular: "`button/button.ts`, a standalone component with signal inputs and OnPush",
+};
+
+/** README for the shared UI folder: components are added when a feature needs them. */
+export function uiReadme(framework: Framework, tokenFile: string, shadcn: boolean): string {
+  return [
+    "# Shared UI",
+    "",
+    "Reusable building blocks used by more than one feature: buttons, form fields, cards, dialogs, alerts.",
+    "",
+    "Components are added here when a feature needs them, not in advance:",
+    "",
+    "1. Search this folder and the features for a component that already does the job. Reuse it, configure it, or extend it with an optional prop or a variant.",
+    "2. A component used by one feature stays in that feature (`features/<feature>/components/`). Move it here when a second feature needs it.",
+    shadcn
+      ? "3. This project uses shadcn/ui: add primitives with `npx shadcn@latest add <component>` (they are written here), then compose them."
+      : "3. For a common primitive, `npx stackseal add <button|text-field|card|alert|empty-state>` writes a token-based, accessible version here (it skips one that already exists).",
+    "",
+    "Every component:",
+    "",
+    `- takes its colours, type, spacing, radii and motion from \`${tokenFile}\` through \`var(--token)\`, never literals;`,
+    "- uses native elements with labels, visible focus and keyboard support;",
+    "- has typed props; new props are optional so existing callers keep working;",
+    "- stays under 250 lines and holds no data fetching or business logic (pass data in through props).",
+    "",
+    `Naming: ${UI_NAMING[framework]}.`,
+    "",
+  ].join("\n");
 }
 
 export const ERRORS = `/** An HTTP error from the API layer. The body is kept for logs and never shown to users. */
@@ -261,12 +307,7 @@ export const env = {
 `;
 }
 
-export function LOGGER(framework: Framework): string {
-  const production = framework === "nuxt" ? "!import.meta.dev" : "env.isProduction";
-  return `${framework === "nuxt" ? "" : 'import { env } from "../config/env";\n\n'}type Level = "debug" | "info" | "warn" | "error";
-type Context = Record<string, unknown>;
-
-/** Keys whose values never reach a log: credentials and personal data (PRV001). */
+const REDACT = `/** Keys whose values never reach a log: credentials and personal data (PRV001). */
 const SENSITIVE = /pass(word)?|secret|token|authorization|cookie|api.?key|session|card|cvv|ssn|email|phone/i;
 
 function redact(value: unknown, depth = 0): unknown {
@@ -279,7 +320,14 @@ function redact(value: unknown, depth = 0): unknown {
       SENSITIVE.test(key) ? "[redacted]" : redact(item, depth + 1),
     ]),
   );
-}
+}`;
+
+export function LOGGER(framework: Framework): string {
+  const production = framework === "nuxt" ? "!import.meta.dev" : "env.isProduction";
+  return `${framework === "nuxt" ? "" : 'import { env } from "../config/env";\n\n'}type Level = "debug" | "info" | "warn" | "error";
+type Context = Record<string, unknown>;
+
+${REDACT}
 
 function write(level: Level, message: string, context?: Context): void {
   if (level === "debug" && ${production}) return;
@@ -309,8 +357,72 @@ export const apiErrorInterceptor: HttpInterceptorFn = (request, next) =>
   next(request).pipe(
     catchError((error: unknown) => {
       const status = error instanceof HttpErrorResponse ? error.status : "network";
-      console.error(\`API \${request.method} \${request.url} failed (\${status})\`);
+      const url = request.url.split("?")[0];
+      console.error(\`API \${request.method} \${url} failed (\${status})\`);
       return throwError(() => error);
     }),
   );
 `;
+
+/** Angular: an injectable logger (v20+ names drop the `.service` suffix). */
+export function angularLogger(major: number): { file: string; className: string; content: string } {
+  const modern = major >= 20;
+  const className = modern ? "Logger" : "LoggerService";
+  return {
+    file: modern ? "logger.ts" : "logger.service.ts",
+    className,
+    content: `import { Injectable, isDevMode } from "@angular/core";
+
+type Level = "debug" | "info" | "warn" | "error";
+type Context = Record<string, unknown>;
+
+${REDACT}
+
+/** The app's logger. Context values are redacted by key name; never log raw request bodies. */
+@Injectable({ providedIn: "root" })
+export class ${className} {
+  debug(message: string, context?: Context): void {
+    if (isDevMode()) this.write("debug", message, context);
+  }
+
+  info(message: string, context?: Context): void {
+    this.write("info", message, context);
+  }
+
+  warn(message: string, context?: Context): void {
+    this.write("warn", message, context);
+  }
+
+  error(message: string, context?: Context): void {
+    this.write("error", message, context);
+  }
+
+  private write(level: Level, message: string, context?: Context): void {
+    if (context === undefined) console[level](message);
+    else console[level](message, redact(context));
+  }
+}
+`,
+  };
+}
+
+/** Angular: the framework's ErrorHandler hook, logging through the redacting logger. */
+export function angularErrorHandler(logger: { file: string; className: string }): string {
+  return `import { ErrorHandler, Injectable, inject } from "@angular/core";
+import { ${logger.className} } from "../logging/${logger.file.replace(/\.ts$/, "")}";
+
+/**
+ * Receives every uncaught error (Angular forwards them here). Logs a redacted
+ * summary; users see the page's own error state, never error details.
+ * Register in app.config.ts: { provide: ErrorHandler, useClass: GlobalErrorHandler }.
+ */
+@Injectable()
+export class GlobalErrorHandler implements ErrorHandler {
+  private readonly logger = inject(${logger.className});
+
+  handleError(error: unknown): void {
+    this.logger.error("Unhandled error", { error });
+  }
+}
+`;
+}

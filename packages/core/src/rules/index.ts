@@ -20,6 +20,8 @@ import {
   securityHeaders,
 } from "./security.ts";
 import { gitleaks, osvScanner, semgrep } from "./external.ts";
+import { serverEntryAuthentication } from "./authorization.ts";
+import { vueAngularComponentLength } from "./component-size.ts";
 import {
   expressSecurityHeaders,
   nosqlInjection,
@@ -66,12 +68,14 @@ export const RULES: readonly Rule[] = [
   expressSecurityHeaders,
   containerUser,
   containerSecrets,
+  serverEntryAuthentication,
   gitleaks,
   semgrep,
   importCycles,
   clientServerBoundary,
   importBoundaries,
   componentLength,
+  vueAngularComponentLength,
   componentComplexity,
   clientBoundarySize,
   duplicateImplementations,

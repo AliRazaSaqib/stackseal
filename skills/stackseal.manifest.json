@@ -5,7 +5,7 @@
   "files": [
     {
       "path": "SKILL.md",
-      "sha256": "daad5f0b98a15b956e0a85e20d0dd37a71541b8ca9926f09f6b7ca13e3404690"
+      "sha256": "e418f30cb07b514e22f5aac15c0f1244011c62fee47d10ffb7c9e83bc16fba03"
     },
     {
       "path": "assets/deploy/Dockerfile.node",
@@ -41,11 +41,11 @@
     },
     {
       "path": "references/bootstrap.md",
-      "sha256": "7751b64527c6c3896064c9e262496f1aff4ed8d9ddf4912d2bdf123ab8f6dc4e"
+      "sha256": "764c151733fc21ed1eaa4378677f8370a3662bf8ca4517203603e157e230e40e"
     },
     {
       "path": "references/cli.md",
-      "sha256": "0389ad0a6ba02daac9ace67373b0a55d99e03f28585054fa456d005364880630"
+      "sha256": "cc14f2f7fc429199055130cb6eed9f031794aed2305e9c509719b4ae2e2b646c"
     },
     {
       "path": "references/deployment.md",
@@ -53,7 +53,7 @@
     },
     {
       "path": "references/design-system.md",
-      "sha256": "3c79d48b9a26556c79363441595206b063477402515c45f2b357e7be31363687"
+      "sha256": "f31e533ffeae579badd9cac2e2f8032e54788c6dcc4a74b2904efd9354674366"
     },
     {
       "path": "references/framework-angular.md",
@@ -81,15 +81,15 @@
     },
     {
       "path": "references/react-reuse-first.md",
-      "sha256": "e8b93564ebe22b8f2465598112892f25df7bd70dc43cb8c743aaaf8ab5bf0850"
+      "sha256": "c9087b8a13fc27e6ecae5b721c966bfdc7b656b0c30079264cd5890d5d86174c"
     },
     {
       "path": "references/rules.md",
-      "sha256": "7bd785709724941809fb723fe10549a2a05aeeb1a0c4f3ad9b4268d329db10d7"
+      "sha256": "cb283b0450cd7e845c264a85a6100cd9d97ba37f9cf5598e9d68b3d88788c51e"
     },
     {
       "path": "references/security.md",
-      "sha256": "192399171d64a8a570f91594cccd2830cb9231bd572f5671684a6b3b8f31530b"
+      "sha256": "6c00d99e798ecc004a294e394125ef6cee2402b193781ef0d2cd6690dda1c7b4"
     },
     {
       "path": "references/seo.md",
@@ -97,7 +97,7 @@
     },
     {
       "path": "references/workflows.md",
-      "sha256": "badb544efcc09dcb6f5fbea1f400e5e60f215edb5cd9fad9ac3d2b29ccead6e5"
+      "sha256": "16e550f7157633711a6ec76c26714f632b2c7f7a3505175f323029381c399f4a"
     }
   ]
 }

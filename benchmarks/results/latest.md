@@ -1,8 +1,8 @@
 # StackSeal fixture benchmark
 
-Generated 2026-12-07T19:28:23.244Z · StackSeal 0.1.0 · Node v24.18.0 · darwin-arm64. Regenerate with `node benchmarks/run.ts`.
+Generated 2026-12-08T12:18:07.168Z · StackSeal 0.2.0 · Node v24.18.0 · darwin-arm64. Regenerate with `node benchmarks/run.ts`.
 
-Overall: precision **100.0%** (54 true, 0 false positives), recall **100.0%** on in-scope issues, **96.4%** including 2 known gap(s). 13 trap(s) checked.
+Overall: precision **100.0%** (55 true, 0 false positives), recall **100.0%** on in-scope issues, **98.2%** including 1 known gap(s). 13 trap(s) checked.
 
 | Category | TP | FP | FN | Gaps | Precision | Recall | Recall incl. gaps |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -12,14 +12,13 @@ Overall: precision **100.0%** (54 true, 0 false positives), recall **100.0%** on
 | design | 9 | 0 | 0 | 1 | 100.0% | 100.0% | 90.0% |
 | performance | 1 | 0 | 0 | 0 | 100.0% | 100.0% | 100.0% |
 | privacy | 1 | 0 | 0 | 0 | 100.0% | 100.0% | 100.0% |
-| security | 14 | 0 | 0 | 1 | 100.0% | 100.0% | 93.3% |
+| security | 15 | 0 | 0 | 0 | 100.0% | 100.0% | 100.0% |
 | seo | 14 | 0 | 0 | 0 | 100.0% | 100.0% | 100.0% |
 | testing | 4 | 0 | 0 | 0 | 100.0% | 100.0% | 100.0% |
 
 ## Misses and gaps
 
 - vue-vite: gap design src/App.vue: SCSS block defines $x: red; SCSS is reported as not analysed
-- nuxt: gap security server/api/stats.ts: API behind a private dashboard has no authorization check (authorization logic is not analysed)
 
 ## False positives
 
@@ -29,12 +28,12 @@ None.
 
 | Fixture | Files | Runs | Median ms |
 | --- | --- | --- | --- |
-| react-vite | 9 | 5 | 50 |
-| vue-vite | 5 | 5 | 46 |
-| nuxt | 8 | 5 | 46 |
-| angular | 6 | 5 | 44 |
-| next-clean | 17 | 5 | 48 |
-| node-api | 8 | 5 | 46 |
+| react-vite | 9 | 5 | 53 |
+| vue-vite | 5 | 5 | 50 |
+| nuxt | 8 | 5 | 52 |
+| angular | 6 | 5 | 50 |
+| next-clean | 17 | 5 | 52 |
+| node-api | 8 | 5 | 52 |
 
 ## Limitations
 

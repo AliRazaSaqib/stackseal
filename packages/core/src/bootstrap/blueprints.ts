@@ -1,4 +1,9 @@
-import { PROFILES, type ArchitectureProfile, type Blueprint } from "@stackseal/contracts";
+import {
+  PROFILES,
+  type ArchitectureProfile,
+  type Blueprint,
+  type Framework,
+} from "@stackseal/contracts";
 
 /** Shared UI components the bootstrap can create. Each blueprint picks the ones it needs. */
 export const COMPONENTS = ["button", "text-field", "card", "alert", "empty-state"] as const;
@@ -171,6 +176,22 @@ export const BLUEPRINT_SPECS: Record<Blueprint, BlueprintSpec> = {
 };
 
 /** Requirements that justify a larger profile (see references/architecture-profiles.md). */
+/**
+ * The blueprint's rendering advice for the stack: Next.js and Nuxt render on the
+ * server as the blueprint says; a client-rendered app (React, Vue, Angular) gets the
+ * equivalent it can actually do.
+ */
+export function renderingFor(framework: Framework, spec: BlueprintSpec): string {
+  if (framework === "nextjs" || framework === "nuxt") return spec.rendering;
+  const pages = spec.publicSite
+    ? "Prerender the public pages so they rank in search"
+    : "No page needs to rank in search";
+  const signedIn = spec.privateRoutes.length
+    ? "; signed-in screens load their data after sign-in from an API that checks the session on every request"
+    : "";
+  return `${pages}${signedIn}.`;
+}
+
 export const REQUIREMENTS = [
   "auth",
   "personal-data",

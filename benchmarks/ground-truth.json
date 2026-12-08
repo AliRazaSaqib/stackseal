@@ -199,6 +199,11 @@
           "why": "no security-header configuration"
         },
         {
+          "rule": "SEC013",
+          "file": "server/api/stats.ts",
+          "why": "API behind a private dashboard has no authentication check"
+        },
+        {
           "rule": "SEO002",
           "file": null,
           "why": "no robots.txt"
@@ -234,13 +239,7 @@
           "why": "no test script"
         }
       ],
-      "gaps": [
-        {
-          "category": "security",
-          "file": "server/api/stats.ts",
-          "why": "API behind a private dashboard has no authorization check (authorization logic is not analysed)"
-        }
-      ],
+      "gaps": [],
       "traps": []
     },
     "angular": {

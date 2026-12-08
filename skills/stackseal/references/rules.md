@@ -19,12 +19,14 @@ Confidence: **confirmed** findings are facts and can block the gate; **potential
 | [SEC010](#sec010) | security | low | potential | static | Express apps set security headers |
 | [SEC011](#sec011) | security | medium | potential | static | Containers run as a non-root user |
 | [SEC012](#sec012) | security | high | confirmed | static | No secrets are baked into container images |
+| [SEC013](#sec013) | security | medium | potential | static | Server entry points check authentication |
 | [EXT002](#ext002) | security | high | confirmed | external | Gitleaks scan |
 | [EXT003](#ext003) | security | high | confirmed | external | Semgrep scan |
 | [ARC001](#arc001) | architecture | medium | confirmed | static | No circular imports |
 | [ARC002](#arc002) | architecture | high | confirmed | static | Client components do not import server-only code |
 | [ARC003](#arc003) | architecture | medium | confirmed | static | Configured import boundaries are respected |
 | [ARC004](#arc004) | architecture | medium | confirmed | static | Components and component files stay within length limits |
+| [ARC009](#arc009) | architecture | medium | confirmed | static | Vue and Angular components stay within length limits |
 | [ARC005](#arc005) | architecture | low | potential | static | Components stay within complexity limits |
 | [ARC006](#arc006) | architecture | low | potential | static | Client boundaries are as small as practical |
 | [ARC007](#arc007) | architecture | low | potential | static | No duplicated components, hooks or utilities |
@@ -150,6 +152,14 @@ Reads Dockerfiles: ENV with a secret-looking name and a literal value (high, con
 
 **Fix:** Pass secrets at run time (platform secrets, `docker run --env-file` outside the image) or at build time with `RUN --mount=type=secret,id=...`. Add a .dockerignore that excludes `.env*`, `.git` and `node_modules`. Rotate any secret that was baked into a pushed image.
 
+## SEC013
+
+**Server entry points check authentication** · security · medium · v1
+
+In Next.js and Nuxt apps with private routes, a private app or an auth library: flags Server Actions (`"use server"` modules), App Router route handlers and Nuxt `server/api` and `server/routes` handlers whose code calls no session or permission check (`auth()`, `getServerSession`, `requireUser`, `requireUserSession`, `getUser`…, `event.context.user`, or an explicit 401/403 response). Writes (POST, PUT, PATCH, DELETE, actions, handlers that read a body) are medium; reads are low. Sign-in and sign-up flows, auth library routes, health checks and signature-verified webhooks are skipped, and a Nuxt server middleware that checks the session covers every handler. Heuristic: a check inside a called helper is not seen, and a check that is present may still be wrong.
+
+**Fix:** Check the session at the start of every Server Action, route handler and server handler (`const user = await requireUser()`), then authorize the specific record (`invoice.ownerId === user.id`), and deny by default. Hiding UI and middleware redirects are not authorization. For an endpoint that is intentionally public, record an exception with the reason.
+
 ## EXT002
 
 **Gitleaks scan** · security · high · v1
@@ -197,6 +207,14 @@ Enforces `architecture.boundaries` from stackseal.config.json (for example: feat
 Measures every module-scope React component and every file that defines components. Limits apply to meaningful lines (blank and comment-only lines are not counted, so documentation never pushes a component over). Defaults: preferred 250, maximum 300 per component, 400 per file; set them in `react.componentLength`. Generated files, tests and stories are skipped. Length is a maintainability signal, not proof of poor code.
 
 **Fix:** Split by responsibility: extract presentational sub-components, move data access and business logic into hooks or services, and move configuration out of the component. Do not compress formatting to pass. If the size is justified, record an exception with a reason, an owner and a review date.
+
+## ARC009
+
+**Vue and Angular components stay within length limits** · architecture · medium · v1
+
+Measures every Vue single-file component (script and template) and every Angular component (the `@Component` class plus its `templateUrl` template) in meaningful lines: blank lines, comments and `<style>` blocks are not counted. Uses the limits in `react.componentLength` (preferred 250, maximum 300). Tests and stories are skipped. Length is a maintainability signal, not proof of poor code.
+
+**Fix:** Split by responsibility: extract child components, move logic into composables (Vue) or services and signals (Angular), and keep data access out of the component. If the size is justified, record an exception with a reason, an owner and a review date.
 
 ## ARC005
 

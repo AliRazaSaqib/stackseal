@@ -3,7 +3,7 @@ import path from "node:path";
 import { StackSealConfig } from "@stackseal/contracts";
 import { describe, expect, it } from "vitest";
 import { analyze, planBootstrap, RULES, type BootstrapPlan } from "../src/index.ts";
-import { ciWorkflow } from "../src/bootstrap/architecture.ts";
+import { ciWorkflow } from "../src/bootstrap/ci.ts";
 import { ANGULAR_PKG, NEXT_PKG, NUXT_PKG, REACT_PKG, VUE_PKG, makeProject } from "./helpers.ts";
 
 const created = (plan: BootstrapPlan) =>
@@ -216,12 +216,15 @@ describe("bootstrap architecture", () => {
 });
 
 describe("ciWorkflow", () => {
+  const scripts = (...names: string[]) => Object.fromEntries(names.map((n) => [n, "x"]));
+
   it("runs only the scripts that exist, from the lockfile, with pinned actions", () => {
-    const yml = ciWorkflow("nextjs", "npm", ["lint", "build"], true)!;
+    const yml = ciWorkflow("nextjs", "npm", scripts("lint", "build"), true)!;
     expect(yml).toMatch(/run: npm ci/);
     expect(yml).toMatch(/run: npm run lint/);
     expect(yml).toMatch(/run: npm run build/);
     expect(yml).not.toMatch(/npm run test/);
+    expect(yml).not.toMatch(/git diff --exit-code/);
     expect(yml).toMatch(/npx --no-install stackseal gate/);
     expect(yml).toMatch(/permissions:\n {2}contents: read/);
     expect(yml).toMatch(/persist-credentials: false/);
@@ -229,11 +232,37 @@ describe("ciWorkflow", () => {
   });
 
   it("uses each framework's test command and never downloads the CLI", () => {
-    expect(ciWorkflow("vue", "pnpm", ["test:unit"], false)).toMatch(/pnpm run test:unit -- --run/);
-    expect(ciWorkflow("angular", "npm", ["test"], true)).toMatch(/npm run test -- --watch=false/);
-    const yarn = ciWorkflow("react", "yarn", ["test"], false)!;
+    expect(ciWorkflow("vue", "pnpm", scripts("test:unit"), false)).toMatch(
+      /pnpm run test:unit -- --run/,
+    );
+    expect(ciWorkflow("angular", "npm", scripts("test"), true)).toMatch(
+      /npm run test -- --watch=false/,
+    );
+    const yarn = ciWorkflow("react", "yarn", scripts("test"), false)!;
     expect(yarn.indexOf("corepack enable")).toBeLessThan(yarn.indexOf("setup-node"));
     expect(yarn).not.toMatch(/run: .*stackseal gate/);
-    expect(ciWorkflow("react", "bun", [], true)).toBeUndefined();
+    expect(ciWorkflow("react", "deno", {}, true)).toBeUndefined();
+  });
+
+  it("sets up bun with its own pinned action and frozen lockfile", () => {
+    const yml = ciWorkflow("react", "bun", scripts("build"), true)!;
+    expect(yml).toMatch(/oven-sh\/setup-bun@[0-9a-f]{40}/);
+    expect(yml).not.toMatch(/setup-node/);
+    expect(yml).toMatch(/run: bun install --frozen-lockfile/);
+    expect(yml).toMatch(/run: bun run build/);
+    expect(yml).toMatch(/run: bun run stackseal gate/);
+  });
+
+  it("fails CI when a lint script that auto-fixes changed files", () => {
+    const vue = ciWorkflow(
+      "vue",
+      "npm",
+      { lint: "run-s lint:*", "lint:eslint": "eslint . --fix" },
+      true,
+    )!;
+    expect(vue).toMatch(
+      /run: npm run lint\n {6}- name: Fail if lint changed files\n {8}run: git diff --exit-code/,
+    );
+    expect(ciWorkflow("react", "npm", { lint: "eslint ." }, true)).not.toMatch(/git diff/);
   });
 });
