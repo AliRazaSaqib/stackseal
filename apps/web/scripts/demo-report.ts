@@ -1,6 +1,7 @@
 // Regenerates the viewer's demo reports from a REAL run of the built CLI:
 // fixtures/react-vite as-is ("before"), then the same copy after a scripted fix
-// ("after"). Usage: pnpm build (root) && pnpm --filter @stackseal/web demo:report
+// ("after"), plus a clean run of examples/nextjs for the landing hero.
+// Usage: pnpm build (root) && pnpm --filter @stackseal/web demo:report
 import { execFileSync } from "node:child_process";
 import { cpSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -39,6 +40,18 @@ patch("src/App.tsx", '  setTimeout("alert(1)", 10);\n', "");
 patch("src/App.tsx", "  eval(code);\n", "");
 patch("index.html", "<html>", '<html lang="en">');
 audit("react-vite-after.json");
+
+// The landing hero's report: the Next.js example as it is (a clean, real run).
+const example = execFileSync(
+  process.execPath,
+  [cli, "audit", "--root", path.join(repo, "examples/nextjs"), "--format", "json"],
+  { encoding: "utf8", env: { ...process.env, NO_COLOR: "1" } },
+);
+writeFileSync(
+  path.join(out, "nextjs-example.json"),
+  example.endsWith("\n") ? example : `${example}\n`,
+);
+console.log("wrote public/demo/nextjs-example.json");
 
 // The graph demo is this website's own import graph.
 const graph = execFileSync(

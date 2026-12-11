@@ -237,7 +237,27 @@
       transform: none;
     }
   }
+  /* Hero report: bars grow from the left, the score ring draws in. */
+  @keyframes grow {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: none;
+    }
+  }
+  @keyframes ring {
+    from {
+      stroke-dashoffset: var(--ring-length);
+    }
+  }
   @media (prefers-reduced-motion: no-preference) {
+    .animate-grow {
+      animation: grow 1s var(--ease-out-expo) both;
+    }
+    .animate-ring {
+      animation: ring 1.4s var(--ease-out-expo) 400ms both;
+    }
     .animate-enter {
       animation: enter var(--duration-slow) var(--ease-out-expo) both;
     }
@@ -255,6 +275,9 @@
     }
     .delay-4 {
       animation-delay: 320ms;
+    }
+    .delay-5 {
+      animation-delay: 700ms;
     }
   }
 

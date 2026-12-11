@@ -2,11 +2,11 @@
   "schemaVersion": 1,
   "tool": {
     "name": "stackseal",
-    "version": "0.1.0",
+    "version": "0.3.0",
     "node": "v24.18.0",
     "platform": "darwin-arm64"
   },
-  "generatedAt": "2026-12-07T19:34:45.990Z",
+  "generatedAt": "2026-12-11T10:57:09.213Z",
   "scope": {
     "root": "react-vite",
     "mode": "full",
@@ -63,7 +63,7 @@
       "suppressed": [],
       "remediation": "Revoke and rotate the credential first: it must be treated as leaked. Then load it from the environment or a secret manager, and purge it from git history if it was committed.",
       "docs": "https://github.com/AliRazaSaqib/stackseal/blob/main/docs/rules.md#sec003",
-      "durationMs": 1.72
+      "durationMs": 1.86
     },
     {
       "ruleId": "SEC004",
@@ -78,7 +78,7 @@
       "suppressed": [],
       "remediation": "`git rm --cached <file>`, add `.env*.local` (and `.env` if it holds secrets) to .gitignore, rotate anything it contained, and keep a value-free `.env.example`.",
       "docs": "https://github.com/AliRazaSaqib/stackseal/blob/main/docs/rules.md#sec004",
-      "durationMs": 16.73
+      "durationMs": 20.43
     },
     {
       "ruleId": "SEC005",
@@ -132,7 +132,7 @@
       "suppressed": [],
       "remediation": "Render text instead of HTML. If HTML is required, sanitise it with a maintained sanitiser (DOMPurify) at the sink, and add a CSP. Never bypass Angular's sanitiser for user-influenced data.",
       "docs": "https://github.com/AliRazaSaqib/stackseal/blob/main/docs/rules.md#sec001",
-      "durationMs": 136.05
+      "durationMs": 140.4
     },
     {
       "ruleId": "SEC002",
@@ -173,7 +173,7 @@
       "suppressed": [],
       "remediation": "Replace with explicit logic, a lookup table or JSON.parse. Pass functions, not strings, to timers. A strict CSP without 'unsafe-eval' blocks these at runtime.",
       "docs": "https://github.com/AliRazaSaqib/stackseal/blob/main/docs/rules.md#sec002",
-      "durationMs": 7.59
+      "durationMs": 7.71
     },
     {
       "ruleId": "SEC006",
@@ -188,7 +188,7 @@
       "suppressed": [],
       "remediation": "Configure CSP, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `frame-ancestors` (or X-Frame-Options), `Permissions-Policy`, and HSTS on HTTPS. Test in report-only mode before enforcing CSP.",
       "docs": "https://github.com/AliRazaSaqib/stackseal/blob/main/docs/rules.md#sec006",
-      "durationMs": 0.02
+      "durationMs": 0.03
     },
     {
       "ruleId": "SEC007",
@@ -203,7 +203,7 @@
       "suppressed": [],
       "remediation": "Set the headers in the framework config, middleware/proxy or the host (see SEC006). Roll out CSP in report-only mode first.",
       "docs": "https://github.com/AliRazaSaqib/stackseal/blob/main/docs/rules.md#sec007",
-      "durationMs": 0.07
+      "durationMs": 0.08
     },
     {
       "ruleId": "SEC008",
@@ -217,7 +217,7 @@
       "suppressed": [],
       "remediation": "Use parameters: Prisma `$queryRaw` tagged templates or `Prisma.sql`, `pool.query('… WHERE id = $1', [id])`, Drizzle `sql` templates, or the query builder. Identifiers that cannot be parameterised (column names) must come from an allow-list.",
       "docs": "https://github.com/AliRazaSaqib/stackseal/blob/main/docs/rules.md#sec008",
-      "durationMs": 0.51
+      "durationMs": 0.53
     },
     {
       "ruleId": "SEC009",
@@ -232,7 +232,7 @@
       "suppressed": [],
       "remediation": "Validate the request with a schema (Zod, Valibot, class-validator) and build the filter from named fields: `User.findOne({ email: String(body.email) })`. Remove `$where`; use query operators. For Mongoose, `mongoose.set('sanitizeFilter', true)` adds a safety net.",
       "docs": "https://github.com/AliRazaSaqib/stackseal/blob/main/docs/rules.md#sec009",
-      "durationMs": 0.03
+      "durationMs": 0.02
     },
     {
       "ruleId": "SEC010",
@@ -262,7 +262,7 @@
       "suppressed": [],
       "remediation": "Add a user and switch to it in the final stage: `USER node` on official Node images, or `RUN addgroup -S app && adduser -S app -G app` then `USER app`. Keep files the app does not write owned by root.",
       "docs": "https://github.com/AliRazaSaqib/stackseal/blob/main/docs/rules.md#sec011",
-      "durationMs": 0.12
+      "durationMs": 0.11
     },
     {
       "ruleId": "SEC012",
@@ -280,6 +280,21 @@
       "durationMs": 0
     },
     {
+      "ruleId": "SEC013",
+      "ruleVersion": 1,
+      "title": "Server entry points check authentication",
+      "category": "security",
+      "severity": "medium",
+      "evidenceKind": "static",
+      "status": "not_applicable",
+      "reason": "Only applies to Next.js and Nuxt server code",
+      "findings": [],
+      "suppressed": [],
+      "remediation": "Check the session at the start of every Server Action, route handler and server handler (`const user = await requireUser()`), then authorize the specific record (`invoice.ownerId === user.id`), and deny by default. Hiding UI and middleware redirects are not authorization. For an endpoint that is intentionally public, record an exception with the reason.",
+      "docs": "https://github.com/AliRazaSaqib/stackseal/blob/main/docs/rules.md#sec013",
+      "durationMs": 0.01
+    },
+    {
       "ruleId": "EXT002",
       "ruleVersion": 1,
       "title": "Gitleaks scan",
@@ -292,7 +307,7 @@
       "suppressed": [],
       "remediation": "Install Gitleaks from https://github.com/gitleaks/gitleaks (verify the release signature), then run: gitleaks git --redact .",
       "docs": "https://github.com/AliRazaSaqib/stackseal/blob/main/docs/rules.md#ext002",
-      "durationMs": 2.11
+      "durationMs": 2.63
     },
     {
       "ruleId": "EXT003",
@@ -307,7 +322,7 @@
       "suppressed": [],
       "remediation": "Install Semgrep from https://semgrep.dev/docs/getting-started/ (verify the release signature), then run: semgrep scan --config p/default --metrics=off",
       "docs": "https://github.com/AliRazaSaqib/stackseal/blob/main/docs/rules.md#ext003",
-      "durationMs": 0.82
+      "durationMs": 2.8
     },
     {
       "ruleId": "ARC001",
@@ -334,7 +349,7 @@
       "suppressed": [],
       "remediation": "Break the cycle: move the shared code into a third module both sides import, invert the dependency with an interface, or merge modules that are really one unit.",
       "docs": "https://github.com/AliRazaSaqib/stackseal/blob/main/docs/rules.md#arc001",
-      "durationMs": 0.81
+      "durationMs": 0.83
     },
     {
       "ruleId": "ARC002",
@@ -386,7 +401,22 @@
         "componentsOverMax": 0,
         "largestComponent": "src/App.tsx:App"
       },
-      "durationMs": 1.26
+      "durationMs": 1.28
+    },
+    {
+      "ruleId": "ARC009",
+      "ruleVersion": 1,
+      "title": "Vue and Angular components stay within length limits",
+      "category": "architecture",
+      "severity": "medium",
+      "evidenceKind": "static",
+      "status": "not_applicable",
+      "reason": "Only applies to Vue, Nuxt and Angular projects",
+      "findings": [],
+      "suppressed": [],
+      "remediation": "Split by responsibility: extract child components, move logic into composables (Vue) or services and signals (Angular), and keep data access out of the component. If the size is justified, record an exception with a reason, an owner and a review date.",
+      "docs": "https://github.com/AliRazaSaqib/stackseal/blob/main/docs/rules.md#arc009",
+      "durationMs": 0.01
     },
     {
       "ruleId": "ARC005",
@@ -404,7 +434,7 @@
         "maxCyclomaticComplexity": 1,
         "maxJsxDepth": 2
       },
-      "durationMs": 0.07
+      "durationMs": 0.06
     },
     {
       "ruleId": "ARC006",
@@ -499,7 +529,7 @@
       "suppressed": [],
       "remediation": "Define the colour once as a token in the global token file (e.g. `--color-danger: oklch(...)`) and reference it with `var(--color-danger)` or the mapped utility class.",
       "docs": "https://github.com/AliRazaSaqib/stackseal/blob/main/docs/rules.md#dsn001",
-      "durationMs": 16.46
+      "durationMs": 21.03
     },
     {
       "ruleId": "DSN002",
@@ -513,7 +543,7 @@
       "suppressed": [],
       "remediation": "Consolidate colour tokens into a single global stylesheet and list it in `design.tokenFiles`.",
       "docs": "https://github.com/AliRazaSaqib/stackseal/blob/main/docs/rules.md#dsn002",
-      "durationMs": 0.44
+      "durationMs": 0.41
     },
     {
       "ruleId": "DSN003",
@@ -552,7 +582,7 @@
       "suppressed": [],
       "remediation": "Use a token-backed utility (`bg-surface`) or `var(--token)`. If the colour is truly data-driven (a chart series from an API), keep it dynamic and document the exception.",
       "docs": "https://github.com/AliRazaSaqib/stackseal/blob/main/docs/rules.md#dsn003",
-      "durationMs": 0.88
+      "durationMs": 0.86
     },
     {
       "ruleId": "SEO001",
@@ -589,7 +619,7 @@
       "suppressed": [],
       "remediation": "Next: `export const metadata: Metadata = { title: { default, template }, description }` in app/layout. Nuxt: `useSeoMeta` in app.vue or `app.head` in nuxt.config. SPA: set <title> and <meta name=\"description\"> in index.html, and consider prerendering public routes.",
       "docs": "https://github.com/AliRazaSaqib/stackseal/blob/main/docs/rules.md#seo001",
-      "durationMs": 0.18
+      "durationMs": 0.16
     },
     {
       "ruleId": "SEO002",
@@ -611,7 +641,7 @@
       "suppressed": [],
       "remediation": "Next.js: add app/robots.ts (MetadataRoute.Robots). Others: add public/robots.txt with a Sitemap: line. Disallow private areas only as a crawl hint; protect them with authorization.",
       "docs": "https://github.com/AliRazaSaqib/stackseal/blob/main/docs/rules.md#seo002",
-      "durationMs": 0.33
+      "durationMs": 0.32
     },
     {
       "ruleId": "SEO003",
@@ -633,7 +663,7 @@
       "suppressed": [],
       "remediation": "Next.js: add app/sitemap.ts (MetadataRoute.Sitemap) listing canonical public URLs. Nuxt: @nuxtjs/sitemap. Others: generate public/sitemap.xml at build time.",
       "docs": "https://github.com/AliRazaSaqib/stackseal/blob/main/docs/rules.md#seo003",
-      "durationMs": 0.34
+      "durationMs": 0.33
     },
     {
       "ruleId": "SEO004",
@@ -735,7 +765,7 @@
       "suppressed": [],
       "remediation": "Add a concise `alt` describing the image's purpose, or `alt=\"\"` if it is purely decorative.",
       "docs": "https://github.com/AliRazaSaqib/stackseal/blob/main/docs/rules.md#acc001",
-      "durationMs": 0.27
+      "durationMs": 0.21
     },
     {
       "ruleId": "ACC002",
@@ -787,7 +817,7 @@
       "suppressed": [],
       "remediation": "Use tabindex=\"0\" to make an element focusable in document order, or -1 for programmatic focus. Fix order by reordering the DOM.",
       "docs": "https://github.com/AliRazaSaqib/stackseal/blob/main/docs/rules.md#acc003",
-      "durationMs": 0.21
+      "durationMs": 0.19
     },
     {
       "ruleId": "ACC004",
@@ -802,7 +832,7 @@
       "suppressed": [],
       "remediation": "Fix each violation using the linked axe guidance, then re-run. Prefer native elements and labels over ARIA patches.",
       "docs": "https://github.com/AliRazaSaqib/stackseal/blob/main/docs/rules.md#acc004",
-      "durationMs": 0.06
+      "durationMs": 0.07
     },
     {
       "ruleId": "PRF002",
@@ -817,7 +847,7 @@
       "suppressed": [],
       "remediation": "Split routes and heavy widgets with dynamic import, load optional features on interaction, drop unused dependencies, prefer server rendering for static content, and check your framework's bundle analyser.",
       "docs": "https://github.com/AliRazaSaqib/stackseal/blob/main/docs/rules.md#prf002",
-      "durationMs": 1.54
+      "durationMs": 1.85
     },
     {
       "ruleId": "PRF001",
@@ -832,7 +862,7 @@
       "suppressed": [],
       "remediation": "Server-render the LCP element, size images and give the hero image priority, self-host and subset fonts, split and defer client JavaScript, and reserve space for late content.",
       "docs": "https://github.com/AliRazaSaqib/stackseal/blob/main/docs/rules.md#prf001",
-      "durationMs": 0.09
+      "durationMs": 0.15
     },
     {
       "ruleId": "PRF003",
@@ -869,7 +899,7 @@
       "suppressed": [],
       "remediation": "Pick one package manager, set `packageManager` in package.json, commit its lockfile and delete the others. Use `--frozen-lockfile` / `npm ci` in CI.",
       "docs": "https://github.com/AliRazaSaqib/stackseal/blob/main/docs/rules.md#dep001",
-      "durationMs": 0.05
+      "durationMs": 0.08
     },
     {
       "ruleId": "DEP002",
@@ -906,7 +936,7 @@
       "suppressed": [],
       "remediation": "Use a semver range or exact version from the registry. For forks, publish to a scoped package or vendor the code with a reviewed commit.",
       "docs": "https://github.com/AliRazaSaqib/stackseal/blob/main/docs/rules.md#dep002",
-      "durationMs": 0.18
+      "durationMs": 0.24
     },
     {
       "ruleId": "DEP003",
@@ -936,7 +966,7 @@
       "suppressed": [],
       "remediation": "Install OSV-Scanner from https://google.github.io/osv-scanner/ (verify the release signature), then run: osv-scanner scan source -r .",
       "docs": "https://github.com/AliRazaSaqib/stackseal/blob/main/docs/rules.md#ext001",
-      "durationMs": 0.9
+      "durationMs": 1.58
     },
     {
       "ruleId": "TST001",
@@ -968,7 +998,7 @@
       "suppressed": [],
       "remediation": "Add a test runner suited to the framework (Vitest for Vite/Nuxt/Next, Angular's builder, Playwright for flows) with a `test` script, and run it in CI.",
       "docs": "https://github.com/AliRazaSaqib/stackseal/blob/main/docs/rules.md#tst001",
-      "durationMs": 0.05
+      "durationMs": 0.08
     },
     {
       "ruleId": "PRV001",
@@ -982,7 +1012,7 @@
       "suppressed": [],
       "remediation": "Log an identifier or an outcome instead of the value (`login failed for user 42`). Configure logger redaction (pino `redact`, winston format) for request objects, and never log whole request bodies or headers in production.",
       "docs": "https://github.com/AliRazaSaqib/stackseal/blob/main/docs/rules.md#prv001",
-      "durationMs": 0.12
+      "durationMs": 0.14
     }
   ],
   "scores": {
@@ -996,7 +1026,7 @@
         "confidence": "high",
         "counts": {
           "failed": 1,
-          "not_applicable": 4,
+          "not_applicable": 5,
           "passed": 3
         }
       },
@@ -1019,7 +1049,7 @@
           "passed": 2,
           "unavailable": 3,
           "warning": 3,
-          "not_applicable": 5,
+          "not_applicable": 6,
           "skipped": 1
         }
       },

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { HeroReport } from "./hero-report";
 
 export function Hero() {
   return (
@@ -28,27 +29,11 @@ export function Hero() {
         </div>
 
         <figure className="relative mt-16">
-          <div className="animate-fade delay-4 rounded-2xl border border-border bg-surface/60 p-2 shadow-lift backdrop-blur">
-            {/* eslint-disable-next-line @next/next/no-img-element -- static export, pre-sized screenshots */}
-            <img
-              src="/images/viewer-light.webp"
-              alt="The StackSeal report viewer showing a demo report: a Ready with warnings gate, an overall score and a bar chart of category scores."
-              width={2304}
-              height={1120}
-              fetchPriority="high"
-              className="only-light h-auto w-full rounded-xl border border-border [mask-image:linear-gradient(to_bottom,black_75%,transparent)]"
-            />
-            {/* eslint-disable-next-line @next/next/no-img-element -- static export, pre-sized screenshots */}
-            <img
-              src="/images/viewer-dark.webp"
-              alt="The StackSeal report viewer showing a demo report: a Ready with warnings gate, an overall score and a bar chart of category scores."
-              width={2304}
-              height={1120}
-              className="only-dark h-auto w-full rounded-xl border border-border [mask-image:linear-gradient(to_bottom,black_75%,transparent)]"
-            />
-          </div>
-          <figcaption className="mt-3 text-center text-xs text-muted-foreground">
-            The local report viewer, opened on the demo report of a test fixture.
+          <HeroReport />
+          <figcaption className="mt-5 text-center text-xs text-muted-foreground xl:mt-16">
+            A real report: <code className="font-mono">stackseal audit</code> on the Next.js example
+            in this repository. Performance needs a build, so it shows as not measured, not as a
+            pass.
           </figcaption>
         </figure>
       </div>
