@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-07T19:34:46.869Z",
+  "generatedAt": "2026-12-11T10:57:10.499Z",
   "root": "web",
   "truncated": false,
   "nodes": [
@@ -274,9 +274,24 @@
       "opaqueDynamic": false
     },
     {
+      "id": "components/landing/hero-report.tsx",
+      "kind": "module",
+      "imports": 3,
+      "importedBy": 1,
+      "external": [
+        "@stackseal/contracts",
+        "lucide-react",
+        "react"
+      ],
+      "unresolved": [
+        "@/public/demo/nextjs-example.json"
+      ],
+      "opaqueDynamic": false
+    },
+    {
       "id": "components/landing/hero.tsx",
       "kind": "module",
-      "imports": 1,
+      "imports": 2,
       "importedBy": 1,
       "external": [
         "lucide-react",
@@ -392,7 +407,7 @@
       "id": "components/ui/badge.tsx",
       "kind": "module",
       "imports": 1,
-      "importedBy": 5,
+      "importedBy": 6,
       "external": [
         "class-variance-authority",
         "react"
@@ -526,7 +541,7 @@
       "id": "components/viewer/labels.ts",
       "kind": "module",
       "imports": 0,
-      "importedBy": 4,
+      "importedBy": 5,
       "external": [
         "@stackseal/contracts"
       ],
@@ -594,6 +609,7 @@
         "../../../skills/stackseal/references/cli.md",
         "../../../docs/configuration.md",
         "../../../skills/stackseal/references/workflows.md",
+        "../../../skills/stackseal/references/bootstrap.md",
         "../../../skills/stackseal/references/architecture-profiles.md",
         "../../../skills/stackseal/references/security.md",
         "../../../skills/stackseal/references/seo.md",
@@ -711,7 +727,7 @@
       "id": "lib/utils.ts",
       "kind": "module",
       "imports": 0,
-      "importedBy": 9,
+      "importedBy": 10,
       "external": [
         "clsx",
         "tailwind-merge"
@@ -1089,8 +1105,32 @@
       "dynamic": false
     },
     {
+      "from": "components/landing/hero-report.tsx",
+      "to": "components/ui/badge.tsx",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
+      "from": "components/landing/hero-report.tsx",
+      "to": "components/viewer/labels.ts",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
+      "from": "components/landing/hero-report.tsx",
+      "to": "lib/utils.ts",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
       "from": "components/landing/hero.tsx",
       "to": "components/ui/button.tsx",
+      "typeOnly": false,
+      "dynamic": false
+    },
+    {
+      "from": "components/landing/hero.tsx",
+      "to": "components/landing/hero-report.tsx",
       "typeOnly": false,
       "dynamic": false
     },
@@ -1468,15 +1508,15 @@
     },
     {
       "name": "react",
-      "importedBy": 19
+      "importedBy": 20
     },
     {
       "name": "lucide-react",
-      "importedBy": 15
+      "importedBy": 16
     },
     {
       "name": "@stackseal/contracts",
-      "importedBy": 12
+      "importedBy": 13
     },
     {
       "name": "recharts",
