@@ -50,18 +50,55 @@
       "additionalProperties": {
         "anyOf": [
           {
-            "type": "string",
-            "const": "off"
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "off"
+              },
+              {
+                "type": "string",
+                "enum": [
+                  "critical",
+                  "high",
+                  "medium",
+                  "low",
+                  "info"
+                ]
+              }
+            ]
           },
           {
-            "type": "string",
-            "enum": [
-              "critical",
-              "high",
-              "medium",
-              "low",
-              "info"
-            ]
+            "type": "object",
+            "properties": {
+              "level": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "const": "off"
+                  },
+                  {
+                    "type": "string",
+                    "enum": [
+                      "critical",
+                      "high",
+                      "medium",
+                      "low",
+                      "info"
+                    ]
+                  }
+                ]
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 10,
+                "maxLength": 1000
+              }
+            },
+            "required": [
+              "level",
+              "reason"
+            ],
+            "additionalProperties": false
           }
         ]
       }

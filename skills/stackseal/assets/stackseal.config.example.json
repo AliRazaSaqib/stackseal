@@ -20,7 +20,10 @@
     ]
   },
   "rules": {
-    "DSN001": "medium"
+    "DSN001": {
+      "level": "medium",
+      "reason": "Legacy marketing pages still use raw colours; token migration tracked in ISSUE-98"
+    }
   },
   "gate": {
     "failOn": "high",

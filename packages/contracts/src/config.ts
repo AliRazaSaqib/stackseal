@@ -5,14 +5,32 @@ import {
   Category,
   Framework,
   RuleId,
+  RuleLevel,
   Severity,
 } from "./primitives.ts";
 import { Exception } from "./finding.ts";
 
 export const CONFIG_SCHEMA_VERSION = 1;
 
-export const RuleSetting = z.union([z.literal("off"), Severity]);
+/**
+ * `"off"` or a severity, or the same with the reason recorded next to it:
+ * `{ "level": "medium", "reason": "..." }`. The reason is shown in every report.
+ */
+export const RuleSetting = z.union([
+  RuleLevel,
+  z
+    .object({
+      level: RuleLevel,
+      reason: z.string().min(10, "Explain why: at least 10 characters").max(1000),
+    })
+    .strict(),
+]);
 export type RuleSetting = z.infer<typeof RuleSetting>;
+
+/** The level and, when recorded, the reason of a rule setting in either form. */
+export function ruleSetting(setting: RuleSetting): { level: RuleLevel; reason?: string } {
+  return typeof setting === "string" ? { level: setting } : setting;
+}
 
 export const BoundaryRule = z.object({
   /** Files matching this glob ... */

@@ -6,7 +6,7 @@
 | ------------------------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `profile`                 | `standard`                                                                              | `minimal`, `mvp`, `standard` or `enterprise`; sets the default gate threshold                                                                                                                                                                     |
 | `include` / `exclude`     | `[]`                                                                                    | Globs. `include` replaces the default `**/*`; `exclude` adds to the built-in ignores (`node_modules`, build output, caches)                                                                                                                       |
-| `rules`                   | `{}`                                                                                    | `{ "SEC006": "off" }` disables a rule (reported as skipped); `{ "DSN001": "medium" }` re-grades its findings                                                                                                                                      |
+| `rules`                   | `{}`                                                                                    | `{ "SEC006": "off" }` disables a rule (reported as skipped); `{ "DSN001": "medium" }` re-grades its findings. Either can record why: `{ "DSN001": { "level": "medium", "reason": "..." } }` (reason ≥ 10 chars), shown in every report            |
 | `routes.publicSite`       | `true`                                                                                  | `false` makes the SEO rules not applicable (an app with no public pages)                                                                                                                                                                          |
 | `routes.private`          | `[]`                                                                                    | Route globs that must not be indexed (SEO005), e.g. `"/dashboard/**"`                                                                                                                                                                             |
 | `design.tokenFiles`       | `[]`                                                                                    | Stylesheets allowed to define colour tokens; auto-detected when empty                                                                                                                                                                             |
@@ -27,7 +27,7 @@
 | `exceptions`              | `[]`                                                                                    | `{ rule, path (glob), reason (≥ 10 chars), owner, expires (YYYY-MM-DD) }`                                                                                                                                                                         |
 | `bootstrap`               | none                                                                                    | Written by `stackseal init --bootstrap`: `{ blueprint, framework, tokenFile, componentsDir }`. Records how the foundation was set up so agents and `stackseal add` reuse the same token file and component folder. Optional; rules do not read it |
 
-Switch a guard off or re-grade it through `rules` (`{ "ARC004": "off" }`), not through the `react` block, so there is one way to change a rule. A documented exception for an oversized component is an `exceptions` entry with a reason, an owner and a review date.
+Switch a guard off or re-grade it through `rules` (`{ "ARC004": "off" }`), not through the `react` block, so there is one way to change a rule. Prefer the object form with a `reason`: reports list every re-graded rule with its default severity and the reason, a disabled rule is reported as skipped with the reason, and `policy validate` warns about overrides that have none. A documented exception for an oversized component is an `exceptions` entry with a reason, an owner and a review date.
 
 ## Policy inheritance (`extends`)
 
@@ -47,6 +47,7 @@ Run `stackseal policy validate` in CI to catch mistakes the schema cannot see:
 
 - unknown rule IDs in `rules` or `gate.requiredChecks`
 - a required check that is turned off
+- a rule turned off or re-graded without a `reason` (warning)
 - expired exceptions (errors)
 - exceptions whose path matches no file, or that are duplicated or longer than a year (warnings)
 
@@ -62,6 +63,7 @@ Errors exit with code 2.
 | "Rendered accessibility checks must run" | `gate.requiredChecks: ["ACC004"]` and run the gate with `--url --browser`                                              |
 | "Type check must pass"                   | Not run by StackSeal (it never builds or executes project code). Run `tsc --noEmit` as its own CI step before the gate |
 | "Exceptions need an owner and an expiry" | Enforced by the schema; `policy validate` fails on expired ones                                                        |
+| "Every rule override needs a reason"     | `{ "level": "medium", "reason": "..." }` in `rules`; `policy validate` warns about overrides without one               |
 
 A full example is in [skills/stackseal/assets/stackseal.config.example.json](../skills/stackseal/assets/stackseal.config.example.json).
 

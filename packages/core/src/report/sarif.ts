@@ -1,4 +1,4 @@
-import type { Report, Severity } from "@stackseal/contracts";
+import type { Finding, Report, RuleResult, Severity } from "@stackseal/contracts";
 import { RULES } from "../rules/index.ts";
 
 const LEVEL: Record<Severity, "error" | "warning" | "note"> = {
@@ -38,36 +38,50 @@ export function toSarif(report: Report): object {
             }),
           },
         },
-        results: report.results.flatMap((r) =>
-          r.findings.map((f) => ({
-            ruleId: f.ruleId,
-            level: LEVEL[f.severity],
-            message: { text: f.message },
-            ...(f.location
-              ? {
-                  locations: [
-                    {
-                      physicalLocation: {
-                        artifactLocation: { uri: f.location.file },
-                        ...(f.location.line
-                          ? {
-                              region: {
-                                startLine: f.location.line,
-                                ...(f.location.column ? { startColumn: f.location.column } : {}),
-                              },
-                            }
-                          : {}),
-                      },
-                    },
-                  ],
-                }
-              : {}),
-            partialFingerprints: { "stackseal/v1": f.fingerprint },
-            properties: { confidence: f.confidence, severity: f.severity },
-          })),
-        ),
+        // Findings suppressed by exceptions are left out on purpose: GitHub code
+        // scanning ignores SARIF `suppressions` and would open them as alerts.
+        // They stay in the JSON, Markdown, HTML and terminal reports.
+        results: report.results.flatMap((r) => r.findings.map((f) => toResult(f, r))),
         properties: { gate: report.gate.status },
       },
     ],
+  };
+}
+
+function toResult(f: Finding, r: RuleResult): object {
+  return {
+    ruleId: f.ruleId,
+    level: LEVEL[f.severity],
+    message: { text: f.message },
+    ...(f.location
+      ? {
+          locations: [
+            {
+              physicalLocation: {
+                artifactLocation: { uri: f.location.file },
+                ...(f.location.line
+                  ? {
+                      region: {
+                        startLine: f.location.line,
+                        ...(f.location.column ? { startColumn: f.location.column } : {}),
+                      },
+                    }
+                  : {}),
+              },
+            },
+          ],
+        }
+      : {}),
+    partialFingerprints: { "stackseal/v1": f.fingerprint },
+    properties: {
+      confidence: f.confidence,
+      severity: f.severity,
+      ...(r.override
+        ? {
+            defaultSeverity: r.override.defaultSeverity,
+            overrideReason: r.override.reason ?? "no reason recorded",
+          }
+        : {}),
+    },
   };
 }

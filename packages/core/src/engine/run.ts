@@ -11,6 +11,7 @@ import type {
   StackSealConfig,
   SuppressedFinding,
 } from "@stackseal/contracts";
+import { ruleSetting } from "@stackseal/contracts";
 import { ProjectFiles } from "../fs/files.ts";
 import { allDeps, detectProject, type PackageJson } from "../detect/detect.ts";
 import { fingerprint } from "../hash.ts";
@@ -153,8 +154,9 @@ export async function analyze(options: AnalyzeOptions): Promise<AnalysisResult> 
     )
       continue;
     const started = performance.now();
-    const setting = config.rules[rule.id];
-    const severityOverride = setting && setting !== "off" ? setting : undefined;
+    const configured = config.rules[rule.id];
+    const setting = configured === undefined ? undefined : ruleSetting(configured);
+    const severityOverride = setting && setting.level !== "off" ? setting.level : undefined;
     const base = {
       ruleId: rule.id,
       ruleVersion: rule.version,
@@ -166,6 +168,15 @@ export async function analyze(options: AnalyzeOptions): Promise<AnalysisResult> 
       docs: docsUrl(rule.id),
       findings: [] as Finding[],
       suppressed: [] as SuppressedFinding[],
+      ...(setting
+        ? {
+            override: {
+              level: setting.level,
+              defaultSeverity: rule.severity,
+              ...(setting.reason ? { reason: setting.reason } : {}),
+            },
+          }
+        : {}),
     };
     const done = (r: Pick<RuleResult, "status"> & Partial<RuleResult>): void => {
       const durationMs = Math.round((performance.now() - started) * 100) / 100;
@@ -178,8 +189,9 @@ export async function analyze(options: AnalyzeOptions): Promise<AnalysisResult> 
       });
     };
 
-    if (setting === "off") {
-      done({ status: "skipped", reason: "Disabled in stackseal.config.json" });
+    if (setting?.level === "off") {
+      const why = setting.reason ? `: ${setting.reason}` : "";
+      done({ status: "skipped", reason: `Disabled in stackseal.config.json${why}`.slice(0, 1000) });
       continue;
     }
     const applies = rule.applies(ctx);

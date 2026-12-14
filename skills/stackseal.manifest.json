@@ -25,7 +25,7 @@
     },
     {
       "path": "assets/stackseal.config.example.json",
-      "sha256": "3272d090c4757953b2645c3cd65794fc631530b297c6245f90b294fc0209fc31"
+      "sha256": "092fac659b174e764520128db943bf1ee220d2660547b5ac0c9fc9e5a1418811"
     },
     {
       "path": "references/accessibility-performance.md",
@@ -45,7 +45,7 @@
     },
     {
       "path": "references/cli.md",
-      "sha256": "cc14f2f7fc429199055130cb6eed9f031794aed2305e9c509719b4ae2e2b646c"
+      "sha256": "0dec6a3f6b4b69edca80d57656680cbe57a7f74d6ba59c0c0a4d7adddc0c63b4"
     },
     {
       "path": "references/deployment.md",

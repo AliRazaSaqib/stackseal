@@ -13,6 +13,10 @@ export function isAtLeast(severity: Severity, threshold: Severity): boolean {
   return severityRank(severity) >= severityRank(threshold);
 }
 
+/** What a config override sets a rule to: off, or a new severity for its findings. */
+export const RuleLevel = z.union([z.literal("off"), Severity]);
+export type RuleLevel = z.infer<typeof RuleLevel>;
+
 export const CATEGORIES = [
   "architecture",
   "design",

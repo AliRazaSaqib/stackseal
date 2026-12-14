@@ -106,14 +106,14 @@ StackSeal checks them with real parsers, the same way every time, on your own ma
 
 ## Features
 
-- **46 rules in 9 categories**: security, architecture, design, SEO, accessibility, performance, dependency, privacy and testing ([full catalogue](./docs/rules.md))
+- **48 rules in 9 categories**: security, architecture, design, SEO, accessibility, performance, dependency, privacy and testing ([full catalogue](./docs/rules.md))
 - **Release gate** with four states (`ready`, `ready-with-warnings`, `blocked`, `incomplete`) and stable exit codes for CI
 - **Scores with coverage and confidence**, so a category nobody could check never looks healthy
 - **Reports** as text, JSON (schema-validated), Markdown, SARIF 2.1.0 for GitHub code scanning, and standalone HTML with no JavaScript
 - **Change-aware**: `--changed` and `--staged` audits, `impact` (affected modules, routes and tests), component API changes against a base ref, and `review` summaries for pull requests
 - **Baseline and drift**: store a baseline, then see new and resolved findings and comparable score changes
 - **React and Next.js maintainability guards**: component length and complexity, oversized client boundaries, duplicated components, hooks and utilities
-- **Policy as code**: profiles, severity overrides, import boundaries, budgets, `extends` for shared policies, minimum scores, owned and expiring exceptions, and `policy validate`
+- **Policy as code**: profiles, severity overrides with recorded reasons, import boundaries, budgets, `extends` for shared policies, minimum scores, owned and expiring exceptions, and `policy validate`
 - **Project memory**: detected facts next to approved policy (`dna`), a decision log, Markdown ADRs and a component inventory, all in a local `.stackseal/` folder
 - **Dependency graph export** as JSON, DOT or Mermaid, with cycles and unused-module candidates
 - **Opt-in rendered checks** against a running app: served security headers, rendered metadata and JSON-LD, anonymous access to private routes, axe-core in headless Chromium, and Lighthouse lab medians

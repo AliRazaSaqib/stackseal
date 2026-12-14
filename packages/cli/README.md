@@ -140,7 +140,7 @@ npx stackseal review --base origin/main # Markdown summary for a pull request
 
 ## What it checks
 
-**46 rules in 9 categories.** Each has a stable ID, a version, a default severity and an evidence kind (`static`, `rendered`, `manual` or `unavailable`). Every finding is **confirmed** (a fact) or **potential** (a pattern a human should review); only confirmed findings can block a release.
+**48 rules in 9 categories.** Each has a stable ID, a version, a default severity and an evidence kind (`static`, `rendered`, `manual` or `unavailable`). Every finding is **confirmed** (a fact) or **potential** (a pattern a human should review); only confirmed findings can block a release.
 
 | Category      | Rules                         | What they catch                                                                                                                                                                                                                                                              |
 | ------------- | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

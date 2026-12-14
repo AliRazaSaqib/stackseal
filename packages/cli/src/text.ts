@@ -1,5 +1,5 @@
 import pc from "picocolors";
-import type { Report, Severity } from "@stackseal/contracts";
+import type { Finding, Report, Severity } from "@stackseal/contracts";
 import type { DoctorCheck, DriftResult, ImpactResult } from "@stackseal/core";
 
 /** Strip terminal control characters from untrusted strings before printing. */
@@ -23,6 +23,12 @@ const GATE = {
   incomplete: pc.magenta("INCOMPLETE"),
 };
 
+function where(f: Finding): string {
+  return f.location
+    ? `${f.location.file}${f.location.line ? `:${f.location.line}` : ""}`
+    : "project";
+}
+
 export function reportText(r: Report, verbose = false): string {
   const lines: string[] = [];
   const fw =
@@ -40,16 +46,37 @@ export function reportText(r: Report, verbose = false): string {
     lines.push(`${pc.bold(res.ruleId)} ${clean(res.title)} ${pc.dim(`(${res.findings.length})`)}`);
     const shown = verbose ? res.findings : res.findings.slice(0, 5);
     for (const f of shown) {
-      const loc = f.location
-        ? `${f.location.file}${f.location.line ? `:${f.location.line}` : ""}`
-        : "project";
       lines.push(
-        `  ${SEV[f.severity](f.severity.padEnd(8))} ${pc.dim(clean(loc))}  ${clean(f.message)}${f.confidence === "potential" ? pc.dim(" (potential)") : ""}`,
+        `  ${SEV[f.severity](f.severity.padEnd(8))} ${pc.dim(clean(where(f)))}  ${clean(f.message)}${f.confidence === "potential" ? pc.dim(" (potential)") : ""}`,
       );
     }
     if (shown.length < res.findings.length)
       lines.push(
         pc.dim(`  … ${res.findings.length - shown.length} more (use --verbose or --format json)`),
+      );
+  }
+  const regraded = r.results.filter((x) => x.override && x.override.level !== "off");
+  if (regraded.length > 0) {
+    lines.push("", pc.bold("Re-graded in stackseal.config.json"));
+    for (const x of regraded)
+      lines.push(
+        `  ${x.ruleId} ${x.override?.defaultSeverity} → ${x.override?.level}${pc.dim(`: ${clean(x.override?.reason ?? "no reason recorded")}`)}`,
+      );
+  }
+  const suppressed = r.results.flatMap((x) => x.suppressed);
+  if (suppressed.length > 0) {
+    lines.push("", pc.bold("Suppressed by exceptions") + pc.dim(` (${suppressed.length})`));
+    const shown = verbose ? suppressed : suppressed.slice(0, 5);
+    for (const s of shown)
+      lines.push(
+        `  ${s.ruleId} ${s.severity.padEnd(8)} ${pc.dim(clean(where(s)))}  ${clean(s.message)}`,
+        pc.dim(
+          `    owner ${clean(s.exception.owner)}, expires ${s.exception.expires}: ${clean(s.exception.reason)}`,
+        ),
+      );
+    if (shown.length < suppressed.length)
+      lines.push(
+        pc.dim(`  … ${suppressed.length - shown.length} more (use --verbose or --format json)`),
       );
   }
   const missing = r.results.filter((x) => x.status === "unavailable" || x.status === "skipped");

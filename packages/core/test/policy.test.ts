@@ -172,6 +172,22 @@ describe("policy validate", () => {
     expect(msgs).not.toContain("error gate.requiredChecks[2]");
   });
 
+  it("warns about rule overrides without a recorded reason", async () => {
+    const root = await makeProject({ "package.json": REACT_PKG });
+    const v = await validatePolicy(
+      root,
+      cfg({
+        rules: {
+          DSN001: "medium",
+          SEC006: { level: "off", reason: "No public forms; CSRF handled by the platform" },
+        },
+      }),
+      "2026-12-08",
+    );
+    expect(v.ok).toBe(true);
+    expect(v.issues).toEqual([expect.objectContaining({ level: "warning", path: "rules.DSN001" })]);
+  });
+
   it("passes a clean config", async () => {
     const root = await makeProject({ "package.json": REACT_PKG });
     expect(await validatePolicy(root, cfg({ gate: { minimumScore: 70 } }), "2026-12-08")).toEqual({

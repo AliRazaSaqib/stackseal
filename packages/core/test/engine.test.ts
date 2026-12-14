@@ -170,6 +170,30 @@ describe("exceptions", () => {
       (await runRule(files, "SEC001", { rules: { SEC001: "low" } })).findings[0]?.severity,
     ).toBe("low");
   });
+  it("records every override, with its reason when one is given", async () => {
+    const reason = "Content is sanitised by the CMS before it is stored";
+    const regraded = await runRule(files, "SEC001", {
+      rules: { SEC001: { level: "low", reason } },
+    });
+    expect(regraded.findings[0]?.severity).toBe("low");
+    expect(regraded.override).toEqual({ level: "low", defaultSeverity: "high", reason });
+
+    const off = await runRule(files, "SEC001", { rules: { SEC001: { level: "off", reason } } });
+    expect(off.status).toBe("skipped");
+    expect(off.reason).toBe(`Disabled in stackseal.config.json: ${reason}`);
+
+    const plain = await runRule(files, "SEC001", { rules: { SEC001: "low" } });
+    expect(plain.override).toEqual({ level: "low", defaultSeverity: "high" });
+    expect((await runRule(files, "SEC001")).override).toBeUndefined();
+  });
+  it("requires a real reason in the object form and rejects unknown keys", () => {
+    const parse = (v: unknown) => StackSealConfig.safeParse({ rules: { SEC001: v } }).success;
+    expect(parse({ level: "low", reason: "too short" })).toBe(false);
+    expect(parse({ level: "low" })).toBe(false);
+    expect(parse({ level: "low", reason: "A reason that is long enough", owner: "x" })).toBe(false);
+    expect(parse({ level: "low", reason: "A reason that is long enough" })).toBe(true);
+    expect(parse("off")).toBe(true);
+  });
 });
 
 describe("filesystem safety", () => {
@@ -281,6 +305,47 @@ describe("audit, reports and drift", () => {
       "html head meta title style body main h1 h2 h3 p ul li table caption thead tbody tr th td code span strong br";
     expect([...tags].filter((t) => !allowed.split(" ").includes(t ?? ""))).toEqual([]);
     expect(html).not.toMatch(/<[^>]*\s(href|src|on[a-z]+)=/i);
+  });
+
+  it("shows overrides and suppressed findings, and keeps suppressed ones out of SARIF", async () => {
+    const root = await makeProject({
+      "package.json": REACT_PKG,
+      "legacy/a.tsx": `export const A = ({h}: {h: string}) => <div dangerouslySetInnerHTML={{ __html: h }} />;`,
+      "b.tsx": `export const B = () => <img src="/x.png" />;`,
+    });
+    const report = await audit({
+      root,
+      config: cfg({
+        rules: { ACC001: { level: "low", reason: "Decorative images, tracked in UX-42" } },
+        exceptions: [
+          {
+            rule: "SEC001",
+            path: "legacy/**",
+            reason: "Server-rendered from trusted CMS",
+            owner: "web",
+            expires: "2099-01-01",
+          },
+        ],
+      }),
+    });
+    for (const out of [toMarkdown(report), toHtml(report)]) {
+      expect(out).toContain("Re-graded in stackseal.config.json");
+      expect(out).toContain("Decorative images, tracked in UX-42");
+      expect(out).toContain("Server-rendered from trusted CMS");
+    }
+    const sarif = toSarif(report) as {
+      runs: {
+        results: {
+          ruleId: string;
+          properties: { defaultSeverity?: string };
+        }[];
+      }[];
+    };
+    const results = sarif.runs[0]?.results ?? [];
+    // GitHub code scanning ignores SARIF suppressions, so suppressed findings stay out.
+    expect(results.some((r) => r.ruleId === "SEC001")).toBe(false);
+    expect(results.find((r) => r.ruleId === "ACC001")?.properties.defaultSeverity).toBeDefined();
+    expect(Report.parse(JSON.parse(JSON.stringify(report)))).toBeTruthy();
   });
 
   it("escapes untrusted text in HTML", () => {

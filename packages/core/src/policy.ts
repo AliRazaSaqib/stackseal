@@ -1,4 +1,4 @@
-import { CATEGORIES, type StackSealConfig } from "@stackseal/contracts";
+import { CATEGORIES, ruleSetting, type StackSealConfig } from "@stackseal/contracts";
 import picomatch from "picomatch";
 import { ProjectFiles } from "./fs/files.ts";
 import { ruleById } from "./rules/index.ts";
@@ -17,8 +17,8 @@ export interface PolicyValidation {
 
 /**
  * Checks a *schema-valid* config for policy mistakes the schema cannot see:
- * expired or dead exceptions, unknown rule IDs, and settings that contradict
- * each other. Errors make `stackseal policy validate` exit 2; warnings do not.
+ * expired or dead exceptions, unknown rule IDs, rule overrides without a
+ * reason, and settings that contradict each other. Errors make `stackseal policy validate` exit 2; warnings do not.
  */
 export async function validatePolicy(
   root: string,
@@ -28,13 +28,21 @@ export async function validatePolicy(
   const issues: PolicyIssue[] = [];
   const off = new Set(
     Object.entries(config.rules)
-      .filter(([, v]) => v === "off")
+      .filter(([, v]) => ruleSetting(v).level === "off")
       .map(([k]) => k),
   );
 
-  for (const id of Object.keys(config.rules))
+  for (const [id, value] of Object.entries(config.rules)) {
+    const { level, reason } = ruleSetting(value);
     if (!ruleById(id))
       issues.push({ level: "error", path: `rules.${id}`, message: `Unknown rule ${id}` });
+    else if (!reason)
+      issues.push({
+        level: "warning",
+        path: `rules.${id}`,
+        message: `${id} is set to "${level}" without a reason; write { "level": "${level}", "reason": "..." } so reviewers can see why`,
+      });
+  }
 
   config.gate.requiredChecks.forEach((req, i) => {
     const where = `gate.requiredChecks[${i}]`;

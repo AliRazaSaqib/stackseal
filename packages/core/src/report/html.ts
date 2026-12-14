@@ -122,6 +122,16 @@ export function toHtml(report: Report): string {
     o.push("</ul>");
   }
 
+  const regraded = report.results.filter((r) => r.override && r.override.level !== "off");
+  if (regraded.length > 0) {
+    o.push("<h2>Re-graded in stackseal.config.json</h2><ul>");
+    for (const r of regraded)
+      o.push(
+        `<li>${esc(r.ruleId)} ${esc(r.title)}: ${esc(r.override?.defaultSeverity ?? "")} → <strong>${esc(r.override?.level ?? "")}</strong>: ${esc(r.override?.reason ?? "no reason recorded")}</li>`,
+      );
+    o.push("</ul>");
+  }
+
   const noEvidence = report.results.filter(
     (r) => r.status === "skipped" || r.status === "unavailable",
   );

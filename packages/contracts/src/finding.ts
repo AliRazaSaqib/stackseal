@@ -5,6 +5,7 @@ import {
   EvidenceKind,
   RelativePath,
   RuleId,
+  RuleLevel,
   RuleStatus,
   Severity,
 } from "./primitives.ts";
@@ -43,6 +44,15 @@ export type Exception = z.infer<typeof Exception>;
 export const SuppressedFinding = Finding.extend({ exception: Exception });
 export type SuppressedFinding = z.infer<typeof SuppressedFinding>;
 
+/** A `rules` entry in the config that turned this rule off or re-graded it. */
+export const RuleOverride = z.object({
+  level: RuleLevel,
+  /** The rule's built-in severity, before the override. */
+  defaultSeverity: Severity,
+  reason: z.string().max(1000).optional(),
+});
+export type RuleOverride = z.infer<typeof RuleOverride>;
+
 export const RuleResult = z.object({
   ruleId: RuleId,
   ruleVersion: z.number().int().positive(),
@@ -55,6 +65,8 @@ export const RuleResult = z.object({
   reason: z.string().max(1000).optional(),
   findings: z.array(Finding),
   suppressed: z.array(SuppressedFinding),
+  /** Present when stackseal.config.json changed this rule; `severity` is then the overridden one. */
+  override: RuleOverride.optional(),
   remediation: z.string().max(2000),
   docs: z.string().max(500),
   /** Measured values (Lighthouse medians, bundle sizes) with units in the key name. */

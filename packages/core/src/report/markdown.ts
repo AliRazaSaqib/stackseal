@@ -96,6 +96,16 @@ export function toMarkdown(report: Report): string {
     out.push("");
   }
 
+  const regraded = report.results.filter((r) => r.override && r.override.level !== "off");
+  if (regraded.length > 0) {
+    out.push("## Re-graded in stackseal.config.json", "");
+    for (const r of regraded)
+      out.push(
+        `- ${r.ruleId} ${md(r.title)}: ${r.override?.defaultSeverity} → **${r.override?.level}**: ${md(r.override?.reason ?? "no reason recorded")}`,
+      );
+    out.push("");
+  }
+
   const noEvidence = report.results.filter(
     (r: RuleResult) => r.status === "skipped" || r.status === "unavailable",
   );
