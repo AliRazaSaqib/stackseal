@@ -75,7 +75,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
       - run: node packages/cli/dist/index.mjs audit --format sarif --output stackseal.sarif
-      - uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+      - uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
         with:
           sarif_file: stackseal.sarif
